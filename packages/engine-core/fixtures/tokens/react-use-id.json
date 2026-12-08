@@ -1,0 +1,92 @@
+[
+  {
+    "case": "Client-rendered useId values (react-dom@18.3.1), what a single-page app shows",
+    "source": "react-dom@18.3.1, createRoot",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [":r0:", ":r0:-hint", ":r1:", ":r1:-hint", ":r2:", ":r2:-hint", ":r3:", ":r3:-hint"]
+  },
+  {
+    "case": "Server-rendered useId values (react-dom@18.3.1)",
+    "source": "react-dom@18.3.1, renderToString",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [":R1:", ":R1:-hint", ":R2:", ":R2:-hint", ":R3:", ":R3:-hint", ":R4:", ":R4:-hint"]
+  },
+  {
+    "case": "Client-rendered useId values (react-dom@19.1.10), what a single-page app shows",
+    "source": "react-dom@19.1.10, createRoot",
+    "expect": "generated",
+    "on": "id",
+    "tokens": ["«r0»", "«r0»-hint", "«r1»", "«r1»-hint", "«r2»", "«r2»-hint", "«r3»", "«r3»-hint"]
+  },
+  {
+    "case": "Server-rendered useId values (react-dom@19.1.10)",
+    "source": "react-dom@19.1.10, renderToString",
+    "expect": "generated",
+    "on": "id",
+    "tokens": ["«R1»", "«R1»-hint", "«R2»", "«R2»-hint", "«R3»", "«R3»-hint", "«R4»", "«R4»-hint"]
+  },
+  {
+    "case": "Client-rendered useId values (react-dom@19.3.1), what a single-page app shows",
+    "source": "react-dom@19.3.1, createRoot",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "_r_0_",
+      "_r_0_-hint",
+      "_r_1_",
+      "_r_1_-hint",
+      "_r_2_",
+      "_r_2_-hint",
+      "_r_3_",
+      "_r_3_-hint"
+    ]
+  },
+  {
+    "case": "Server-rendered useId values (react-dom@19.3.1)",
+    "source": "react-dom@19.3.1, renderToString",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "_R_1_",
+      "_R_1_-hint",
+      "_R_2_",
+      "_R_2_-hint",
+      "_R_3_",
+      "_R_3_-hint",
+      "_R_4_",
+      "_R_4_-hint"
+    ]
+  },
+  {
+    "case": "Radix (and so shadcn/ui) builds ids for tabs, dialogs and menus from useId",
+    "source": "@radix-ui/react-tabs@1.2.1, @radix-ui/react-dialog@1.3.1",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "radix-_R_1_-content-account",
+      "radix-_R_1_-trigger-account",
+      "radix-_R_1_-content-password",
+      "radix-_R_1_-trigger-password"
+    ]
+  },
+  {
+    "case": "Headless UI does the same",
+    "source": "@headlessui/react@2.2.10",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "headlessui-menu-button-_R_p_",
+      "headlessui-listbox-button-_R_2q_",
+      "headlessui-label-_R_2r_",
+      "headlessui-control-_R_3_",
+      "headlessui-description-_R_6r_",
+      "headlessui-switch-_R_4_",
+      "headlessui-tabs-tab-_R_5l_",
+      "headlessui-tabs-tab-_R_9l_",
+      "headlessui-tabs-panel-_R_6l_",
+      "headlessui-tabs-panel-_R_al_"
+    ]
+  }
+]

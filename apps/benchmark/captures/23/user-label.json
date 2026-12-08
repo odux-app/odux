@@ -1,0 +1,45 @@
+{
+  "page": "f0fbaf00f4ea5b3691a37564e24ae7b02dac0a7624067fba28c5549288db322c",
+  "steps": {
+    "account-menu": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Dana Kim",
+        "containerChain": [
+          {
+            "role": "navigation",
+            "name": "Account"
+          },
+          {
+            "role": "banner"
+          }
+        ],
+        "textNormalized": "dana kim",
+        "classTokens": ["avatar-menu"],
+        "routePattern": "/user-label/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.avatar-menu",
+          "positionalPath": "body > header:nth-child(1) > nav:nth-child(2) > button:nth-child(2)",
+          "xpath": "/html/body/header/nav/button[2]"
+        }
+      },
+      "lookalikes": [
+        "2fbaa799",
+        "fae910cc",
+        "32aaa723",
+        "4803ab92",
+        "cd738654",
+        "c71d233d",
+        "3f66fde3",
+        "6ae45aca",
+        "8cb4b66b"
+      ],
+      "locale": "en"
+    }
+  }
+}

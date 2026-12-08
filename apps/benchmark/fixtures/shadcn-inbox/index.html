@@ -1,0 +1,1932 @@
+<!doctype html>
+<html lang="en" style="--font-sans: ui-sans-serif, system-ui, sans-serif">
+  <head>
+    <meta charset="utf-8" />
+    <!--
+      A team inbox built with shadcn/ui: an icon rail, every email listed in
+      a scrolling sidebar with no pagination, and the page beside it. Its
+      120 emails are the long list the virtualize mutation needs.
+
+      Source
+      - The sidebar-09 block from shadcn/ui,
+        apps/v4/registry/new-york-v4/blocks/sidebar-09/ (page.tsx,
+        components/app-sidebar.tsx and components/nav-user.tsx) at commit
+        8ab27715521cbd4f87ae6886cd989cbb678f6de7 (8 Nov 2026) of
+        github.com/shadcn-ui/ui, the commit shadcn-tasks is built from,
+        with the registry components and hook it imports from
+        apps/v4/registry/new-york-v4/: ui/avatar, breadcrumb, button,
+        dropdown-menu, input, label, separator, sheet, sidebar, skeleton,
+        switch and tooltip, and hooks/use-mobile. MIT, copyright 2023
+        shadcn; see vendor/LICENSE.md.
+      - Built with upstream's own versions, from its pnpm-lock.yaml: React
+        19.2.3, radix-ui 1.4.3, lucide-react 0.474.0,
+        class-variance-authority 0.7.1, cn 0.2.2. Icons are Lucide's (ISC),
+        inline as React renders them.
+      - styles.css is Tailwind 4.3.0's output for those files, made as
+        shadcn-tasks' was: apps/v4/app/globals.css trimmed to what an app
+        uses, that is Tailwind, tw-animate-css 1.4.0, shadcn's tailwind.css
+        (packages/shadcn/src at the same commit), the dark variant, and the
+        theme, tokens and base layer (its lines 44-232), with the files
+        above as its only sources. Formatted with Prettier. Licences in
+        vendor/.
+
+      What we changed
+      - Data, in app-sidebar.tsx's sample data only:
+        - The emails: 120 a Head of Product's inbox would hold a month into
+          the job, newest first, in place of upstream's 10. The same people
+          write more than once, threads carry replies ("Re: ..."), and
+          colleagues have names a word apart (Kofi Mensah, Kofi Brown and
+          Sofia Brown). Written by hand, so every render is the same.
+        - No subject is wider than the sidebar. Each email is
+          whitespace-nowrap, so a longer subject widens the list past the
+          sidebar's 300px, and the dates and the Unreads switch are cut
+          off. Upstream's own subjects are as short.
+        - The signed-in user is ours (Dana Whitfield, dana@fernhill.io, as
+          in shadcn-tasks) instead of upstream's (shadcn), and so is the
+          team, Fernhill instead of Acme Inc. The avatar's initials, CN,
+          are written in nav-user.tsx, not the data, so they stay.
+      - Upstream keys each email by its sender's address, so a sender who
+        writes twice gives two emails one key. React still renders every
+        email on the first render, so the code is left as it is.
+      - page.tsx is a Next.js page. The app renders it into a div#root, as
+        a client-rendered React app does, with bg-background
+        text-foreground antialiased on the body. The block sets no title,
+        so <title>Inbox</title> is ours. next/font sets --font-sans
+        upstream; with no network, <html> sets it to the system font stack
+        instead.
+      - The avatar's photo is upstream's site asset, so it doesn't load,
+        and Radix shows the initials fallback, as it does when a photo
+        fails.
+      - Markers (data-bench-step) on 12 steps, added to the rendered DOM.
+        No control was added, removed or relabelled.
+
+      How it was rendered
+      The files were bundled with esbuild 0.25.10 (production React) and
+      opened in Chromium (Playwright 1.64.1, 1280x800, en-US, UTC, light
+      colour scheme, reduced motion) with every network request refused.
+      Once all 120 emails had rendered and animations had finished, the DOM
+      was saved with its scripts removed. It was formatted with Prettier,
+      and then each email's teaser was put back exactly as rendered: the
+      teasers are white-space: break-spaces, so the spaces and line breaks
+      Prettier's reflow moves would show on screen. .prettierignore lists
+      this file for that reason.
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inbox</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="bg-background text-foreground antialiased">
+    <div id="root">
+      <div
+        data-slot="sidebar-wrapper"
+        class="group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar"
+        style="--sidebar-width: 350px; --sidebar-width-icon: 3rem"
+      >
+        <div
+          class="group peer hidden text-sidebar-foreground md:block"
+          data-state="expanded"
+          data-collapsible=""
+          data-variant="sidebar"
+          data-side="left"
+          data-slot="sidebar"
+        >
+          <div
+            data-slot="sidebar-gap"
+            class="relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear group-data-[collapsible=offcanvas]:w-0 group-data-[side=right]:rotate-180 group-data-[collapsible=icon]:w-(--sidebar-width-icon)"
+          ></div>
+          <div
+            data-slot="sidebar-container"
+            class="fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l overflow-hidden *:data-[sidebar=sidebar]:flex-row"
+          >
+            <div
+              data-sidebar="sidebar"
+              data-slot="sidebar-inner"
+              class="flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm"
+            >
+              <div
+                data-slot="sidebar"
+                class="flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground w-[calc(var(--sidebar-width-icon)+1px)]! border-r"
+              >
+                <div
+                  data-slot="sidebar-header"
+                  data-sidebar="header"
+                  class="flex flex-col gap-2 p-2"
+                >
+                  <ul
+                    data-slot="sidebar-menu"
+                    data-sidebar="menu"
+                    class="flex w-full min-w-0 flex-col gap-1"
+                  >
+                    <li
+                      data-slot="sidebar-menu-item"
+                      data-sidebar="menu-item"
+                      class="group/menu-item relative"
+                    >
+                      <a
+                        href="#"
+                        data-slot="sidebar-menu-button"
+                        data-sidebar="menu-button"
+                        data-size="lg"
+                        data-active="false"
+                        class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-12 text-sm group-data-[collapsible=icon]:p-0! md:h-8 md:p-0"
+                        ><div
+                          class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="lucide lucide-command size-4"
+                          >
+                            <path
+                              d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"
+                            ></path>
+                          </svg>
+                        </div>
+                        <div class="grid flex-1 text-left text-sm leading-tight">
+                          <span class="truncate font-medium">Fernhill</span
+                          ><span class="truncate text-xs">Enterprise</span>
+                        </div></a
+                      >
+                    </li>
+                  </ul>
+                </div>
+                <div
+                  data-slot="sidebar-content"
+                  data-sidebar="content"
+                  class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden"
+                >
+                  <div
+                    data-slot="sidebar-group"
+                    data-sidebar="group"
+                    class="relative flex w-full min-w-0 flex-col p-2"
+                  >
+                    <div
+                      data-slot="sidebar-group-content"
+                      data-sidebar="group-content"
+                      class="w-full text-sm px-1.5 md:px-0"
+                    >
+                      <ul
+                        data-slot="sidebar-menu"
+                        data-sidebar="menu"
+                        class="flex w-full min-w-0 flex-col gap-1"
+                      >
+                        <li
+                          data-slot="sidebar-menu-item"
+                          data-sidebar="menu-item"
+                          class="group/menu-item relative"
+                        >
+                          <button
+                            data-slot="sidebar-menu-button"
+                            data-sidebar="menu-button"
+                            data-size="default"
+                            data-active="true"
+                            class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm px-2.5 md:px-2"
+                            data-state="closed"
+                            data-bench-step="nav-inbox"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              class="lucide lucide-inbox"
+                            >
+                              <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+                              <path
+                                d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+                              ></path></svg
+                            ><span>Inbox</span>
+                          </button>
+                        </li>
+                        <li
+                          data-slot="sidebar-menu-item"
+                          data-sidebar="menu-item"
+                          class="group/menu-item relative"
+                        >
+                          <button
+                            data-slot="sidebar-menu-button"
+                            data-sidebar="menu-button"
+                            data-size="default"
+                            data-active="false"
+                            class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm px-2.5 md:px-2"
+                            data-state="closed"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              class="lucide lucide-file"
+                            >
+                              <path
+                                d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"
+                              ></path>
+                              <path d="M14 2v4a2 2 0 0 0 2 2h4"></path></svg
+                            ><span>Drafts</span>
+                          </button>
+                        </li>
+                        <li
+                          data-slot="sidebar-menu-item"
+                          data-sidebar="menu-item"
+                          class="group/menu-item relative"
+                        >
+                          <button
+                            data-slot="sidebar-menu-button"
+                            data-sidebar="menu-button"
+                            data-size="default"
+                            data-active="false"
+                            class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm px-2.5 md:px-2"
+                            data-state="closed"
+                            data-bench-step="nav-sent"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              class="lucide lucide-send"
+                            >
+                              <path
+                                d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"
+                              ></path>
+                              <path d="m21.854 2.147-10.94 10.939"></path></svg
+                            ><span>Sent</span>
+                          </button>
+                        </li>
+                        <li
+                          data-slot="sidebar-menu-item"
+                          data-sidebar="menu-item"
+                          class="group/menu-item relative"
+                        >
+                          <button
+                            data-slot="sidebar-menu-button"
+                            data-sidebar="menu-button"
+                            data-size="default"
+                            data-active="false"
+                            class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm px-2.5 md:px-2"
+                            data-state="closed"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              class="lucide lucide-archive-x"
+                            >
+                              <rect width="20" height="5" x="2" y="3" rx="1"></rect>
+                              <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path>
+                              <path d="m9.5 17 5-5"></path>
+                              <path d="m9.5 12 5 5"></path></svg
+                            ><span>Junk</span>
+                          </button>
+                        </li>
+                        <li
+                          data-slot="sidebar-menu-item"
+                          data-sidebar="menu-item"
+                          class="group/menu-item relative"
+                        >
+                          <button
+                            data-slot="sidebar-menu-button"
+                            data-sidebar="menu-button"
+                            data-size="default"
+                            data-active="false"
+                            class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-8 text-sm px-2.5 md:px-2"
+                            data-state="closed"
+                            data-bench-step="nav-trash"
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="24"
+                              height="24"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              class="lucide lucide-trash2"
+                            >
+                              <path d="M3 6h18"></path>
+                              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                              <line x1="10" x2="10" y1="11" y2="17"></line>
+                              <line x1="14" x2="14" y1="11" y2="17"></line></svg
+                            ><span>Trash</span>
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  data-slot="sidebar-footer"
+                  data-sidebar="footer"
+                  class="flex flex-col gap-2 p-2"
+                >
+                  <ul
+                    data-slot="sidebar-menu"
+                    data-sidebar="menu"
+                    class="flex w-full min-w-0 flex-col gap-1"
+                  >
+                    <li
+                      data-slot="sidebar-menu-item"
+                      data-sidebar="menu-item"
+                      class="group/menu-item relative"
+                    >
+                      <button
+                        data-slot="dropdown-menu-trigger"
+                        data-sidebar="menu-button"
+                        data-size="lg"
+                        data-active="false"
+                        class="peer/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground [&amp;&gt;span:last-child]:truncate [&amp;&gt;svg]:size-4 [&amp;&gt;svg]:shrink-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground h-12 text-sm group-data-[collapsible=icon]:p-0! data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground md:h-8 md:p-0"
+                        type="button"
+                        id="radix-_r_5_"
+                        aria-haspopup="menu"
+                        aria-expanded="false"
+                        data-state="closed"
+                        data-bench-step="user-menu"
+                      >
+                        <span
+                          data-slot="avatar"
+                          data-size="default"
+                          class="group/avatar relative flex size-8 shrink-0 overflow-hidden select-none data-[size=lg]:size-10 data-[size=sm]:size-6 h-8 w-8 rounded-lg"
+                          ><span
+                            data-slot="avatar-fallback"
+                            class="flex size-full items-center justify-center bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs rounded-lg"
+                            >CN</span
+                          ></span
+                        >
+                        <div class="grid flex-1 text-left text-sm leading-tight">
+                          <span class="truncate font-medium">Dana Whitfield</span
+                          ><span class="truncate text-xs">dana@fernhill.io</span>
+                        </div>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="24"
+                          height="24"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          class="lucide lucide-chevrons-up-down ml-auto size-4"
+                        >
+                          <path d="m7 15 5 5 5-5"></path>
+                          <path d="m7 9 5-5 5 5"></path>
+                        </svg>
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <div
+                data-slot="sidebar"
+                class="h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground hidden flex-1 md:flex"
+              >
+                <div
+                  data-slot="sidebar-header"
+                  data-sidebar="header"
+                  class="flex flex-col gap-3.5 border-b p-4"
+                >
+                  <div class="flex w-full items-center justify-between">
+                    <div class="text-base font-medium text-foreground">Inbox</div>
+                    <label
+                      data-slot="label"
+                      class="font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 flex items-center gap-2 text-sm"
+                      ><span>Unreads</span
+                      ><button
+                        type="button"
+                        role="switch"
+                        aria-checked="false"
+                        data-state="unchecked"
+                        value="on"
+                        data-slot="switch"
+                        data-size="default"
+                        class="peer group/switch inline-flex shrink-0 items-center rounded-full border border-transparent transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-[1.15rem] data-[size=default]:w-8 data-[size=sm]:h-3.5 data-[size=sm]:w-6 data-[state=checked]:bg-primary data-[state=unchecked]:bg-input dark:data-[state=unchecked]:bg-input/80 shadow-none"
+                        data-bench-step="unreads"
+                      >
+                        <span
+                          data-state="unchecked"
+                          data-slot="switch-thumb"
+                          class="pointer-events-none block rounded-full bg-background ring-0 transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 data-[state=checked]:translate-x-[calc(100%-2px)] data-[state=unchecked]:translate-x-0 dark:data-[state=checked]:bg-primary-foreground dark:data-[state=unchecked]:bg-foreground"
+                        ></span></button
+                    ></label>
+                  </div>
+                  <input
+                    data-slot="sidebar-input"
+                    class="min-w-0 rounded-md border border-input px-3 py-1 text-base transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 h-8 w-full bg-background shadow-none"
+                    data-sidebar="input"
+                    placeholder="Type to search..."
+                    style=""
+                    data-bench-step="search"
+                  />
+                </div>
+                <div
+                  data-slot="sidebar-content"
+                  data-sidebar="content"
+                  class="flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden"
+                >
+                  <div
+                    data-slot="sidebar-group"
+                    data-sidebar="group"
+                    class="relative flex w-full min-w-0 flex-col p-2 px-0"
+                  >
+                    <div
+                      data-slot="sidebar-group-content"
+                      data-sidebar="group-content"
+                      class="w-full text-sm"
+                    >
+                      <a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Hiro Tanaka</span> <span class="ml-auto text-xs">11:52 AM</span>
+                        </div>
+                        <span class="font-medium">Weekly metrics: activation up 4%</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Activation reached 41% last week, up from 37%. Most of the lift came from the new import flow.
+The dashboard is linked inside, with two cohorts I'd like your read on.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Tomás García</span> <span class="ml-auto text-xs">11:18 AM</span>
+                        </div>
+                        <span class="font-medium">Escalation: Northgate can't export</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Northgate's admin gets an empty CSV when an export has more than 5,000 rows.
+Support reproduced it this morning. Can product weigh in on the priority?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        data-bench-step="email-3"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Priya Natarajan</span> <span class="ml-auto text-xs">10:41 AM</span>
+                        </div>
+                        <span class="font-medium">Re: Q3 roadmap review</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Thanks Dana, I moved the audit log into August as you suggested.
+Engineering can commit to everything above the line now.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Calendar</span> <span class="ml-auto text-xs">10:05 AM</span>
+                        </div>
+                        <span class="font-medium">Invitation: Sprint review @ Thu 2 PM</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Kofi Mensah has invited you to Sprint review.
+Thursday 2:00 – 3:00 PM, Birch room or video call.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Marcus Lee</span> <span class="ml-auto text-xs">09:34 AM</span>
+                        </div>
+                        <span class="font-medium">Re: Harbourline renewal: SSO setup</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Looping in Dana. Anna's team is ready to renew once single sign-on is confirmed.
+Can product join a call on Wednesday or Thursday?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Kofi Mensah</span> <span class="ml-auto text-xs">09:02 AM</span>
+                        </div>
+                        <span class="font-medium">Import flow: final designs</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >The final screens for the import flow are in the design file, with the empty and error states.
+I'd love a review before Thursday's sprint review.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Elena Rossi</span> <span class="ml-auto text-xs">08:47 AM</span>
+                        </div>
+                        <span class="font-medium">Expense report approved</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Your expense report for the Lisbon customer visit has been approved.
+The reimbursement will arrive with this month's payroll.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Anna Brown</span> <span class="ml-auto text-xs">08:15 AM</span>
+                        </div>
+                        <span class="font-medium">Harbourline renewal: SSO setup</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Before we sign the renewal, our IT team needs to confirm single sign-on with SAML.
+Could someone walk us through the setup on a short call this week?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Amara Okafor</span> <span class="ml-auto text-xs">Yesterday</span>
+                        </div>
+                        <span class="font-medium">Board deck: product section</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Can you draft the product section of the board deck by Friday?
+Three slides: what shipped, what's next, and the risks we're watching.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        data-bench-step="email-10"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Sofia Brown</span> <span class="ml-auto text-xs">Yesterday</span>
+                        </div>
+                        <span class="font-medium">Customer advisory board: agenda draft</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Here's the draft agenda for next month's customer advisory board.
+I left an hour for the roadmap preview. Does that work for you?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Lars Andersen</span> <span class="ml-auto text-xs">Yesterday</span>
+                        </div>
+                        <span class="font-medium">Interview loop: Senior Product Designer</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >You're on the loop for the Senior Product Designer candidate on Tuesday.
+The portfolio and the scorecard are attached.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Priya Natarajan</span>
+                          <span class="ml-auto text-xs">Yesterday</span>
+                        </div>
+                        <span class="font-medium">Q3 roadmap review</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Sharing the draft Q3 roadmap ahead of tomorrow's review.
+The items below the line are the ones engineering can't commit to yet.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Mei Nakamura</span> <span class="ml-auto text-xs">Yesterday</span>
+                        </div>
+                        <span class="font-medium">Launch post for the import flow</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >The first draft of the launch post for the new import flow is ready.
+Could you check the product details before it goes to legal?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>IT Helpdesk</span> <span class="ml-auto text-xs">Yesterday</span>
+                        </div>
+                        <span class="font-medium">Your laptop is due for an update</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >A security update is waiting on your laptop.
+Restart before Friday to install it, or it will install overnight.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Diego Silva</span> <span class="ml-auto text-xs">Yesterday</span>
+                        </div>
+                        <span class="font-medium">Our report export stopped working</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Hi Dana, since Monday our monthly report export comes back empty.
+Our board meets next week and we need those numbers. Any update?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Kofi Mensah</span> <span class="ml-auto text-xs">Yesterday</span>
+                        </div>
+                        <span class="font-medium">Re: Import flow: early sketches</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Agreed on dropping the column-mapping step for small files.
+I'll fold it into the final designs.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Hiro Tanaka</span> <span class="ml-auto text-xs">Yesterday</span>
+                        </div>
+                        <span class="font-medium">Re: Activation definition</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >I'd count a workspace as activated once it imports data and invites a teammate.
+That matches what the sales team reports, too.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Calendar</span> <span class="ml-auto text-xs">Yesterday</span>
+                        </div>
+                        <span class="font-medium">Updated invitation: 1:1 Dana / Priya</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Priya Natarajan has moved your 1:1 to Wednesday 10:00 AM.
+The agenda doc is unchanged.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Marcus Lee</span> <span class="ml-auto text-xs">2 days ago</span>
+                        </div>
+                        <span class="font-medium">Pipeline review notes</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Notes from today's pipeline review are below.
+Three deals mention audit logs as a blocker; details in the table.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Elena Rossi</span> <span class="ml-auto text-xs">2 days ago</span>
+                        </div>
+                        <span class="font-medium">Q3 budget: product tools</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Finance is closing the Q3 budget next week.
+Please confirm the product tool subscriptions you want to keep.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Tomás García</span> <span class="ml-auto text-xs">2 days ago</span>
+                        </div>
+                        <span class="font-medium">Support themes for October</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >The top three support themes this month: exports, permissions and invoices.
+Ticket counts and quotes are in the attached sheet.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Anna Brown</span> <span class="ml-auto text-xs">2 days ago</span>
+                        </div>
+                        <span class="font-medium">Re: Harbourline onboarding check-in</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Thanks for the check-in. The team has settled in well.
+Our only open question is single sign-on, which I'll raise with Marcus.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Amara Okafor</span> <span class="ml-auto text-xs">2 days ago</span>
+                        </div>
+                        <span class="font-medium">All-hands: product update slot</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >You have ten minutes at Friday's all-hands for the product update.
+Please send your slides by Thursday noon.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Kofi Mensah</span> <span class="ml-auto text-xs">2 days ago</span>
+                        </div>
+                        <span class="font-medium">Import flow: early sketches</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Some early sketches for the import flow, before I go further.
+The big question: do small files need the column-mapping step at all?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Mei Nakamura</span> <span class="ml-auto text-xs">2 days ago</span>
+                        </div>
+                        <span class="font-medium">Webinar: speakers confirmed</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Both customer speakers are confirmed for the November webinar.
+Could you take the product demo slot at the end?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>People Team</span> <span class="ml-auto text-xs">2 days ago</span>
+                        </div>
+                        <span class="font-medium">Benefits enrolment closes Friday</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Open enrolment for next year's benefits closes this Friday.
+Review your choices in the HR portal before then.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Priya Natarajan</span>
+                          <span class="ml-auto text-xs">3 days ago</span>
+                        </div>
+                        <span class="font-medium">Re: Audit log scope</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >We can ship workspace-level audit logs in August.
+Per-user export is another month of work, so I'd leave it for Q4.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Sofia Brown</span> <span class="ml-auto text-xs">3 days ago</span>
+                        </div>
+                        <span class="font-medium">Churn risk: Juniper Dental</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Juniper Dental hasn't logged in for three weeks and their renewal is in December.
+Can we set up a call with their office manager?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Hiro Tanaka</span> <span class="ml-auto text-xs">3 days ago</span>
+                        </div>
+                        <span class="font-medium">Activation definition</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Before the metrics review, can we agree what counts as an activated workspace?
+Two definitions are in use and they differ by nine points.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Lars Andersen</span> <span class="ml-auto text-xs">3 days ago</span>
+                        </div>
+                        <span class="font-medium">Offer accepted: Product Manager</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Great news: Noah Kim accepted our Product Manager offer.
+He starts on the 3rd. I'll send the onboarding plan next week.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Diego Silva</span> <span class="ml-auto text-xs">3 days ago</span>
+                        </div>
+                        <span class="font-medium">Thank you for the training session</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Thank you for running the training session for our front desk team.
+Everyone found the scheduling walkthrough useful.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Calendar</span> <span class="ml-auto text-xs">3 days ago</span>
+                        </div>
+                        <span class="font-medium">Invitation: Advisory board prep</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Sofia Brown has invited you to Customer advisory board prep.
+Monday 11:00 – 11:30 AM, video call.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Clearline Research</span>
+                          <span class="ml-auto text-xs">3 days ago</span>
+                        </div>
+                        <span class="font-medium">Invoice 2291 for October</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Your invoice for October's research panel is attached.
+Payment is due within 30 days.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Marcus Lee</span> <span class="ml-auto text-xs">3 days ago</span>
+                        </div>
+                        <span class="font-medium">Re: Pipeline review: audit logs</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Two of the three deals would sign this quarter if audit logs are on the roadmap.
+Can I share the August date with them?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Kofi Brown</span> <span class="ml-auto text-xs">4 days ago</span>
+                        </div>
+                        <span class="font-medium">Design crit: settings page</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Sharing the settings page redesign for Thursday's crit.
+I focused on the permissions section, where most support tickets come from.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Tomás García</span> <span class="ml-auto text-xs">4 days ago</span>
+                        </div>
+                        <span class="font-medium">Re: Support themes for September</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Following up on September's themes: the permissions fix cut those tickets by a third.
+Exports are now the biggest theme.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Amara Okafor</span> <span class="ml-auto text-xs">4 days ago</span>
+                        </div>
+                        <span class="font-medium">Re: Board deck: timing</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >The board meets on the 14th, so I'll need drafts a week before.
+I'll send the template shortly.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Mei Nakamura</span> <span class="ml-auto text-xs">4 days ago</span>
+                        </div>
+                        <span class="font-medium">Website copy for the pricing page</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Legal approved the new pricing page copy.
+Can you confirm the feature list for each plan matches what we ship?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Fernhill Status</span>
+                          <span class="ml-auto text-xs">4 days ago</span>
+                        </div>
+                        <span class="font-medium">Resolved: delayed email notifications</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Email notifications were delayed by up to 40 minutes between 2:10 and 2:50 PM UTC.
+All queued notifications have been sent.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Priya Natarajan</span>
+                          <span class="ml-auto text-xs">5 days ago</span>
+                        </div>
+                        <span class="font-medium">Audit log scope</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >What do customers need from audit logs first: workspace events or per-user export?
+The answer changes the estimate by a month.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Sofia Brown</span> <span class="ml-auto text-xs">5 days ago</span>
+                        </div>
+                        <span class="font-medium">Renewal: Juniper Dental</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Juniper Dental's renewal is due in December.
+Usage has dropped since September. Worth a check-in before then?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Hiro Tanaka</span> <span class="ml-auto text-xs">5 days ago</span>
+                        </div>
+                        <span class="font-medium">Re: Funnel dashboard access</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >I've given you edit access to the funnel dashboard.
+The trial cohort filter is new, so tell me if anything looks off.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Noah Kim</span> <span class="ml-auto text-xs">5 days ago</span>
+                        </div>
+                        <span class="font-medium">Looking forward to joining</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Thanks for the welcome call. I'm excited to start on the 3rd.
+Is there anything you'd like me to read before my first week?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Clearline Research</span>
+                          <span class="ml-auto text-xs">5 days ago</span>
+                        </div>
+                        <span class="font-medium">Your research panel is ready</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Your panel of 12 clinic managers is ready for interviews.
+Book sessions from the scheduling link inside.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Marcus Lee</span> <span class="ml-auto text-xs">6 days ago</span>
+                        </div>
+                        <span class="font-medium">Pricing questions from Harbourline</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Harbourline asked whether single sign-on is in the Business plan or only Enterprise.
+What should I tell them?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Lars Andersen</span> <span class="ml-auto text-xs">6 days ago</span>
+                        </div>
+                        <span class="font-medium">Interview feedback due</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Your feedback for Tuesday's Product Designer interview is due tomorrow.
+Please fill in the scorecard in the hiring tool.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Kofi Mensah</span> <span class="ml-auto text-xs">6 days ago</span>
+                        </div>
+                        <span class="font-medium">Research synthesis: imports</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >I synthesized last week's eight interviews on importing data.
+The headline: people give up when they have to map columns by hand.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Elena Rossi</span> <span class="ml-auto text-xs">6 days ago</span>
+                        </div>
+                        <span class="font-medium">October close: invoices to approve</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Two vendor invoices are waiting for your approval before the October close.
+Both are under the product research budget.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Amara Okafor</span> <span class="ml-auto text-xs">6 days ago</span>
+                        </div>
+                        <span class="font-medium">Offsite dates</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >The leadership offsite is set for the 20th and 21st.
+Please block both days and send any agenda ideas by Monday.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Hiro Tanaka</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Funnel dashboard is live</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >The new funnel dashboard is live, from sign-up to first invite.
+You have view access; ask if you need to edit it.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Sofia Brown</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Customer advisory board: dates</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Three dates work for most of the advisory board: the 8th, 9th or 15th.
+Which suits you best?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Tomás García</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Permissions fix: tickets down</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Since the permissions fix shipped, tickets about it fell from 41 to 27 a week.
+The support team says thank you.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Priya Natarajan</span>
+                          <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Sprint 21 retro notes</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Retro notes from sprint 21 are in the team space.
+The main action: smaller pull requests on the import work.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Mei Nakamura</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Customer story: Harbourline Logistics</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Harbourline agreed to a customer story about their rollout.
+Could you join the interview to cover the product side?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Anna Brown</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Harbourline onboarding check-in</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >It's been a month since rollout, so I wanted to share how it's going.
+Adoption is strong in the warehouse teams; office teams less so.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Calendar</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Invitation: Leadership offsite planning</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Amara Okafor has invited you to Leadership offsite planning.
+Tuesday 3:00 – 4:00 PM, Cedar room.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Kofi Brown</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Settings page: research notes</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Notes from five interviews about the settings page are attached.
+Most admins couldn't find where to change permissions.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Lars Andersen</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Hiring plan for Q4</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Here's the draft hiring plan for Q4.
+Product has one designer and one product manager role. Does that match your plan?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Diego Silva</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Training session for our front desk</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Our front desk team is new to the scheduling features.
+Could your team run a short training session next week?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        data-bench-step="email-60"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Marcus Lee</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Harbourline renewal: SSO requirement</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Heads up: Harbourline's renewal depends on single sign-on.
+Their IT team will send questions. Can product own the answer?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Elena Rossi</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Q4 planning: headcount costs</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Attached are the Q4 headcount costs for product and design.
+Please check the start dates before I send them to Amara.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Hiro Tanaka</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Data warehouse migration</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >We're moving the analytics warehouse this weekend.
+Dashboards may show stale numbers until Monday morning.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Priya Natarajan</span>
+                          <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">On-call rota for November</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >The on-call rota for November is posted.
+Product is on the escalation path for the two release weekends.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Amara Okafor</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Great call with Northgate today</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Thanks for joining the Northgate Clinic call. They loved the roadmap preview.
+Let's keep them close as we build reporting.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>People Team</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Welcome our new Support Lead</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Please welcome Rosa Silva, who joins as Support Lead on Monday.
+She'll work closely with Tomás and the product team.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Kofi Mensah</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Design system: new table component</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >The new table component is in the design system, with sorting and row actions.
+Feedback welcome before engineering picks it up.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Sofia Brown</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Juniper Dental: training follow-up</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Juniper's office manager asked for a refresher on the scheduling features.
+Could product share the latest walkthrough video?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Fernhill Status</span>
+                          <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Scheduled maintenance on Sunday</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >We'll run database maintenance on Sunday from 2:00 to 3:00 AM UTC.
+The app will be read-only during that hour.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Mei Nakamura</span> <span class="ml-auto text-xs">1 week ago</span>
+                        </div>
+                        <span class="font-medium">Newsletter: product updates</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Here's the product updates section for this month's newsletter.
+Can you check the dates for the import flow?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Priya Natarajan</span>
+                          <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Sprint 20 retro notes</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Retro notes from sprint 20 are in the team space.
+The main action: agree on the import flow's scope before building more.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Tomás García</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Support themes for September</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >September's top themes: permissions, exports and calendar sync.
+Permissions tickets doubled after the roles change.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Lars Andersen</span>
+                          <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Job description: Product Manager</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >The draft job description for the Product Manager role is ready.
+Can you check the responsibilities section?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Anna Brown</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Harbourline: rollout complete</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >All four Harbourline warehouses are now on Fernhill.
+Thanks to your team for the quick fixes during rollout.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Hiro Tanaka</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Trial conversion by plan</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Trial conversion by plan for September: Starter 9%, Business 14%, Enterprise 22%.
+The Business trial drops off at the invite step.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Kofi Brown</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Design crit: notifications</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Sharing the notification settings redesign for Thursday's crit.
+I grouped the options by channel instead of by event.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Elena Rossi</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Expense policy update</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >The expense policy now covers customer visits abroad.
+Please use the new form for any trips after the 1st.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Amara Okafor</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Q3 results: thank you</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Q3 closed above plan, and the product launches played a big part.
+Thank you to you and the team.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Marcus Lee</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Lost deal: Birchwood Pharmacy</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >We lost Birchwood Pharmacy to a competitor.
+Their main reason: no audit logs. Notes attached.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Calendar</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Invitation: Sprint 21 planning</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Priya Natarajan has invited you to Sprint 21 planning.
+Monday 10:00 – 11:30 AM, Birch room.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Mei Nakamura</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Webinar: November topic</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >For November's webinar, I'm thinking "Getting your data into Fernhill".
+Would a customer speaker from Harbourline work?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Sofia Brown</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Customer advisory board: invitations</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Invitations to the customer advisory board went out to eight customers.
+Six have accepted so far.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Diego Silva</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Northgate Clinic: feature request</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Could the monthly report include no-shows by weekday?
+Our practice managers ask for it every month.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>IT Helpdesk</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">New password policy</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Passwords must now be at least 14 characters.
+You'll be asked to change yours at your next sign-in.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Kofi Mensah</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Import flow: research plan</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >My plan for the import research: eight interviews with new admins.
+Can you help recruit two from Harbourline?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Priya Natarajan</span>
+                          <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Release notes: version 4.12</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Version 4.12 shipped this morning with the permissions fix.
+The release notes are in the changelog.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Hiro Tanaka</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Re: Trial conversion by plan</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Digging further: Business trials that invite a teammate convert at 31%.
+Worth nudging the invite step?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>People Team</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Office closed on Monday</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >The office is closed on Monday for the public holiday.
+Support cover is arranged as usual.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Noah Kim</span> <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Re: Product Manager role</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Thank you for the conversation yesterday.
+I've attached the case study you asked for.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Lars Andersen</span>
+                          <span class="ml-auto text-xs">2 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Candidate shortlist: Product Manager</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >There are four candidates on the Product Manager shortlist.
+Could you do first interviews next week?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Amara Okafor</span> <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Q4 goals: draft</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >My draft of the Q4 company goals is attached.
+Please add product's goals before Friday.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Tomás García</span> <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Escalation: Juniper calendar sync</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Juniper Dental's calendar sync failed for two days.
+Engineering fixed it, but they'd like an explanation.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Elena Rossi</span> <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Q3 budget review</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Product is 6% under budget for Q3.
+If you want to move the savings to research, tell me by the 30th.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Kofi Brown</span> <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Settings page: first sketches</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >First sketches for the settings page redesign.
+I'd like to test them with admins next week.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Marcus Lee</span> <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Harbourline: contract signed</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Harbourline signed for four warehouses.
+Rollout starts on the 1st; Sofia is their contact.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Sofia Brown</span> <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Harbourline kickoff</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >The kickoff with Harbourline is set for Tuesday.
+Can you give a 10-minute product overview?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Mei Nakamura</span> <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Brand refresh: product screenshots</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >The brand refresh needs new product screenshots for the website.
+Could engineering give us a demo workspace?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Calendar</span> <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Invitation: Q4 planning</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Amara Okafor has invited you to Q4 planning.
+Wednesday 9:00 AM – 12:00 PM, Cedar room.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Hiro Tanaka</span> <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Activation report for September</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >September activation was 37%, flat on August.
+The import step is still the biggest drop-off.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Priya Natarajan</span>
+                          <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Tech debt proposal</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >A proposal to spend 20% of next quarter on tech debt is attached.
+The biggest item is the old export service.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Clearline Research</span>
+                          <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Welcome to Clearline Research</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Your account is set up and your first panel is being recruited.
+Your research manager is Ingrid Larsen.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Lars Andersen</span>
+                          <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Product Manager role approved</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Amara approved the Product Manager role.
+I'll post it on Monday. Any channels you'd like us to use?</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Diego Silva</span> <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Northgate Clinic: renewal</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >We've renewed for another year. Thanks for the quick help in the spring.
+We'd love to see the reporting roadmap.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Kofi Mensah</span> <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Usability test results: onboarding</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Results from six usability tests of onboarding are in.
+Five of six people stalled at the import step.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Fernhill Status</span>
+                          <span class="ml-auto text-xs">3 weeks ago</span>
+                        </div>
+                        <span class="font-medium">Resolved: login errors</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Some users saw login errors between 9:05 and 9:20 AM UTC.
+The cause was an expired certificate, now replaced.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Amara Okafor</span> <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Welcome to the leadership team</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Welcome to the leadership team, Dana.
+Our weekly meeting is on Mondays at 9 AM; I've added you to the invite.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Priya Natarajan</span>
+                          <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Engineering intro</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Welcome! Here's a short guide to how engineering plans and ships.
+Let's set up a weekly 1:1.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Elena Rossi</span> <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Your corporate card</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Your corporate card is on its way.
+Please activate it in the finance portal when it arrives.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Hiro Tanaka</span> <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Dashboards you'll want</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >A short list of the dashboards product uses most.
+The activation and retention ones are the place to start.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Kofi Mensah</span> <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Design team intro</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Welcome from the design team! Our crits are on Thursdays at 2 PM.
+The design file index is linked inside.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        data-bench-step="email-110"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>People Team</span> <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Welcome to Fernhill, Dana!</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Your first-week checklist is inside: accounts, benefits and the handbook.
+Please finish the security training by Friday.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>IT Helpdesk</span> <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Your accounts are ready</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Your email, calendar and chat accounts are ready.
+Set up two-factor sign-in on your first day.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Lars Andersen</span>
+                          <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Your start date</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Confirming your start date on the 1st.
+Please bring ID for the paperwork.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Sofia Brown</span> <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Customer success intro</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Welcome! I look after our biggest customers.
+Happy to take you through the accounts that need product's attention.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Marcus Lee</span> <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Sales team intro</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Welcome aboard! The sales team would love a roadmap session.
+Our pipeline review is on Tuesdays if you'd like to join.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Tomás García</span> <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Support intro</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Welcome! Support is happy to share the top customer pain points.
+The weekly themes report goes out on Mondays.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Mei Nakamura</span> <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Marketing intro</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Welcome! Marketing works with product on every launch.
+The launch checklist is linked inside.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Calendar</span> <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Invitation: Leadership weekly</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Amara Okafor has invited you to Leadership weekly.
+Mondays 9:00 – 10:00 AM, Cedar room.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>People Team</span> <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Security training</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Please finish the security training in your first week.
+It takes about 30 minutes.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Lars Andersen</span>
+                          <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Offer letter: Head of Product</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >Your signed offer letter for Head of Product is attached.
+We're thrilled you're joining us.</span
+                        ></a
+                      ><a
+                        href="#"
+                        class="flex flex-col items-start gap-2 border-b p-4 text-sm leading-tight whitespace-nowrap last:border-b-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                        ><div class="flex w-full items-center gap-2">
+                          <span>Amara Okafor</span> <span class="ml-auto text-xs">1 month ago</span>
+                        </div>
+                        <span class="font-medium">Great to have you joining</span
+                        ><span class="line-clamp-2 w-[260px] text-xs whitespace-break-spaces"
+                          >So glad you've accepted. Looking forward to working together.
+Let's meet for coffee in your first week.</span
+                        ></a
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <main
+          data-slot="sidebar-inset"
+          class="relative flex w-full flex-1 flex-col bg-background md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2"
+        >
+          <header class="sticky top-0 flex shrink-0 items-center gap-2 border-b bg-background p-4">
+            <button
+              data-slot="sidebar-trigger"
+              data-variant="ghost"
+              data-size="icon"
+              class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*='size-'])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-7 -ml-1"
+              data-sidebar="trigger"
+              data-bench-step="toggle-sidebar"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-panel-left"
+              >
+                <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+                <path d="M9 3v18"></path></svg
+              ><span class="sr-only">Toggle Sidebar</span>
+            </button>
+            <div
+              data-orientation="vertical"
+              role="none"
+              data-slot="separator"
+              class="shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px mr-2 data-[orientation=vertical]:h-4"
+            ></div>
+            <nav aria-label="breadcrumb" data-slot="breadcrumb">
+              <ol
+                data-slot="breadcrumb-list"
+                class="flex flex-wrap items-center gap-1.5 text-sm break-words text-muted-foreground sm:gap-2.5"
+              >
+                <li data-slot="breadcrumb-item" class="items-center gap-1.5 hidden md:block">
+                  <a
+                    data-slot="breadcrumb-link"
+                    class="transition-colors hover:text-foreground"
+                    href="#"
+                    data-bench-step="all-inboxes"
+                    >All Inboxes</a
+                  >
+                </li>
+                <li
+                  data-slot="breadcrumb-separator"
+                  role="presentation"
+                  aria-hidden="true"
+                  class="[&amp;&gt;svg]:size-3.5 hidden md:block"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-chevron-right"
+                  >
+                    <path d="m9 18 6-6-6-6"></path>
+                  </svg>
+                </li>
+                <li data-slot="breadcrumb-item" class="inline-flex items-center gap-1.5">
+                  <span
+                    data-slot="breadcrumb-page"
+                    role="link"
+                    aria-disabled="true"
+                    aria-current="page"
+                    class="font-normal text-foreground"
+                    >Inbox</span
+                  >
+                </li>
+              </ol>
+            </nav>
+          </header>
+          <div class="flex flex-1 flex-col gap-4 p-4">
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+            <div class="aspect-video h-12 w-full rounded-lg bg-muted/50"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

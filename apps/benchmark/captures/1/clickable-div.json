@@ -1,0 +1,24 @@
+{
+  "page": "91c56338837a6f215c2a063bb32eb63e94e9d1de58302ca7a2cd92f7155bbd14",
+  "steps": {
+    "export": {
+      "captureVersion": 1,
+      "signals": {
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "export",
+        "classTokens": ["tb-item"],
+        "ordinal": 0,
+        "routePattern": "/clickable-div/",
+        "recordedSelectors": {
+          "css": "div.tb-item:nth-child(1)",
+          "positionalPath": "body > main:nth-child(1) > div:nth-child(2) > div:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    }
+  }
+}

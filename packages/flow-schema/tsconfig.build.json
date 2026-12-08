@@ -1,0 +1,26 @@
+{
+  // Builds what npm gets: dist, with a .js and a .d.ts for each file in src.
+  // In the repo nothing reads it. Every workspace uses this package from
+  // source, through `exports` in package.json, and `publishConfig` there
+  // points the published package at dist instead. `pnpm check:packages` packs
+  // the result and imports it the way a customer would.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": true,
+    // Source imports end in .ts, and Node has no .ts files to find in dist.
+    // tsc rewrites them to .js in the code it emits. It leaves them in the
+    // declarations, where TypeScript 5.0 and later reads "./x.ts" as x.d.ts.
+    "rewriteRelativeImportExtensions": true,
+    // Each map carries its source, so a customer's debugger shows the code as
+    // it is written here without src being published as well.
+    "sourceMap": true,
+    "inlineSources": true,
+    // The tests need Node's types and the published code must not.
+    "types": []
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}

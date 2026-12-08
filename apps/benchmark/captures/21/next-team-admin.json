@@ -1,0 +1,33 @@
+{
+  "page": "ccf618bd6421feb1f0893cf40807944a29b250571d04f14acc92f5cb46d07f37",
+  "steps": {
+    "save": {
+      "captureVersion": 21,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Save",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "People"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "save",
+        "classTokens": ["btn", "btn-primary"],
+        "routePattern": "/next-team-admin/:team/:page#/*",
+        "excludedRoutes": ["/next-team-admin/admin/:page#/*", "/next-team-admin/projects/:page#/*"],
+        "routeTemplate": "/[team]/[page]",
+        "recordedSelectors": {
+          "css": "button.btn.btn-primary",
+          "positionalPath": "body > main:nth-child(1) > form:nth-child(1) > button:nth-child(2)",
+          "xpath": "/html/body/main/form/button"
+        }
+      },
+      "lookalikes": ["29d2d33e", "833e6a21", "6ed772bc", "e066021f", "34413dcc"],
+      "locale": "en"
+    }
+  }
+}

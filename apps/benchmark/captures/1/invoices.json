@@ -1,0 +1,180 @@
+{
+  "page": "12029e38a42c289735a1a23f41be7a51cb799e23c12120856665d33a40a9be8a",
+  "steps": {
+    "customers": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Customers",
+        "containerChain": [
+          {
+            "role": "navigation",
+            "name": "Main"
+          },
+          {
+            "role": "banner"
+          }
+        ],
+        "textNormalized": "customers",
+        "classTokens": ["nav-link"],
+        "ordinal": 2,
+        "routePattern": "/invoices/",
+        "recordedSelectors": {
+          "css": "a.nav-link:nth-child(3)",
+          "positionalPath": "body > header:nth-child(1) > nav:nth-child(2) > a:nth-child(3)"
+        }
+      },
+      "locale": "en"
+    },
+    "help": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Help",
+        "containerChain": [
+          {
+            "role": "banner"
+          }
+        ],
+        "textNormalized": "?",
+        "classTokens": ["icon-button"],
+        "ordinal": 0,
+        "routePattern": "/invoices/",
+        "recordedSelectors": {
+          "css": "button.icon-button",
+          "positionalPath": "body > header:nth-child(1) > button:nth-child(3)"
+        }
+      },
+      "locale": "en"
+    },
+    "export": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Export invoices",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "export invoices",
+        "classTokens": ["btn"],
+        "ordinal": 0,
+        "routePattern": "/invoices/",
+        "recordedSelectors": {
+          "css": "button.btn:nth-child(1)",
+          "positionalPath": "body > main:nth-child(2) > div:nth-child(2) > button:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "import": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Import invoices",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "import invoices",
+        "classTokens": ["btn"],
+        "ordinal": 1,
+        "routePattern": "/invoices/",
+        "recordedSelectors": {
+          "css": "button.btn:nth-child(2)",
+          "positionalPath": "body > main:nth-child(2) > div:nth-child(2) > button:nth-child(2)"
+        }
+      },
+      "locale": "en"
+    },
+    "new-invoice": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "link",
+        "accessibleName": "New invoice",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "new invoice",
+        "classTokens": ["btn", "btn-primary"],
+        "ordinal": 0,
+        "routePattern": "/invoices/",
+        "recordedSelectors": {
+          "css": "a.btn.btn-primary",
+          "positionalPath": "body > main:nth-child(2) > div:nth-child(2) > a:nth-child(3)"
+        }
+      },
+      "locale": "en"
+    },
+    "search": {
+      "captureVersion": 1,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "data-testid",
+            "value": "invoice-search"
+          },
+          {
+            "attribute": "name",
+            "value": "q"
+          }
+        ],
+        "role": "searchbox",
+        "accessibleName": "Search invoices",
+        "containerChain": [
+          {
+            "role": "search",
+            "name": "Filter invoices"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "ordinal": 0,
+        "routePattern": "/invoices/",
+        "recordedSelectors": {
+          "css": "input",
+          "positionalPath": "body > main:nth-child(2) > form:nth-child(3) > label:nth-child(1) > input:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "status": {
+      "captureVersion": 1,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "status"
+          },
+          {
+            "attribute": "name",
+            "value": "status"
+          }
+        ],
+        "role": "combobox",
+        "accessibleName": "Status",
+        "containerChain": [
+          {
+            "role": "search",
+            "name": "Filter invoices"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "ordinal": 0,
+        "routePattern": "/invoices/",
+        "recordedSelectors": {
+          "css": "#status",
+          "positionalPath": "body > main:nth-child(2) > form:nth-child(3) > select:nth-child(3)"
+        }
+      },
+      "locale": "en"
+    }
+  }
+}

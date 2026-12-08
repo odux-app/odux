@@ -1,0 +1,66 @@
+{
+  "captureVersion": 3,
+  "signals": {
+    "role": "link",
+    "accessibleName": "Priya Natarajan 10:41 AM Re: Q3 roadmap review Thanks Dana, I moved the audit log into August as you suggested. Engineering can commit to everything above the line now.",
+    "textNormalized": "priya natarajan 10:41 am re: q3 roadmap review thanks dana, i moved the audit log into august as you suggested. engineering can commit to everything above the line now.",
+    "classTokens": [
+      "flex",
+      "flex-col",
+      "items-start",
+      "gap-2",
+      "border-b",
+      "p-4",
+      "text-sm",
+      "leading-tight",
+      "whitespace-nowrap",
+      "last:border-b-0",
+      "hover:bg-sidebar-accent",
+      "hover:text-sidebar-accent-foreground"
+    ],
+    "routePattern": "/shadcn-inbox/",
+    "row": {
+      "depth": 0,
+      "place": 2
+    },
+    "recordedSelectors": {
+      "css": "a.flex.flex-col.items-start.gap-2.border-b.p-4.text-sm.leading-tight.whitespace-nowrap.last\\:border-b-0.hover\\:bg-sidebar-accent.hover\\:text-sidebar-accent-foreground:nth-child(3)",
+      "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > a:nth-child(3)"
+    }
+  },
+  "lookalikes": [
+    "503fd571",
+    "1b537ec1",
+    "7f3657e4",
+    "d3074630",
+    "696e9b9c",
+    "1efe2d85",
+    "848378d0",
+    "71391000",
+    "b8458835",
+    "6244db15",
+    "1679240b",
+    "cca4a7cc",
+    "c44da752",
+    "5f5953c5",
+    "afd193b0",
+    "73046f33",
+    "9834f67b",
+    "a08b1a62",
+    "4bc0cf70",
+    "0d59d030",
+    "b7bb4274",
+    "bba7158f",
+    "66c73f6e",
+    "d4f45dec",
+    "a1c3e9f7",
+    "6bf8ecc2",
+    "d3276c8b",
+    "ada0ad1d",
+    "be34acbd",
+    "64112db2",
+    "b603cb22",
+    "4571d2cb"
+  ],
+  "locale": "en"
+}

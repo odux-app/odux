@@ -1,0 +1,34 @@
+{
+  "captureVersion": 12,
+  "signals": {
+    "role": "button",
+    "accessibleName": "Send",
+    "containerChain": [
+      {
+        "role": "form",
+        "name": "Message support"
+      }
+    ],
+    "textNormalized": "send",
+    "classTokens": ["btn", "btn-primary"],
+    "routePattern": "/iframe-widget/",
+    "recordedSelectors": {
+      "css": "button.btn.btn-primary",
+      "positionalPath": "body > form:nth-child(2) > button:nth-child(2)",
+      "xpath": "/html/body/form/button",
+      "frames": ["iframe.support-widget"]
+    }
+  },
+  "lookalikes": [
+    "d556111f",
+    "d5d7a763",
+    "12f57e57",
+    "8c12cbe1",
+    "a6bbd41d",
+    "ecd6f9c4",
+    "362aacfa",
+    "affa03d9",
+    "32aaa723"
+  ],
+  "locale": "en"
+}

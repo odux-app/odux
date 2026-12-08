@@ -1,0 +1,38 @@
+{
+  "name": "@odux/benchmark",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Mutation benchmark: how often the engine still finds a step's element after the changes that break guides.",
+  "type": "module",
+  "scripts": {
+    "bench": "playwright install --only-shell chromium && node src/main.ts",
+    "explain": "playwright install --only-shell chromium && node src/explain-main.ts",
+    "captures": "node src/write-captures.ts",
+    "report": "node src/write-report.ts",
+    "first-runs": "node src/write-first-runs.ts",
+    "site": "node src/write-site.ts",
+    "deploy-site": "node src/deploy-site.ts",
+    "usertour:pick": "node src/products/pick-usertour.ts",
+    "usertour:setup": "node src/products/setup-usertour.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@odux/engine-core": "workspace:*",
+    "@odux/engine-web": "workspace:*",
+    "@odux/flow-schema": "workspace:*",
+    "@tanstack/virtual-core": "catalog:",
+    "esbuild": "catalog:",
+    "playwright": "catalog:"
+  },
+  "devDependencies": {
+    "@cypress/unique-selector": "catalog:",
+    "@odux/config": "workspace:*",
+    "@medv/finder": "catalog:",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

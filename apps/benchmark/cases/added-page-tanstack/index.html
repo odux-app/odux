@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Project</title>
+    <!--
+      Case: a page the app added after the step was captured, in an app on
+      TanStack Router, whose developer states no route. Release one of the app
+      serves only a project's page, at projects/<slug>. The step, Save, is
+      captured there, on acme-website's page, in the form named Project.
+      Release two adds an Import projects form at projects/import, with a
+      Save of its own, and the another-page mutation loads release two's
+      pages, as page.ts declares: the form, where the step's element isn't,
+      so the right answer is nothing, and globex-portal's page, where it is.
+
+      Nothing captured under release one lists projects/import, so the
+      step's route pattern, /projects/:slug, matches it, and the engine took
+      the form's Save on its own score, with no flag, as every baseline does.
+      Fixed by ODUX-151: the snippet reads the template the router served the
+      page with when the step is looked for, and the form is served with
+      /projects/import.
+
+      The script at the end is the app's part: it draws the page the URL
+      names, with the release that serves it, and keeps the router's state
+      where TanStack Router keeps it, on the window as
+      __TSR_ROUTER__, in the shape route-served.test.ts in engine-web checks
+      against the real router.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+
+    <template data-page="project">
+      <form aria-label="Project">
+        <label>Project name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save">Save</button>
+      </form>
+    </template>
+
+    <template data-page="import">
+      <form aria-label="Import projects">
+        <label>Projects file <input type="file" /></label>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </form>
+    </template>
+
+    <script>
+      // The app's part: draws the page the URL names, and keeps the
+      // router's state where TanStack Router keeps it.
+      const below = location.pathname.slice(location.pathname.indexOf("/projects/"));
+      const slug = below.split("/").filter(Boolean).at(-1);
+      const added = slug === "import";
+      const page = document.querySelector(`template[data-page="${added ? "import" : "project"}"]`);
+      document.querySelector("main").replaceChildren(page.content.cloneNode(true));
+      // Release one, where the step was captured, and release two elsewhere.
+      const release = slug === "acme-website" ? 1 : 2;
+      const fullPath = added ? "/projects/import" : "/projects/$slug";
+      const paths = [...(release === 2 ? ["/projects/import"] : []), "/projects/$slug"];
+      window.__TSR_ROUTER__ = {
+        routesByPath: Object.fromEntries(paths.map((path) => [path, { fullPath: path }])),
+        state: {
+          location: { pathname: below },
+          matches: [{ fullPath, pathname: below, params: added ? {} : { slug } }],
+        },
+        matchRoutes: (pathname) => [
+          { fullPath: paths.find((each) => each === pathname) ?? "/projects/$slug" },
+        ],
+        history: { createHref: (path) => path },
+      };
+    </script>
+  </body>
+</html>

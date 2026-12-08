@@ -1,0 +1,17 @@
+{
+  "extends": "@odux/config/tsconfig/base.json",
+  "compilerOptions": {
+    // Runs in the browser, so it gets the DOM on top of the base.
+    "lib": ["es2023", "dom", "dom.iterable"],
+    // Every workspace uses this package from source, and Node runs it that
+    // way, so imports keep their .ts extension and only erasable syntax is
+    // allowed. tsconfig.build.json builds what npm gets.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "noEmit": true,
+    // For the tests and vitest.config.ts only. boundary.test.ts compiles src
+    // without Node types, so source code can't come to depend on them.
+    "types": ["node", "@vitest/browser-playwright"]
+  },
+  "include": ["src", "test", "*.ts"]
+}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Project</title>
+    <!--
+      Case: a route a later release writes another way, with its URLs kept.
+      The app is built on Next.js 15.5's app router. Release one serves a
+      project's page at projects/<slug> from app/projects/[slug]/page.js.
+      The step, Save, is captured there, on acme-website's page, in the form
+      named Project. Release two renames the folder to
+      app/projects/[projectSlug], and the URLs stay as they were. The
+      another-page mutation loads globex-portal's page from release two, as
+      page.ts declares, where the step's element is, so the right answer is
+      the step.
+
+      The engine reads the template that served the page when the step is
+      looked for, and doesn't look for the step on a page another template
+      served (ODUX-149, ODUX-151). Compared as written, /projects/[projectSlug]
+      wasn't the step's /projects/[slug], and the step showed nothing on its
+      own page, where every baseline finds its element. So a parameter's
+      name is left out of the comparison, as a stated route's is
+      (sameTemplate in engine-core).
+
+      The script at the end is the app's part: it draws the page and keeps
+      the route's tree in history.state, as a production build of Next.js
+      15.5.29 kept it (next-app-new), with the release's folder name.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+
+    <template data-page="project">
+      <form aria-label="Project">
+        <label>Project name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save">Save</button>
+      </form>
+    </template>
+
+    <script>
+      // The app's part: draws the project's page, and keeps its route's
+      // tree in history.state, as Next.js's app router does once it has
+      // loaded, with the folder each release names the parameter by.
+      const slug = location.pathname.split("/").filter(Boolean).at(-1);
+      const page = document.querySelector(`template[data-page="project"]`);
+      document.querySelector("main").replaceChildren(page.content.cloneNode(true));
+      // Release one, where the step was captured, and release two elsewhere.
+      const name = slug === "acme-website" ? "slug" : "projectSlug";
+      const leaf = { children: ["__PAGE__", {}, `/projects/${slug}`, "refresh"] };
+      history.replaceState(
+        {
+          __NA: true,
+          __PRIVATE_NEXTJS_INTERNALS_TREE: [
+            "",
+            { children: ["projects", { children: [[name, slug, "d"], leaf] }] },
+            null,
+            null,
+            true,
+          ],
+        },
+        "",
+      );
+    </script>
+  </body>
+</html>

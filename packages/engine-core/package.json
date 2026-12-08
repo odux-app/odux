@@ -1,0 +1,39 @@
+{
+  "name": "@odux/engine-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Platform-agnostic element resolution: scores candidates against a fingerprint, and when no winner is clear follows the selector recorded at capture, flagged for the author, or abstains.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "pnpm run build",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@odux/flow-schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@odux/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

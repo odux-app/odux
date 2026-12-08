@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Invoices · Billing</title>
+    <!--
+      The smallest fixture: one invoices page, written by hand. Its seven
+      steps cover a link, an icon button named by aria-label, two buttons
+      whose names differ by one word, a link styled as a button, a search
+      field with a test id, and a select labelled by `for`.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding: 12px 24px;
+        border-bottom: 1px solid #e4e7eb;
+      }
+      .brand {
+        font-weight: 600;
+        color: inherit;
+        text-decoration: none;
+      }
+      .nav {
+        display: flex;
+        gap: 16px;
+        flex: 1;
+      }
+      .nav-link {
+        color: #52606d;
+        text-decoration: none;
+      }
+      .nav-link--active {
+        color: #1f2933;
+        font-weight: 600;
+      }
+      .icon-button {
+        width: 32px;
+        height: 32px;
+        border: 0;
+        border-radius: 50%;
+        background: #f5f7fa;
+      }
+      main {
+        padding: 24px;
+      }
+      .toolbar,
+      .filters {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .btn {
+        padding: 6px 12px;
+        border: 1px solid #cbd2d9;
+        border-radius: 6px;
+        background: #fff;
+        color: inherit;
+        font: inherit;
+        text-decoration: none;
+      }
+      .btn-primary {
+        border-color: #2563eb;
+        background: #2563eb;
+        color: #fff;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 8px;
+        border-bottom: 1px solid #e4e7eb;
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/invoices/">Billing</a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-link" href="/dashboard/">Dashboard</a>
+        <a class="nav-link nav-link--active" href="/invoices/" aria-current="page">Invoices</a>
+        <a class="nav-link" href="/customers/" data-bench-step="customers">Customers</a>
+        <a class="nav-link" href="/reports/">Reports</a>
+      </nav>
+      <button class="icon-button" type="button" aria-label="Help" data-bench-step="help">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+          <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" />
+          <text x="8" y="12" text-anchor="middle" font-size="10">?</text>
+        </svg>
+      </button>
+    </header>
+    <main>
+      <h1>Invoices</h1>
+      <div class="toolbar" role="toolbar" aria-label="Invoice actions">
+        <button class="btn" type="button" data-bench-step="export">Export invoices</button>
+        <button class="btn" type="button" data-bench-step="import">Import invoices</button>
+        <a class="btn btn-primary" href="/invoices/new" data-bench-step="new-invoice">
+          New invoice
+        </a>
+      </div>
+      <form class="filters" role="search" aria-label="Filter invoices">
+        <label>
+          Search invoices
+          <input type="search" name="q" data-testid="invoice-search" data-bench-step="search" />
+        </label>
+        <label for="status">Status</label>
+        <select id="status" name="status" data-bench-step="status">
+          <option>All</option>
+          <option>Paid</option>
+          <option>Overdue</option>
+        </select>
+      </form>
+      <table>
+        <thead>
+          <tr>
+            <th>Number</th>
+            <th>Customer</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>INV-1041</td>
+            <td>Glacier Yoga</td>
+            <td>€1,200.00</td>
+            <td>Paid</td>
+          </tr>
+          <tr>
+            <td>INV-1042</td>
+            <td>Amber Analytics</td>
+            <td>€860.00</td>
+            <td>Overdue</td>
+          </tr>
+          <tr>
+            <td>INV-1043</td>
+            <td>Cedar Dental</td>
+            <td>€2,450.00</td>
+            <td>Paid</td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>

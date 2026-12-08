@@ -1,0 +1,40 @@
+{
+  "captureVersion": 10,
+  "signals": {
+    "role": "button",
+    "accessibleName": "Send message",
+    "containerChain": [
+      {
+        "role": "dialog",
+        "name": "Share this dashboard"
+      }
+    ],
+    "textNormalized": "send message",
+    "classTokens": ["btn", "btn-primary"],
+    "routePattern": "/bootstrap-dashboard/",
+    "recordedSelectors": {
+      "css": "button.btn.btn-primary",
+      "positionalPath": "body > div:nth-child(6) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > button:nth-child(2)",
+      "xpath": "/html/body/div[3]/div/div/div[3]/button[2]"
+    }
+  },
+  "lookalikes": [
+    "041f62f6",
+    "373e3e00",
+    "2c8c6463",
+    "d24672f6",
+    "965f15f5",
+    "9d92347f",
+    "cb4ff803",
+    "44cd5fd0",
+    "56ab75fd",
+    "38f86083",
+    "e0913405",
+    "e9f58912",
+    "0b045aa5",
+    "c48390b2",
+    "7a35cc8e",
+    "c3b5e80b"
+  ],
+  "locale": "en"
+}

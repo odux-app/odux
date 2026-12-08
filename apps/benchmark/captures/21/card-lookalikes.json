@@ -1,0 +1,86 @@
+{
+  "page": "961c886efcbf7cd98ce8e8a4ee90a4120b125054e125862c4e072a601dba4b18",
+  "steps": {
+    "title": {
+      "captureVersion": 21,
+      "signals": {
+        "role": "heading",
+        "accessibleName": "Team",
+        "containerChain": [
+          {
+            "role": "region",
+            "name": "Team"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "team",
+        "classTokens": ["card-title"],
+        "routePattern": "/card-lookalikes/",
+        "recordedSelectors": {
+          "css": "h2.card-title",
+          "positionalPath": "body > main:nth-child(1) > section:nth-child(2) > div:nth-child(1) > h2:nth-child(1)",
+          "xpath": "/html/body/main/section/div/h2"
+        }
+      },
+      "lookalikes": [
+        "6f43f62b",
+        "32aaa723",
+        "35b186ae",
+        "ea478eb0",
+        "02b5e748",
+        "1f956879",
+        "37e12d03",
+        "a8a0a1e4",
+        "5c6ff1b2",
+        "fb6e7a98"
+      ],
+      "locale": "en"
+    },
+    "notifications": {
+      "captureVersion": 21,
+      "signals": {
+        "role": "button",
+        "icon": "0dde8956",
+        "containerChain": [
+          {
+            "role": "region",
+            "name": "Team"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["icon-btn"],
+        "routePattern": "/card-lookalikes/",
+        "row": {
+          "depth": 2
+        },
+        "recordedSelectors": {
+          "css": "div.card-actions > button.icon-btn:nth-child(3)",
+          "positionalPath": "body > main:nth-child(1) > section:nth-child(2) > div:nth-child(1) > button:nth-child(3)",
+          "xpath": "/html/body/main/section/div/button[2]"
+        }
+      },
+      "lookalikes": [
+        "6f43f62b",
+        "a8a0a1e4",
+        "fb6e7a98",
+        "ea478eb0",
+        "4c76648d",
+        "32aaa723",
+        "5c6ff1b2",
+        "35b186ae",
+        "02b5e748",
+        "1f956879"
+      ],
+      "twins": 1,
+      "alikeTwins": {
+        "before": 0,
+        "count": 1
+      },
+      "locale": "en"
+    }
+  }
+}

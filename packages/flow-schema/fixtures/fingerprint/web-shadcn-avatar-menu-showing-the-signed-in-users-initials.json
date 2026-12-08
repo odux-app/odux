@@ -1,0 +1,106 @@
+{
+  "captureVersion": 26,
+  "signals": {
+    "role": "button",
+    "accessibleName": "DW",
+    "textNormalized": "dw",
+    "classTokens": [
+      "inline-flex",
+      "shrink-0",
+      "items-center",
+      "justify-center",
+      "gap-2",
+      "text-sm",
+      "font-medium",
+      "whitespace-nowrap",
+      "transition-all",
+      "outline-none",
+      "focus-visible:border-ring",
+      "focus-visible:ring-[3px]",
+      "focus-visible:ring-ring/50",
+      "disabled:pointer-events-none",
+      "disabled:opacity-50",
+      "aria-invalid:border-destructive",
+      "aria-invalid:ring-destructive/20",
+      "dark:aria-invalid:ring-destructive/40",
+      "[&_svg]:pointer-events-none",
+      "[&_svg]:shrink-0",
+      "[&_svg:not([class*='size-'])]:size-4",
+      "hover:bg-accent",
+      "hover:text-accent-foreground",
+      "dark:hover:bg-accent/50",
+      "px-4",
+      "py-2",
+      "has-[>svg]:px-3",
+      "relative",
+      "h-8",
+      "w-8",
+      "rounded-full"
+    ],
+    "routePattern": "/shadcn-tasks/",
+    "row": {
+      "depth": 1,
+      "place": 1
+    },
+    "recordedSelectors": {
+      "css": "#radix-_r_0_",
+      "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > button:nth-child(1)",
+      "xpath": "/html/body/div/div/div[1]/div[2]/button"
+    }
+  },
+  "lookalikes": [
+    "78620f52",
+    "b0d1ec7a",
+    "47ca696d",
+    "51ac6451",
+    "23d873a9",
+    "11b56e17",
+    "5694f972",
+    "b0ec385e",
+    "19230476",
+    "e99dd804",
+    "48db0660",
+    "d95d994b",
+    "379c8b39",
+    "99063edc",
+    "d51aa929",
+    "23c4173f",
+    "aa567f96",
+    "59a18cd6",
+    "8d4d50ac",
+    "c3339900",
+    "38b56668",
+    "beec0e08",
+    "6b946a97",
+    "4a42bb4b",
+    "1a8aea0b",
+    "9ba51699",
+    "0d379599",
+    "f2d6f214",
+    "4aebbd55",
+    "e1f8c6dd",
+    "fa656077",
+    "40b74a83",
+    "2707fac8",
+    "80f7bd11"
+  ],
+  "userData": {
+    "accessibleName": [
+      {
+        "attribute": "name",
+        "start": 0,
+        "end": 2,
+        "initials": true
+      }
+    ],
+    "textNormalized": [
+      {
+        "attribute": "name",
+        "start": 0,
+        "end": 2,
+        "initials": true
+      }
+    ]
+  },
+  "locale": "en"
+}

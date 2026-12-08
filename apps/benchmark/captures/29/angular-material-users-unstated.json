@@ -1,0 +1,597 @@
+{
+  "page": "6fa8617ac9d53499a97ee38cbb6d8ceeb0d3e1d1163f83123547b507649c47cf",
+  "steps": {
+    "nav-dashboard": {
+      "captureVersion": 29,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Dashboard",
+        "containerChain": [
+          {
+            "role": "navigation"
+          },
+          {
+            "role": "navigation"
+          }
+        ],
+        "textNormalized": "dashboard",
+        "classTokens": [
+          "mat-mdc-list-item",
+          "mdc-list-item",
+          "mat-mdc-list-item-interactive",
+          "_mat-animation-noopable",
+          "mat-mdc-list-item-single-line",
+          "mdc-list-item--with-one-line"
+        ],
+        "routePattern": "/angular-material-users/fernhill/admin/users",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "a.mat-mdc-list-item.mdc-list-item.mat-mdc-list-item-interactive._mat-animation-noopable.mat-mdc-list-item-single-line.mdc-list-item--with-one-line:nth-child(1)",
+          "positionalPath": "body > app-root:nth-child(1) > app-nav:nth-child(1) > mat-sidenav-container:nth-child(1) > mat-sidenav:nth-child(2) > div:nth-child(1) > mat-nav-list:nth-child(2) > a:nth-child(1)",
+          "xpath": "/html/body/app-root/app-nav/mat-sidenav-container/mat-sidenav/div/mat-nav-list/a[1]"
+        }
+      },
+      "lookalikes": [
+        "5b297993",
+        "9ffb4418",
+        "83b3431d",
+        "760a00b4",
+        "9d568c0e",
+        "08737b65",
+        "b14dde1c",
+        "e4d39746",
+        "af8eb40f",
+        "7c364351",
+        "114f0550",
+        "3dd91194",
+        "12ce9e46",
+        "b2dac758",
+        "24b7fe3e",
+        "8c3f2c96",
+        "e0bda782",
+        "2077eb90",
+        "0ae4173e",
+        "8d690781",
+        "5d45fa73",
+        "15ba0c29",
+        "1ce38431",
+        "767165a4",
+        "ce3f160b",
+        "61b7330d",
+        "98c6d354",
+        "15e1edae",
+        "2bfccead",
+        "e9b6b528",
+        "36dddc35",
+        "1956929f",
+        "f497825a"
+      ],
+      "locale": "en"
+    },
+    "nav-users": {
+      "captureVersion": 29,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Users",
+        "containerChain": [
+          {
+            "role": "navigation"
+          },
+          {
+            "role": "navigation"
+          }
+        ],
+        "textNormalized": "users",
+        "classTokens": [
+          "mat-mdc-list-item",
+          "mdc-list-item",
+          "mat-mdc-list-item-interactive",
+          "_mat-animation-noopable",
+          "mat-mdc-list-item-single-line",
+          "mdc-list-item--with-one-line"
+        ],
+        "routePattern": "/angular-material-users/fernhill/admin/users",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "a.mat-mdc-list-item.mdc-list-item.mat-mdc-list-item-interactive._mat-animation-noopable.mat-mdc-list-item-single-line.mdc-list-item--with-one-line:nth-child(2)",
+          "positionalPath": "body > app-root:nth-child(1) > app-nav:nth-child(1) > mat-sidenav-container:nth-child(1) > mat-sidenav:nth-child(2) > div:nth-child(1) > mat-nav-list:nth-child(2) > a:nth-child(2)",
+          "xpath": "/html/body/app-root/app-nav/mat-sidenav-container/mat-sidenav/div/mat-nav-list/a[2]"
+        }
+      },
+      "lookalikes": [
+        "4e12c6c3",
+        "9ffb4418",
+        "08737b65",
+        "b14dde1c",
+        "83b3431d",
+        "760a00b4",
+        "9d568c0e",
+        "e4d39746",
+        "af8eb40f",
+        "7c364351",
+        "114f0550",
+        "24b7fe3e",
+        "3dd91194",
+        "af9b03e2",
+        "12b91a55",
+        "12ce9e46",
+        "b2dac758",
+        "8c3f2c96",
+        "e0bda782",
+        "2077eb90",
+        "0ae4173e",
+        "8d690781",
+        "5d45fa73",
+        "15ba0c29",
+        "1ce38431",
+        "767165a4",
+        "ce3f160b",
+        "61b7330d",
+        "98c6d354",
+        "15e1edae",
+        "2bfccead",
+        "e9b6b528",
+        "36dddc35",
+        "1956929f"
+      ],
+      "locale": "en"
+    },
+    "nav-settings": {
+      "captureVersion": 29,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Settings",
+        "containerChain": [
+          {
+            "role": "navigation"
+          },
+          {
+            "role": "navigation"
+          }
+        ],
+        "textNormalized": "settings",
+        "classTokens": [
+          "mat-mdc-list-item",
+          "mdc-list-item",
+          "mat-mdc-list-item-interactive",
+          "_mat-animation-noopable",
+          "mat-mdc-list-item-single-line",
+          "mdc-list-item--with-one-line"
+        ],
+        "routePattern": "/angular-material-users/fernhill/admin/users",
+        "row": {
+          "depth": 0,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "a.mat-mdc-list-item.mdc-list-item.mat-mdc-list-item-interactive._mat-animation-noopable.mat-mdc-list-item-single-line.mdc-list-item--with-one-line:nth-child(3)",
+          "positionalPath": "body > app-root:nth-child(1) > app-nav:nth-child(1) > mat-sidenav-container:nth-child(1) > mat-sidenav:nth-child(2) > div:nth-child(1) > mat-nav-list:nth-child(2) > a:nth-child(3)",
+          "xpath": "/html/body/app-root/app-nav/mat-sidenav-container/mat-sidenav/div/mat-nav-list/a[3]"
+        }
+      },
+      "lookalikes": [
+        "5b297993",
+        "4e12c6c3",
+        "e4d39746",
+        "af8eb40f",
+        "83b3431d",
+        "760a00b4",
+        "9d568c0e",
+        "08737b65",
+        "b14dde1c",
+        "7c364351",
+        "114f0550",
+        "3dd91194",
+        "12ce9e46",
+        "b2dac758",
+        "24b7fe3e",
+        "8c3f2c96",
+        "e0bda782",
+        "2077eb90",
+        "0ae4173e",
+        "8d690781",
+        "5d45fa73",
+        "15ba0c29",
+        "1ce38431",
+        "767165a4",
+        "ce3f160b",
+        "61b7330d",
+        "98c6d354",
+        "15e1edae",
+        "2bfccead",
+        "e9b6b528",
+        "36dddc35",
+        "1956929f",
+        "f497825a"
+      ],
+      "locale": "en"
+    },
+    "filter": {
+      "captureVersion": 29,
+      "signals": {
+        "role": "textbox",
+        "accessibleName": "Filter",
+        "classTokens": [
+          "mat-mdc-input-element",
+          "mat-mdc-form-field-input-control",
+          "mdc-text-field__input",
+          "cdk-text-field-autofill-monitored"
+        ],
+        "routePattern": "/angular-material-users/fernhill/admin/users",
+        "row": {
+          "depth": 2,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "#mat-input-0",
+          "positionalPath": "body > app-root:nth-child(1) > app-nav:nth-child(1) > mat-sidenav-container:nth-child(1) > mat-sidenav-content:nth-child(4) > div:nth-child(2) > app-users:nth-child(1) > mat-form-field:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > input:nth-child(2)",
+          "xpath": "/html/body/app-root/app-nav/mat-sidenav-container/mat-sidenav-content/div/app-users/mat-form-field/div[1]/div[2]/div/input"
+        }
+      },
+      "lookalikes": [
+        "e9b6b528",
+        "49a82649",
+        "ce3f160b",
+        "61b7330d",
+        "98c6d354",
+        "15e1edae",
+        "2bfccead",
+        "36dddc35",
+        "f497825a",
+        "bc2e4229",
+        "4a8f55e8",
+        "0a7b6299"
+      ],
+      "locale": "en"
+    },
+    "select-all": {
+      "captureVersion": 29,
+      "signals": {
+        "role": "checkbox",
+        "accessibleName": "select all",
+        "classTokens": ["mdc-checkbox__native-control"],
+        "routePattern": "/angular-material-users/fernhill/admin/users",
+        "row": {
+          "depth": 4,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "#mat-mdc-checkbox-0-input",
+          "positionalPath": "body > app-root:nth-child(1) > app-nav:nth-child(1) > mat-sidenav-container:nth-child(1) > mat-sidenav-content:nth-child(4) > div:nth-child(2) > app-users:nth-child(1) > div:nth-child(2) > table:nth-child(1) > thead:nth-child(1) > tr:nth-child(1) > th:nth-child(1) > mat-checkbox:nth-child(1) > label:nth-child(1) > span:nth-child(1) > input:nth-child(2)",
+          "xpath": "/html/body/app-root/app-nav/mat-sidenav-container/mat-sidenav-content/div/app-users/div/table/thead/tr/th[1]/mat-checkbox/label/span[1]/input"
+        }
+      },
+      "lookalikes": [
+        "fa62f632",
+        "30ac882f",
+        "fdfc34ea",
+        "d904edad",
+        "1421e080",
+        "48f6e9f3",
+        "e2f71236",
+        "ca1bea1e",
+        "b2dac758",
+        "a98aef03",
+        "5cd56b21",
+        "5e980c17",
+        "7183341a",
+        "fce81e06",
+        "900d0a31",
+        "9173bf3f"
+      ],
+      "locale": "en"
+    },
+    "sort-name": {
+      "captureVersion": 29,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Name",
+        "textNormalized": "name",
+        "classTokens": ["mat-sort-header-container", "mat-focus-indicator"],
+        "routePattern": "/angular-material-users/fernhill/admin/users",
+        "recordedSelectors": {
+          "css": "th.mat-sort-header.mat-mdc-header-cell.mdc-data-table__header-cell.cdk-header-cell.cdk-column-name.mat-column-name > div.mat-sort-header-container.mat-focus-indicator.mat-sort-header-animations-disabled",
+          "positionalPath": "body > app-root:nth-child(1) > app-nav:nth-child(1) > mat-sidenav-container:nth-child(1) > mat-sidenav-content:nth-child(4) > div:nth-child(2) > app-users:nth-child(1) > div:nth-child(2) > table:nth-child(1) > thead:nth-child(1) > tr:nth-child(1) > th:nth-child(3) > div:nth-child(1)",
+          "xpath": "/html/body/app-root/app-nav/mat-sidenav-container/mat-sidenav-content/div/app-users/div/table/thead/tr/th[3]/div"
+        }
+      },
+      "lookalikes": [
+        "b9138658",
+        "c4a1d836",
+        "9f1716c7",
+        "37cee4f4",
+        "24b7fe3e",
+        "ba05fcfb",
+        "9d568c0e",
+        "9173bf3f",
+        "87cf793a",
+        "347b0de8",
+        "4d33d3d1",
+        "ca1bea1e",
+        "b2dac758",
+        "a98aef03",
+        "5cd56b21",
+        "fa62f632",
+        "c32bfc02",
+        "30ac882f",
+        "5e980c17",
+        "7183341a",
+        "fce81e06",
+        "900d0a31",
+        "081f7f4d",
+        "7fb05e75",
+        "e0facdae",
+        "32aaa723",
+        "0db9ce43",
+        "f9fe9647",
+        "7286d2a1",
+        "5e3c6f41",
+        "e4242085",
+        "797ac28d",
+        "61b67739",
+        "637c8539"
+      ],
+      "locale": "en",
+      "labelledIcon": "afafa8e5"
+    },
+    "sort-progress": {
+      "captureVersion": 29,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Progress",
+        "textNormalized": "progress",
+        "classTokens": ["mat-sort-header-container", "mat-focus-indicator"],
+        "routePattern": "/angular-material-users/fernhill/admin/users",
+        "recordedSelectors": {
+          "css": "th.mat-sort-header.mat-mdc-header-cell.mdc-data-table__header-cell.cdk-header-cell.cdk-column-progress.mat-column-progress > div.mat-sort-header-container.mat-focus-indicator.mat-sort-header-animations-disabled",
+          "positionalPath": "body > app-root:nth-child(1) > app-nav:nth-child(1) > mat-sidenav-container:nth-child(1) > mat-sidenav-content:nth-child(4) > div:nth-child(2) > app-users:nth-child(1) > div:nth-child(2) > table:nth-child(1) > thead:nth-child(1) > tr:nth-child(1) > th:nth-child(4) > div:nth-child(1)",
+          "xpath": "/html/body/app-root/app-nav/mat-sidenav-container/mat-sidenav-content/div/app-users/div/table/thead/tr/th[4]/div"
+        }
+      },
+      "lookalikes": [
+        "b114cdba",
+        "37cee4f4",
+        "0db9ce43",
+        "b9138658",
+        "24b7fe3e",
+        "f9fe9647",
+        "9d568c0e",
+        "9173bf3f",
+        "87cf793a",
+        "347b0de8",
+        "4d33d3d1",
+        "ca1bea1e",
+        "b2dac758",
+        "a98aef03",
+        "5cd56b21",
+        "fa62f632",
+        "c32bfc02",
+        "30ac882f",
+        "5e980c17",
+        "7183341a",
+        "fce81e06",
+        "900d0a31",
+        "081f7f4d",
+        "7fb05e75",
+        "e0facdae",
+        "32aaa723",
+        "9f1716c7",
+        "ba05fcfb",
+        "7286d2a1",
+        "5e3c6f41",
+        "e4242085",
+        "797ac28d",
+        "61b67739",
+        "637c8539"
+      ],
+      "locale": "en",
+      "labelledIcon": "afafa8e5"
+    },
+    "select-row": {
+      "captureVersion": 29,
+      "signals": {
+        "role": "checkbox",
+        "accessibleName": "select row 3",
+        "classTokens": ["mdc-checkbox__native-control"],
+        "routePattern": "/angular-material-users/fernhill/admin/users",
+        "row": {
+          "depth": 4,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "#mat-mdc-checkbox-3-input",
+          "positionalPath": "body > app-root:nth-child(1) > app-nav:nth-child(1) > mat-sidenav-container:nth-child(1) > mat-sidenav-content:nth-child(4) > div:nth-child(2) > app-users:nth-child(1) > div:nth-child(2) > table:nth-child(1) > tbody:nth-child(2) > tr:nth-child(3) > td:nth-child(1) > mat-checkbox:nth-child(1) > label:nth-child(1) > span:nth-child(1) > input:nth-child(2)",
+          "xpath": "/html/body/app-root/app-nav/mat-sidenav-container/mat-sidenav-content/div/app-users/div/table/tbody/tr[3]/td[1]/mat-checkbox/label/span[1]/input"
+        }
+      },
+      "lookalikes": [
+        "fa62f632",
+        "30ac882f",
+        "fdfc34ea",
+        "d904edad",
+        "48f6e9f3",
+        "e2f71236",
+        "c32bfc02",
+        "91afaef3",
+        "b2dac758",
+        "a98aef03",
+        "5cd56b21",
+        "5e980c17",
+        "7183341a",
+        "fce81e06",
+        "900d0a31",
+        "9173bf3f"
+      ],
+      "locale": "en"
+    },
+    "row-actions": {
+      "captureVersion": 29,
+      "signals": {
+        "role": "button",
+        "accessibleName": "User actions",
+        "textNormalized": "more_vert",
+        "classTokens": [
+          "mdc-icon-button",
+          "mat-mdc-icon-button",
+          "mat-mdc-button-base",
+          "mat-mdc-menu-trigger",
+          "mat-unthemed",
+          "_mat-animation-noopable"
+        ],
+        "routePattern": "/angular-material-users/fernhill/admin/users",
+        "row": {
+          "depth": 2,
+          "place": 2,
+          "content": "ed674e9e",
+          "parts": ["360caa42", "e480384f", "78362df6"]
+        },
+        "recordedSelectors": {
+          "css": "tr.mat-mdc-row.mdc-data-table__row.cdk-row:nth-child(3) > td.mat-mdc-cell.mdc-data-table__cell.cdk-cell.cdk-column-actions.mat-column-actions > button.mdc-icon-button.mat-mdc-icon-button.mat-mdc-button-base.mat-mdc-menu-trigger.mat-unthemed._mat-animation-noopable",
+          "positionalPath": "body > app-root:nth-child(1) > app-nav:nth-child(1) > mat-sidenav-container:nth-child(1) > mat-sidenav-content:nth-child(4) > div:nth-child(2) > app-users:nth-child(1) > div:nth-child(2) > table:nth-child(1) > tbody:nth-child(2) > tr:nth-child(3) > td:nth-child(6) > button:nth-child(1)",
+          "xpath": "/html/body/app-root/app-nav/mat-sidenav-container/mat-sidenav-content/div/app-users/div/table/tbody/tr[3]/td[6]/button"
+        }
+      },
+      "lookalikes": [
+        "af9b03e2",
+        "b9138658",
+        "b114cdba",
+        "c4a1d836",
+        "37cee4f4",
+        "56981440",
+        "61b67739",
+        "bf0b10a9",
+        "d60b67cf",
+        "b556e968",
+        "c4baa05f",
+        "19d7905f",
+        "b2dac758",
+        "797ac28d",
+        "4d33d3d1",
+        "87cf793a",
+        "347b0de8",
+        "ca1bea1e",
+        "a98aef03",
+        "5cd56b21",
+        "fa62f632",
+        "c32bfc02",
+        "30ac882f",
+        "5e980c17",
+        "7183341a",
+        "fce81e06",
+        "900d0a31",
+        "9173bf3f",
+        "081f7f4d",
+        "7fb05e75",
+        "e0facdae",
+        "32aaa723"
+      ],
+      "twins": 4,
+      "twinRows": ["92abd321", "bd5b33ce", "dbddc0de", "67c1a6b0"],
+      "locale": "en"
+    },
+    "page-size": {
+      "captureVersion": 29,
+      "signals": {
+        "role": "combobox",
+        "accessibleName": "Items per page:",
+        "textNormalized": "5",
+        "classTokens": ["mat-mdc-select"],
+        "routePattern": "/angular-material-users/fernhill/admin/users",
+        "row": {
+          "depth": 1,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "#mat-select-0",
+          "positionalPath": "body > app-root:nth-child(1) > app-nav:nth-child(1) > mat-sidenav-container:nth-child(1) > mat-sidenav-content:nth-child(4) > div:nth-child(2) > app-users:nth-child(1) > div:nth-child(2) > mat-paginator:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > mat-form-field:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > mat-select:nth-child(1)",
+          "xpath": "/html/body/app-root/app-nav/mat-sidenav-container/mat-sidenav-content/div/app-users/div/mat-paginator/div/div/div[1]/mat-form-field/div[1]/div/div[2]/mat-select"
+        }
+      },
+      "lookalikes": [
+        "9756b302",
+        "2acf3f29",
+        "08b2f578",
+        "c722f7a5",
+        "6ced88a3",
+        "af2bca0e",
+        "494f851f",
+        "5bb0ede6",
+        "2bcba162",
+        "28999038",
+        "fab5174b",
+        "2e5c1e75",
+        "10464b50",
+        "fca5b992",
+        "32aaa723"
+      ],
+      "locale": "en",
+      "labelledIcon": "ecd6a825"
+    },
+    "next-page": {
+      "captureVersion": 29,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Next page",
+        "classTokens": [
+          "mdc-icon-button",
+          "mat-mdc-icon-button",
+          "mat-mdc-button-base",
+          "mat-mdc-tooltip-trigger",
+          "mat-mdc-paginator-navigation-next",
+          "mat-mdc-button-disabled-interactive",
+          "mat-unthemed",
+          "_mat-animation-noopable"
+        ],
+        "routePattern": "/angular-material-users/fernhill/admin/users",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.mdc-icon-button.mat-mdc-icon-button.mat-mdc-button-base.mat-mdc-tooltip-trigger.mat-mdc-paginator-navigation-next.mat-mdc-button-disabled-interactive.mat-unthemed._mat-animation-noopable",
+          "positionalPath": "body > app-root:nth-child(1) > app-nav:nth-child(1) > mat-sidenav-container:nth-child(1) > mat-sidenav-content:nth-child(4) > div:nth-child(2) > app-users:nth-child(1) > div:nth-child(2) > mat-paginator:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > button:nth-child(3)",
+          "xpath": "/html/body/app-root/app-nav/mat-sidenav-container/mat-sidenav-content/div/app-users/div/mat-paginator/div/div/div[2]/button[2]"
+        }
+      },
+      "lookalikes": [
+        "8c3f2c96",
+        "24b7fe3e",
+        "da4158ae",
+        "12b91a55",
+        "3d1486f2",
+        "2d19554c",
+        "81d7928b",
+        "05e02153",
+        "08b2f578",
+        "c722f7a5",
+        "6ced88a3",
+        "fab5174b",
+        "2acf3f29",
+        "2e5c1e75",
+        "af2bca0e",
+        "494f851f",
+        "5bb0ede6",
+        "2bcba162",
+        "28999038",
+        "10464b50",
+        "fca5b992",
+        "32aaa723",
+        "9756b302",
+        "99542545",
+        "6642ecca",
+        "e613d8b7",
+        "af375fe0",
+        "9d568c0e",
+        "a8bc81c9"
+      ],
+      "locale": "en",
+      "labelledIcon": "deea4a3f"
+    }
+  }
+}

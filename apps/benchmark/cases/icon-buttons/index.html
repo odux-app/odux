@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Reports</title>
+    <!--
+      Case: icon buttons with no label and only hashed classes. The page
+      header's three buttons, search, notifications and settings, share one
+      emotion class, as a component library gives every icon button the same
+      styles, and differ only by their icons. The step is notifications.
+    -->
+    <style data-emotion="css">
+      .css-1d3bbye {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 8px 24px;
+        border-bottom: 1px solid #e4e7eb;
+      }
+      .css-k008qs {
+        flex: 1;
+        font-weight: 600;
+      }
+      .css-1yxmbwk {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #52606d;
+      }
+    </style>
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="css-1d3bbye">
+      <span class="css-k008qs">Reports</span>
+      <button class="css-1yxmbwk" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M15 15l6 6" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </button>
+      <button class="css-1yxmbwk" type="button" data-bench-step="notifications">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z" fill="currentColor" />
+          <circle cx="12" cy="21" r="2" fill="currentColor" />
+        </svg>
+      </button>
+      <button class="css-1yxmbwk" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </button>
+    </header>
+    <main>
+      <h1>Monthly revenue</h1>
+      <p>Revenue for October 2026 was €48,210, up 6% on September.</p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "signals": {
+    "stableIds": [
+      {
+        "attribute": "accessibilityIdentifier",
+        "value": "login.submit"
+      }
+    ],
+    "role": "button",
+    "accessibleName": "Log in",
+    "containerChain": [
+      {
+        "role": "form",
+        "name": "Sign in"
+      }
+    ],
+    "textNormalized": "log in",
+    "routePattern": "LoginScreen"
+  },
+  "locale": "en-GB"
+}

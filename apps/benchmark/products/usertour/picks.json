@@ -1,0 +1,887 @@
+{
+  "picker": {
+    "name": "OpenPicker",
+    "version": "0.3.3",
+    "commit": "45a2f624d3cdfcd6841a9876f03a5c58b1e344f9"
+  },
+  "pages": {
+    "account-settings": {
+      "billing": {
+        "selector": "a:nth-of-type(3)",
+        "matches": 1
+      },
+      "close": {
+        "selector": ".PageHeader_root__3vKdN > button",
+        "matches": 1
+      },
+      "display-name": {
+        "selector": "#display-name",
+        "matches": 1
+      },
+      "weekly-digest": {
+        "selector": "div:nth-of-type(1) > [role=\"switch\"]",
+        "matches": 1
+      },
+      "product-updates": {
+        "selector": "div:nth-of-type(2) > [role=\"switch\"]",
+        "matches": 1
+      },
+      "cancel": {
+        "selector": ".Actions_bar__q\\+7Rd > button:nth-of-type(1)",
+        "matches": 1
+      },
+      "save": {
+        "selector": ".Button_primary__VIPCG",
+        "matches": 1
+      }
+    },
+    "angular-material-users": {
+      "nav-dashboard": {
+        "selector": "a:nth-of-type(1)",
+        "matches": 1
+      },
+      "nav-users": {
+        "selector": "a:nth-of-type(2)",
+        "matches": 1
+      },
+      "nav-settings": {
+        "selector": "a:nth-of-type(3)",
+        "matches": 1
+      },
+      "filter": {
+        "selector": "#mat-input-0",
+        "matches": 1
+      },
+      "select-all": {
+        "selector": "#mat-mdc-checkbox-0-input",
+        "matches": 1
+      },
+      "sort-name": {
+        "selector": ".cdk-column-name > .mat-sort-header-container",
+        "matches": 1
+      },
+      "sort-progress": {
+        "selector": ".cdk-column-progress > .mat-sort-header-container",
+        "matches": 1
+      },
+      "select-row": {
+        "selector": "#mat-mdc-checkbox-3-input",
+        "matches": 1
+      },
+      "row-actions": {
+        "selector": "tr:nth-of-type(3) .mdc-icon-button",
+        "matches": 1
+      },
+      "page-size": {
+        "selector": "#mat-select-0",
+        "matches": 1
+      },
+      "next-page": {
+        "selector": ".mat-mdc-paginator-navigation-next",
+        "matches": 1
+      }
+    },
+    "antd-members": {
+      "dashboard": {
+        "selector": ".ant-menu-root > li:nth-of-type(1)",
+        "matches": 1
+      },
+      "events": {
+        "selector": ".ant-menu-root > li:nth-of-type(2)",
+        "matches": 1
+      },
+      "all-members": {
+        "selector": ".ant-menu-item-selected",
+        "matches": 1
+      },
+      "files": {
+        "selector": ".ant-menu > li:nth-of-type(5)",
+        "matches": 1
+      },
+      "collapse-sider": {
+        "selector": ".ant-layout-sider-trigger",
+        "matches": 1
+      },
+      "reload": {
+        "selector": ".ant-btn-primary",
+        "matches": 1
+      },
+      "search": {
+        "selector": ".ant-input",
+        "matches": 1
+      },
+      "search-button": {
+        "selector": ".ant-btn-default",
+        "matches": 1
+      },
+      "select-all": {
+        "selector": ".ant-table-selection .ant-checkbox-input",
+        "matches": 1
+      },
+      "select-row": {
+        "selector": "tr:nth-of-type(3) .ant-checkbox-input",
+        "matches": 1
+      },
+      "member-name": {
+        "selector": "tr:nth-of-type(3) > .ant-table-cell > a",
+        "matches": 1
+      },
+      "invite": {
+        "selector": "tr:nth-of-type(3) div:nth-of-type(1) > a",
+        "matches": 1
+      },
+      "delete": {
+        "selector": "tr:nth-of-type(3) div:nth-of-type(2) > a",
+        "matches": 1
+      },
+      "next-page": {
+        "selector": ".ant-pagination-next > .ant-pagination-item-link",
+        "matches": 1
+      }
+    },
+    "bootstrap-dashboard": {
+      "orders": {
+        "selector": "ul:nth-of-type(1) > li:nth-of-type(2) > .gap-2",
+        "matches": 1
+      },
+      "customers": {
+        "selector": "ul:nth-of-type(1) > li:nth-of-type(4) > .nav-link",
+        "matches": 1
+      },
+      "add-report": {
+        "selector": ".link-secondary",
+        "matches": 1
+      },
+      "last-quarter": {
+        "selector": "ul:nth-of-type(2) > li:nth-of-type(2) > .nav-link",
+        "matches": 1
+      },
+      "settings": {
+        "selector": "ul:nth-of-type(3) > li:nth-of-type(1) > .nav-link",
+        "matches": 1
+      },
+      "share": {
+        "selector": ".btn-group > button:nth-of-type(1)",
+        "matches": 1
+      },
+      "export": {
+        "selector": ".btn-group > button:nth-of-type(2)",
+        "matches": 1
+      },
+      "date-range": {
+        "selector": ".gap-1",
+        "matches": 1
+      },
+      "recipient": {
+        "selector": "#recipient-name",
+        "matches": 1
+      },
+      "message": {
+        "selector": "#message-text",
+        "matches": 1
+      },
+      "close": {
+        "selector": ".btn-secondary",
+        "matches": 1
+      },
+      "send": {
+        "selector": ".btn-primary",
+        "matches": 1
+      }
+    },
+    "django-admin-invoice": {
+      "history": {
+        "selector": ".historylink",
+        "matches": 1
+      },
+      "customer": {
+        "selector": "#id_customer",
+        "matches": 1
+      },
+      "add-customer": {
+        "selector": "#add_id_customer",
+        "matches": 1
+      },
+      "due-date": {
+        "selector": "#id_due_date",
+        "matches": 1
+      },
+      "save": {
+        "selector": ".default",
+        "matches": 1
+      },
+      "save-add-another": {
+        "selector": "input:nth-of-type(2)",
+        "matches": 1
+      },
+      "save-continue": {
+        "selector": "input:nth-of-type(3)",
+        "matches": 1
+      },
+      "delete": {
+        "selector": ".deletelink",
+        "matches": 1
+      }
+    },
+    "django-admin-invoices": {
+      "nav-customers": {
+        "selector": "#billing-customer > a",
+        "matches": 1
+      },
+      "nav-add-customer": {
+        "selector": ".model-customer .addlink",
+        "matches": 1
+      },
+      "add-invoice": {
+        "selector": "li > .addlink",
+        "matches": 1
+      },
+      "search": {
+        "selector": "#searchbar",
+        "matches": 1
+      },
+      "search-button": {
+        "selector": "input:nth-of-type(2)",
+        "matches": 1
+      },
+      "action": {
+        "selector": "[name=\"action\"]",
+        "matches": 1
+      },
+      "go": {
+        "selector": ".button",
+        "matches": 1
+      },
+      "select-all": {
+        "selector": "#action-toggle",
+        "matches": 1
+      },
+      "select-row": {
+        "selector": "tr:nth-of-type(4) .action-select",
+        "matches": 1
+      },
+      "row-link": {
+        "selector": "tr:nth-of-type(4) a",
+        "matches": 1
+      },
+      "filter-paid": {
+        "selector": "li:nth-of-type(4) > a",
+        "matches": 1
+      }
+    },
+    "invoices": {
+      "customers": {
+        "selector": "a:nth-of-type(3)",
+        "matches": 1
+      },
+      "help": {
+        "selector": ".icon-button",
+        "matches": 1
+      },
+      "export": {
+        "selector": ".toolbar > button:nth-of-type(1)",
+        "matches": 1
+      },
+      "import": {
+        "selector": "button:nth-of-type(2)",
+        "matches": 1
+      },
+      "new-invoice": {
+        "selector": ".btn-primary",
+        "matches": 1
+      },
+      "search": {
+        "selector": "[data-testid=\"invoice-search\"]",
+        "matches": 1
+      },
+      "status": {
+        "selector": "#status",
+        "matches": 1
+      }
+    },
+    "mui-dashboard": {
+      "company-select": {
+        "selector": "#company-simple-select",
+        "matches": 1
+      },
+      "home": {
+        "selector": ".Mui-selected",
+        "matches": 1
+      },
+      "analytics": {
+        "selector": "ul:nth-of-type(1) > li:nth-of-type(2) > .MuiButtonBase-root",
+        "matches": 1
+      },
+      "clients": {
+        "selector": "ul:nth-of-type(1) > li:nth-of-type(3) > .MuiButtonBase-root",
+        "matches": 1
+      },
+      "settings": {
+        "selector": "ul:nth-of-type(2) > li:nth-of-type(1) > .MuiButtonBase-root",
+        "matches": 1
+      },
+      "get-discount": {
+        "selector": ".MuiButton-fullWidth",
+        "matches": 1
+      },
+      "user-options": {
+        "selector": "div:nth-of-type(3) > .MuiBadge-root > .MuiButtonBase-root",
+        "matches": 1
+      },
+      "search": {
+        "selector": "#search",
+        "matches": 1
+      },
+      "date-range": {
+        "selector": "#_r_6_",
+        "matches": 1
+      },
+      "notifications": {
+        "selector": "div:nth-child(2) > .MuiBadge-root > .MuiButtonBase-root",
+        "matches": 1
+      },
+      "color-mode": {
+        "selector": ".MuiStack-root > .MuiStack-root > .MuiIconButton-root",
+        "matches": 1
+      },
+      "get-insights": {
+        "selector": ".MuiPaper-elevation > .MuiCardContent-root > .MuiButtonBase-root",
+        "matches": 1
+      },
+      "select-all": {
+        "selector": ".MuiDataGrid-columnHeaderTitleContainerContent .PrivateSwitchBase-input",
+        "matches": 1
+      },
+      "page-title-header": {
+        "selector": ".MuiDataGrid-row--borderBottom > [data-field=\"pageTitle\"]",
+        "matches": 1
+      },
+      "select-row": {
+        "selector": "div:nth-of-type(3) .PrivateSwitchBase-input",
+        "matches": 1
+      },
+      "row-page-title": {
+        "selector": "div:nth-of-type(3) > [data-field=\"pageTitle\"]",
+        "matches": 1
+      },
+      "next-page": {
+        "selector": "[data-mui-pagination-action=\"next\"]",
+        "matches": 1
+      },
+      "tree-blog": {
+        "selector": "#_r_11_-1\\.4",
+        "matches": 1
+      }
+    },
+    "semantic-ui-inbox": {
+      "browse": {
+        "selector": ".ui > .ui > a:nth-of-type(1)",
+        "matches": 1
+      },
+      "help": {
+        "selector": ".right > a:nth-of-type(2)",
+        "matches": 1
+      },
+      "inbox": {
+        "selector": ".ui > .teal",
+        "matches": 1
+      },
+      "spam": {
+        "selector": ".four > div:nth-of-type(1) > a:nth-of-type(2)",
+        "matches": 1
+      },
+      "search-mail": {
+        "selector": "input",
+        "matches": 1
+      },
+      "settings": {
+        "selector": ".secondary > a:nth-of-type(2)",
+        "matches": 1
+      },
+      "display-options": {
+        "selector": ".secondary > .ui",
+        "matches": 1
+      },
+      "add-users": {
+        "selector": ".twelve > .icon",
+        "matches": 1
+      },
+      "approve": {
+        "selector": "div:nth-of-type(2) > .extra .green",
+        "matches": 1
+      },
+      "decline": {
+        "selector": "div:nth-of-type(2) > .extra .red",
+        "matches": 1
+      }
+    },
+    "shadcn-inbox": {
+      "nav-inbox": {
+        "selector": "[data-active=\"true\"]",
+        "matches": 1
+      },
+      "nav-sent": {
+        "selector": "li:nth-of-type(3) > .peer\\/menu-button",
+        "matches": 1
+      },
+      "nav-trash": {
+        "selector": "li:nth-of-type(5) > .peer\\/menu-button",
+        "matches": 1
+      },
+      "user-menu": {
+        "selector": "#radix-_r_5_",
+        "matches": 1
+      },
+      "unreads": {
+        "selector": ".group\\/switch",
+        "matches": 1
+      },
+      "search": {
+        "selector": ".border-input",
+        "matches": 1
+      },
+      "email-3": {
+        "selector": "a:nth-of-type(3)",
+        "matches": 1
+      },
+      "email-10": {
+        "selector": "a:nth-of-type(10)",
+        "matches": 1
+      },
+      "email-60": {
+        "selector": "a:nth-of-type(60)",
+        "matches": 1
+      },
+      "email-110": {
+        "selector": "a:nth-of-type(110)",
+        "matches": 1
+      },
+      "toggle-sidebar": {
+        "selector": ".\\[\\&_svg\\]\\:pointer-events-none",
+        "matches": 1
+      },
+      "all-inboxes": {
+        "selector": ".transition-colors",
+        "matches": 1
+      }
+    },
+    "shadcn-inbox-virtualized": {
+      "nav-inbox": {
+        "selector": "[data-active=\"true\"]",
+        "matches": 1
+      },
+      "nav-sent": {
+        "selector": "li:nth-of-type(3) > .peer\\/menu-button",
+        "matches": 1
+      },
+      "nav-trash": {
+        "selector": "li:nth-of-type(5) > .peer\\/menu-button",
+        "matches": 1
+      },
+      "user-menu": {
+        "selector": "#radix-_r_5_",
+        "matches": 1
+      },
+      "unreads": {
+        "selector": ".group\\/switch",
+        "matches": 1
+      },
+      "search": {
+        "selector": ".border-input",
+        "matches": 1
+      },
+      "toggle-sidebar": {
+        "selector": ".\\[\\&_svg\\]\\:pointer-events-none",
+        "matches": 1
+      },
+      "all-inboxes": {
+        "selector": ".transition-colors",
+        "matches": 1
+      },
+      "email-3": {
+        "selector": "a:nth-of-type(3)",
+        "matches": 1
+      },
+      "email-10": {
+        "selector": "a:nth-of-type(9)",
+        "matches": 1
+      },
+      "email-60": {
+        "selector": "a:nth-of-type(9)",
+        "matches": 1
+      },
+      "email-110": {
+        "selector": "a:nth-of-type(9)",
+        "matches": 1
+      }
+    },
+    "shadcn-tasks": {
+      "user-menu": {
+        "selector": "#radix-_r_0_",
+        "matches": 1
+      },
+      "filter": {
+        "selector": ".min-w-0",
+        "matches": 1
+      },
+      "status-filter": {
+        "selector": ".flex-1 > button:nth-of-type(1)",
+        "matches": 1
+      },
+      "priority-filter": {
+        "selector": ".flex-1 > button:nth-of-type(2)",
+        "matches": 1
+      },
+      "view": {
+        "selector": "#radix-_r_4_",
+        "matches": 1
+      },
+      "add-task": {
+        "selector": ".bg-primary",
+        "matches": 1
+      },
+      "select-all": {
+        "selector": ".h-10 > .peer",
+        "matches": 1
+      },
+      "sort-title": {
+        "selector": "#radix-_r_6_",
+        "matches": 1
+      },
+      "sort-status": {
+        "selector": "#radix-_r_8_",
+        "matches": 1
+      },
+      "select-row": {
+        "selector": "tr:nth-of-type(3) .peer",
+        "matches": 1
+      },
+      "row-menu": {
+        "selector": "#radix-_r_g_",
+        "matches": 1
+      },
+      "rows-per-page": {
+        "selector": ".data-\\[placeholder\\]\\:text-muted-foreground",
+        "matches": 1
+      },
+      "next-page": {
+        "selector": "button:nth-of-type(3)",
+        "matches": 1
+      }
+    },
+    "shadcn-tasks-row-menu": {
+      "edit": {
+        "selector": "#radix-_r_h_ > div:nth-of-type(1)",
+        "matches": 1
+      },
+      "make-copy": {
+        "selector": "#radix-_r_h_ > div:nth-of-type(2)",
+        "matches": 1
+      },
+      "favorite": {
+        "selector": "#radix-_r_h_ > div:nth-of-type(3)",
+        "matches": 1
+      },
+      "labels": {
+        "selector": "#radix-_r_29_",
+        "matches": 1
+      },
+      "delete": {
+        "selector": "[data-variant=\"destructive\"]",
+        "matches": 1
+      }
+    },
+    "tailwind-users": {
+      "notifications": {
+        "selector": "[data-dropdown-toggle=\"notification-dropdown\"]",
+        "matches": 1
+      },
+      "apps": {
+        "selector": "[data-dropdown-toggle=\"apps-dropdown\"]",
+        "matches": 1
+      },
+      "theme-toggle": {
+        "selector": "#theme-toggle",
+        "matches": 1
+      },
+      "user-menu": {
+        "selector": "#user-menu-button-2",
+        "matches": 1
+      },
+      "nav-users": {
+        "selector": "li > .bg-gray-100",
+        "matches": 1
+      },
+      "nav-settings": {
+        "selector": ".pb-2 > li:nth-of-type(5) > .flex",
+        "matches": 1
+      },
+      "search": {
+        "selector": "#users-search",
+        "matches": 1
+      },
+      "toolbar-settings": {
+        "selector": ".pl-0 > a:nth-of-type(1)",
+        "matches": 1
+      },
+      "toolbar-delete": {
+        "selector": ".pl-0 > a:nth-of-type(2)",
+        "matches": 1
+      },
+      "add-user": {
+        "selector": "[data-modal-target=\"add-user-modal\"]",
+        "matches": 1
+      },
+      "export": {
+        "selector": ".flex > .text-gray-900",
+        "matches": 1
+      },
+      "select-all": {
+        "selector": "#checkbox-all",
+        "matches": 1
+      },
+      "select-row": {
+        "selector": "#checkbox-3",
+        "matches": 1
+      },
+      "edit-user": {
+        "selector": "tr:nth-of-type(3) .bg-primary-700",
+        "matches": 1
+      },
+      "delete-user": {
+        "selector": "tr:nth-of-type(3) .bg-red-600",
+        "matches": 1
+      },
+      "previous": {
+        "selector": ".space-x-3 > a:nth-of-type(1)",
+        "matches": 1
+      },
+      "next": {
+        "selector": ".space-x-3 > a:nth-of-type(2)",
+        "matches": 1
+      }
+    },
+    "added-page-backbone": {
+      "save": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "added-page-react-fibers": {
+      "save": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "added-page-react-router": {
+      "save": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "added-page-tanstack": {
+      "save": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "added-page-vue": {
+      "save": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "clickable-div": {
+      "export": {
+        "selector": ".toolbar > div:nth-of-type(1)",
+        "matches": 1
+      }
+    },
+    "hash-no-slash": {
+      "save-changes": {
+        "selector": ".btn-primary",
+        "matches": 1
+      },
+      "delete-project": {
+        "selector": ".btn-danger",
+        "matches": 1
+      }
+    },
+    "hash-overlay": {
+      "upload-photo": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "hash-query-page": {
+      "save-changes": {
+        "selector": ".btn-primary",
+        "matches": 1
+      },
+      "delete-project": {
+        "selector": ".btn-danger",
+        "matches": 1
+      }
+    },
+    "hash-route": {
+      "save-changes": {
+        "selector": ".btn-primary",
+        "matches": 1
+      },
+      "delete-project": {
+        "selector": ".btn-danger",
+        "matches": 1
+      }
+    },
+    "header-twins": {
+      "search": {
+        "selector": ".topbar-search",
+        "matches": 1
+      },
+      "notifications": {
+        "selector": "button:nth-of-type(2)",
+        "matches": 1
+      }
+    },
+    "home-overlay": {
+      "upload-photo": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "icon-backgrounds": {
+      "notifications": {
+        "selector": "button:nth-of-type(2)",
+        "matches": 1
+      }
+    },
+    "icon-buttons": {
+      "notifications": {
+        "selector": "button:nth-of-type(2)",
+        "matches": 1
+      }
+    },
+    "icon-elements": {
+      "notifications": {
+        "selector": "button:nth-of-type(2)",
+        "matches": 1
+      }
+    },
+    "icon-font-spans": {
+      "notifications": {
+        "selector": "button:nth-of-type(2)",
+        "matches": 1
+      }
+    },
+    "iframe-widget": {
+      "expand": null,
+      "send": null
+    },
+    "next-app-new": {
+      "save": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "next-team-admin": {
+      "save": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "pattern-added-react-router5": {
+      "save": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "pattern-added-vue": {
+      "save": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "project-id": {
+      "save": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "project-new": {
+      "save": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "project-new-stated": {
+      "save": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "project-slug": {
+      "save-settings": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "project-slug-no-router": {
+      "save-settings": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "query-page": {
+      "save-changes": {
+        "selector": ".btn-primary",
+        "matches": 1
+      },
+      "delete-project": {
+        "selector": ".btn-danger",
+        "matches": 1
+      }
+    },
+    "relabel": {
+      "save": {
+        "selector": ".btn-primary",
+        "matches": 1
+      }
+    },
+    "renamed-parameter": {
+      "save": {
+        "selector": ".btn",
+        "matches": 1
+      }
+    },
+    "row-menu": {
+      "row-menu": {
+        "selector": "tr:nth-of-type(3) .row-menu",
+        "matches": 1
+      }
+    },
+    "section-tabs": {
+      "billing": {
+        "selector": "#rc-tabs-0-tab-billing",
+        "matches": 1
+      }
+    },
+    "shared-url-tabs": {
+      "save-changes": {
+        "selector": ".bg-primary",
+        "matches": 1
+      }
+    },
+    "user-label": {
+      "account-menu": {
+        "selector": ".avatar-menu",
+        "matches": 1
+      }
+    },
+    "user-label-records": {
+      "account-menu": {
+        "selector": ".px-4",
+        "matches": 1
+      }
+    }
+  }
+}

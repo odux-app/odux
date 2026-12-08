@@ -1,0 +1,87 @@
+{
+  "captureVersion": 9,
+  "signals": {
+    "role": "checkbox",
+    "accessibleName": "Select row",
+    "containerChain": [
+      {
+        "role": "main"
+      }
+    ],
+    "classTokens": ["PrivateSwitchBase-input"],
+    "routePattern": "/mui-dashboard/",
+    "row": {
+      "depth": 3,
+      "place": 2,
+      "index": {
+        "kind": "aria_rowindex",
+        "value": 4
+      },
+      "key": {
+        "attribute": "data-id",
+        "value": "3"
+      }
+    },
+    "recordedSelectors": {
+      "css": "div.even.MuiDataGrid-row:nth-child(3) > div.MuiDataGrid-cell.MuiDataGrid-cell--textCenter.MuiDataGrid-cellCheckbox.MuiDataGrid-cell--flex > span.MuiButtonBase-root.MuiCheckbox-root.MuiCheckbox-colorPrimary.MuiCheckbox-sizeMedium.PrivateSwitchBase-root.MuiDataGrid-checkboxInput.css-s5450v > input.PrivateSwitchBase-input.css-j8yymo",
+      "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > span:nth-child(1) > input:nth-child(1)"
+    }
+  },
+  "lookalikes": [
+    "cfd1a03b",
+    "e014a7e1",
+    "328b184b",
+    "171fc962",
+    "60201b68",
+    "180cf7c8",
+    "f5deff01",
+    "bcdc383c",
+    "f7351a30",
+    "bbb1cc7a",
+    "750c962a",
+    "9c1908ba",
+    "3e127814",
+    "5c885500",
+    "9758cd3a",
+    "52c8f4a6",
+    "196692fb",
+    "ed73ff23",
+    "ef626168",
+    "fe6ddaef",
+    "397d8b19",
+    "6c878bb2",
+    "e2c47efa",
+    "ad51d5dd",
+    "8c77692d",
+    "8dde6ec6",
+    "32aaa723",
+    "f496866a",
+    "863e0322",
+    "44620610",
+    "84b52a2e",
+    "30cbdcbe"
+  ],
+  "twins": 19,
+  "twinRows": [
+    "310ca263",
+    "370cabd5",
+    "300ca0d0",
+    "340ca71c",
+    "330ca589",
+    "320ca3f6",
+    "3d0cb547",
+    "3c0cb3b4",
+    "1beb2a44",
+    "1ceb2bd7",
+    "1deb2d6a",
+    "1eeb2efd",
+    "17eb23f8",
+    "18eb258b",
+    "19eb271e",
+    "1aeb28b1",
+    "13eb1dac",
+    "14eb1f3f",
+    "8df2997f"
+  ],
+  "locale": "en"
+}

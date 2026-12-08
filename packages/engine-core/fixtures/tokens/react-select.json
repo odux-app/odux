@@ -1,0 +1,39 @@
+[
+  {
+    "case": "react-select numbers each instance, so its ids depend on how many selects rendered first",
+    "source": "react-select@5.10.2",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "react-select-2-live-region",
+      "react-select-2-placeholder",
+      "react-select-2-input",
+      "react-select-2-listbox",
+      "react-select-2-option-0",
+      "react-select-3-live-region",
+      "react-select-3-placeholder",
+      "react-select-3-input"
+    ]
+  },
+  {
+    "case": "It styles through Emotion, labels included",
+    "source": "react-select@5.10.2",
+    "expect": "generated",
+    "on": "class",
+    "tokens": [
+      "css-b62m3t-container",
+      "css-1f43avz-a11yText-A11yText",
+      "css-13cymwt-control",
+      "css-hlgwow",
+      "css-1jqq78o-placeholder",
+      "css-19bb58m",
+      "css-1wy0on6",
+      "css-1u9des2-indicatorSeparator",
+      "css-1xc3v61-indicatorContainer",
+      "css-tj5bde-Svg",
+      "css-1nmdiq5-menu",
+      "css-qr46ko",
+      "css-10wo9uf-option"
+    ]
+  }
+]

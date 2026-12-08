@@ -1,0 +1,29 @@
+[
+  {
+    "case": "Emotion names each class after a hash of its styles, so changing any style renames the class",
+    "source": "@emotion/css@11.13.5, css()",
+    "expect": "generated",
+    "on": "class",
+    "tokens": [
+      "css-tokvmb",
+      "css-1yc1k0h",
+      "css-dtg2nl",
+      "css-1cev0y9",
+      "css-1o7q8o6",
+      "css-s16q1a",
+      "css-35ezg3",
+      "css-8atqhb",
+      "css-bvjhbj",
+      "css-1tzeee1",
+      "css-egk3h9",
+      "css-1pv9mbk"
+    ]
+  },
+  {
+    "case": "A label only appends a readable name; the hash in front still changes with the styles",
+    "source": "@emotion/css@11.13.5, css() with label",
+    "expect": "generated",
+    "on": "class",
+    "tokens": ["css-19ulasa-Button", "css-1iyci58-CheckoutForm", "css-1epryaf-nav-item"]
+  }
+]

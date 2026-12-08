@@ -1,0 +1,33 @@
+{
+  "page": "0eac3e9c6c9abb86d1a18d2a8fb2c6fd53be29b73e1420146eeff058b98938cb",
+  "steps": {
+    "save": {
+      "captureVersion": 19,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Save",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "Project"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "save",
+        "classTokens": ["btn", "btn-primary"],
+        "routePattern": "/pattern-renamed-vue/projects/:id#/*",
+        "routeTemplate": "/projects/:id",
+        "routeSample": "/projects/1",
+        "recordedSelectors": {
+          "css": "button.btn.btn-primary",
+          "positionalPath": "body > main:nth-child(1) > form:nth-child(1) > button:nth-child(2)",
+          "xpath": "/html/body/main/form/button"
+        }
+      },
+      "lookalikes": ["23187eb3", "2cd8f5e5", "8cd75206", "c1b7f708", "6b385973"],
+      "locale": "en"
+    }
+  }
+}

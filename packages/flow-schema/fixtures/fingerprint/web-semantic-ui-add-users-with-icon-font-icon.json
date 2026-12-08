@@ -1,0 +1,51 @@
+{
+  "captureVersion": 6,
+  "signals": {
+    "icon": "add icon",
+    "classTokens": ["ui", "icon", "button"],
+    "routePattern": "/semantic-ui-inbox/",
+    "row": {
+      "depth": 0,
+      "place": 0
+    },
+    "recordedSelectors": {
+      "css": "div.ui.icon.button",
+      "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1)"
+    }
+  },
+  "lookalikes": [
+    "f7077b6a",
+    "9a39f161",
+    "78ddf1ca",
+    "fc9c38e6",
+    "da47bcdd",
+    "3583e4fb",
+    "22605595",
+    "7411a62e",
+    "4b3c7c86",
+    "828d0ee3",
+    "4f5460bf",
+    "1b9699d7",
+    "4e168de1",
+    "6d054851",
+    "219a5235",
+    "62ac9fc6",
+    "9b4584ad",
+    "3057450d",
+    "9576e351",
+    "f050119a",
+    "6d3689f4",
+    "bd900295",
+    "0b2a43da",
+    "3e0d8621",
+    "1f9f6681",
+    "b38c96ed",
+    "2bf5ebdf",
+    "7a76957f",
+    "266b9ed8",
+    "1a63df24",
+    "cf0917e1",
+    "987f8483"
+  ],
+  "locale": "en"
+}

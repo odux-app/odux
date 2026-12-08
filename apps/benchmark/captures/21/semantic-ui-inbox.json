@@ -1,0 +1,503 @@
+{
+  "page": "96ee46186baff3014fe8276d378417e092f436e708a6d2af3145ac94e4980d3c",
+  "steps": {
+    "browse": {
+      "captureVersion": 21,
+      "signals": {
+        "textNormalized": "browse",
+        "classTokens": ["item"],
+        "routePattern": "/semantic-ui-inbox/",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "a.item:nth-child(1)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > a:nth-child(1)",
+          "xpath": "/html/body/div/div[1]/a[1]"
+        }
+      },
+      "lookalikes": [
+        "6d3689f4",
+        "1f9f6681",
+        "0b2a43da",
+        "3e0d8621",
+        "2bf5ebdf",
+        "7a76957f",
+        "266b9ed8",
+        "cf0917e1",
+        "987f8483",
+        "da47bcdd",
+        "b38c96ed",
+        "6d054851",
+        "9576e351",
+        "fc9c38e6",
+        "bd900295",
+        "3583e4fb",
+        "4e168de1",
+        "9b4584ad",
+        "22605595",
+        "7411a62e",
+        "f7077b6a",
+        "1a63df24",
+        "4b3c7c86",
+        "62ac9fc6",
+        "828d0ee3",
+        "028d7f8a",
+        "7b29407f",
+        "4f5460bf",
+        "1b9699d7",
+        "f2ccad26",
+        "3840ce76",
+        "3057450d",
+        "53d93030",
+        "8562fca5",
+        "f90b756c"
+      ],
+      "locale": "en"
+    },
+    "help": {
+      "captureVersion": 21,
+      "signals": {
+        "textNormalized": "help",
+        "classTokens": ["item"],
+        "routePattern": "/semantic-ui-inbox/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "div.right.menu > a.item:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > a:nth-child(2)",
+          "xpath": "/html/body/div/div[1]/div/a[2]"
+        }
+      },
+      "lookalikes": [
+        "0b2a43da",
+        "bd900295",
+        "f050119a",
+        "6d3689f4",
+        "2bf5ebdf",
+        "7a76957f",
+        "266b9ed8",
+        "cf0917e1",
+        "987f8483",
+        "da47bcdd",
+        "b38c96ed",
+        "6d054851",
+        "9576e351",
+        "fc9c38e6",
+        "3583e4fb",
+        "1f9f6681",
+        "4e168de1",
+        "9b4584ad",
+        "22605595",
+        "7411a62e",
+        "f7077b6a",
+        "1a63df24",
+        "4b3c7c86",
+        "62ac9fc6",
+        "828d0ee3",
+        "028d7f8a",
+        "7b29407f",
+        "4f5460bf",
+        "1b9699d7",
+        "f2ccad26",
+        "3840ce76",
+        "3057450d",
+        "53d93030"
+      ],
+      "locale": "en"
+    },
+    "inbox": {
+      "captureVersion": 21,
+      "signals": {
+        "textNormalized": "inbox 1",
+        "classTokens": ["teal", "item"],
+        "routePattern": "/semantic-ui-inbox/",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "a.active.teal.item",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > a:nth-child(1)",
+          "xpath": "/html/body/div/div[2]/div[1]/div[1]/a[1]"
+        }
+      },
+      "lookalikes": [
+        "2bf5ebdf",
+        "cf0917e1",
+        "4f5460bf",
+        "4e168de1",
+        "f050119a",
+        "6d3689f4",
+        "0b2a43da",
+        "3e0d8621",
+        "7a76957f",
+        "266b9ed8",
+        "987f8483",
+        "1f9f6681",
+        "6d054851",
+        "9b4584ad",
+        "fc9c38e6",
+        "3583e4fb",
+        "da47bcdd",
+        "bd900295",
+        "22605595",
+        "7411a62e",
+        "f7077b6a",
+        "1a63df24",
+        "4b3c7c86",
+        "62ac9fc6",
+        "828d0ee3",
+        "028d7f8a",
+        "7b29407f",
+        "1b9699d7",
+        "f2ccad26",
+        "3840ce76",
+        "3057450d",
+        "53d93030",
+        "8562fca5",
+        "f90b756c",
+        "6bd7d94d"
+      ],
+      "locale": "en"
+    },
+    "spam": {
+      "captureVersion": 21,
+      "signals": {
+        "textNormalized": "spam 51",
+        "classTokens": ["item"],
+        "routePattern": "/semantic-ui-inbox/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "div.ui.vertical.menu:nth-child(1) > a.item:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > a:nth-child(2)",
+          "xpath": "/html/body/div/div[2]/div[1]/div[1]/a[2]"
+        }
+      },
+      "lookalikes": [
+        "b38c96ed",
+        "7a76957f",
+        "987f8483",
+        "4e168de1",
+        "f050119a",
+        "6d3689f4",
+        "0b2a43da",
+        "3e0d8621",
+        "266b9ed8",
+        "cf0917e1",
+        "6d054851",
+        "1f9f6681",
+        "fc9c38e6",
+        "3583e4fb",
+        "da47bcdd",
+        "bd900295",
+        "9b4584ad",
+        "22605595",
+        "7411a62e",
+        "f7077b6a",
+        "1a63df24",
+        "4b3c7c86",
+        "62ac9fc6",
+        "828d0ee3",
+        "028d7f8a",
+        "7b29407f",
+        "4f5460bf",
+        "1b9699d7",
+        "f2ccad26",
+        "3840ce76",
+        "3057450d",
+        "53d93030",
+        "8562fca5",
+        "f90b756c",
+        "6bd7d94d"
+      ],
+      "locale": "en"
+    },
+    "search-mail": {
+      "captureVersion": 21,
+      "signals": {
+        "role": "textbox",
+        "accessibleName": "Search mail...",
+        "routePattern": "/semantic-ui-inbox/",
+        "row": {
+          "depth": 3,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "input",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > input:nth-child(1)",
+          "xpath": "/html/body/div/div[2]/div[1]/div[1]/div/div/input"
+        }
+      },
+      "lookalikes": [
+        "4b3c7c86",
+        "1f9f6681",
+        "4e168de1",
+        "b38c96ed",
+        "9b4584ad",
+        "2bf5ebdf",
+        "22605595",
+        "7a76957f",
+        "7411a62e",
+        "266b9ed8",
+        "f7077b6a",
+        "62ac9fc6",
+        "cf0917e1",
+        "987f8483",
+        "6d054851",
+        "828d0ee3"
+      ],
+      "locale": "en"
+    },
+    "settings": {
+      "captureVersion": 21,
+      "signals": {
+        "textNormalized": "settings",
+        "classTokens": ["item"],
+        "routePattern": "/semantic-ui-inbox/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "div.ui.secondary.vertical.menu > a.item:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > a:nth-child(2)",
+          "xpath": "/html/body/div/div[2]/div[1]/div[2]/a[2]"
+        }
+      },
+      "lookalikes": [
+        "cf0917e1",
+        "6d054851",
+        "2bf5ebdf",
+        "16ec6397",
+        "f050119a",
+        "6d3689f4",
+        "0b2a43da",
+        "3e0d8621",
+        "7a76957f",
+        "266b9ed8",
+        "62ac9fc6",
+        "b38c96ed",
+        "1f9f6681",
+        "fc9c38e6",
+        "3583e4fb",
+        "da47bcdd",
+        "bd900295",
+        "4e168de1",
+        "9b4584ad",
+        "22605595",
+        "7411a62e",
+        "f7077b6a",
+        "1a63df24",
+        "4b3c7c86",
+        "828d0ee3",
+        "028d7f8a",
+        "7b29407f",
+        "4f5460bf",
+        "1b9699d7",
+        "f2ccad26",
+        "3840ce76",
+        "3057450d",
+        "53d93030",
+        "8562fca5",
+        "f90b756c",
+        "6bd7d94d"
+      ],
+      "locale": "en"
+    },
+    "display-options": {
+      "captureVersion": 21,
+      "signals": {
+        "textNormalized": "display options",
+        "classTokens": ["ui", "dropdown", "item"],
+        "routePattern": "/semantic-ui-inbox/",
+        "row": {
+          "depth": 1,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "div.ui.dropdown.item",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3)",
+          "xpath": "/html/body/div/div[2]/div[1]/div[2]/div"
+        }
+      },
+      "lookalikes": [
+        "987f8483",
+        "7a76957f",
+        "62ac9fc6",
+        "1f9f6681",
+        "fc9c38e6",
+        "3583e4fb",
+        "f050119a",
+        "6d3689f4",
+        "0b2a43da",
+        "3e0d8621",
+        "2bf5ebdf",
+        "266b9ed8",
+        "cf0917e1",
+        "da47bcdd",
+        "b38c96ed",
+        "22605595",
+        "7411a62e",
+        "828d0ee3",
+        "1b9699d7",
+        "4e168de1",
+        "7b29407f",
+        "219a5235",
+        "f7077b6a",
+        "9a39f161",
+        "78ddf1ca",
+        "9b4584ad",
+        "3057450d",
+        "bd900295",
+        "1a63df24",
+        "4b3c7c86",
+        "028d7f8a",
+        "4f5460bf",
+        "f2ccad26",
+        "3840ce76"
+      ],
+      "locale": "en"
+    },
+    "add-users": {
+      "captureVersion": 21,
+      "signals": {
+        "icon": "add icon",
+        "classTokens": ["ui", "icon", "button"],
+        "routePattern": "/semantic-ui-inbox/",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "div.ui.icon.button",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1)",
+          "xpath": "/html/body/div/div[2]/div[2]/div[1]"
+        }
+      },
+      "lookalikes": [
+        "1b9699d7",
+        "4e168de1",
+        "f7077b6a",
+        "9a39f161",
+        "78ddf1ca",
+        "fc9c38e6",
+        "da47bcdd",
+        "3583e4fb",
+        "22605595",
+        "7411a62e",
+        "4b3c7c86",
+        "828d0ee3",
+        "4f5460bf",
+        "6d054851",
+        "219a5235",
+        "62ac9fc6",
+        "9b4584ad",
+        "3057450d",
+        "9576e351",
+        "f050119a",
+        "6d3689f4",
+        "bd900295",
+        "0b2a43da",
+        "3e0d8621",
+        "1f9f6681",
+        "b38c96ed",
+        "2bf5ebdf",
+        "7a76957f",
+        "266b9ed8",
+        "1a63df24",
+        "cf0917e1",
+        "987f8483",
+        "028d7f8a",
+        "f2ccad26"
+      ],
+      "locale": "en"
+    },
+    "approve": {
+      "captureVersion": 21,
+      "signals": {
+        "textNormalized": "approve",
+        "classTokens": ["ui", "basic", "green", "button"],
+        "routePattern": "/semantic-ui-inbox/",
+        "row": {
+          "depth": 3,
+          "place": 1,
+          "content": "8d5efe4d",
+          "parts": ["0096dc86", "02f946af", "34c0777a", "4ac5b6e8"]
+        },
+        "recordedSelectors": {
+          "css": "div.card:nth-child(2) > div.extra.content > div.ui.two.buttons > div.ui.basic.green.button",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1)",
+          "xpath": "/html/body/div/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[1]"
+        }
+      },
+      "lookalikes": [
+        "78ddf1ca",
+        "219a5235",
+        "6bd7d94d",
+        "1b9699d7",
+        "3057450d",
+        "f2ccad26",
+        "16ec6397",
+        "3840ce76",
+        "53d93030",
+        "8562fca5",
+        "f90b756c",
+        "13cfa2f9",
+        "6e2085dd",
+        "bab5f9b2",
+        "916923ff",
+        "005a4116"
+      ],
+      "twins": 1,
+      "twinRows": ["831998c0"],
+      "locale": "en"
+    },
+    "decline": {
+      "captureVersion": 21,
+      "signals": {
+        "textNormalized": "decline",
+        "classTokens": ["ui", "basic", "red", "button"],
+        "routePattern": "/semantic-ui-inbox/",
+        "row": {
+          "depth": 3,
+          "place": 1,
+          "content": "8d5efe4d",
+          "parts": ["0096dc86", "02f946af", "34c0777a", "4ac5b6e8"]
+        },
+        "recordedSelectors": {
+          "css": "div.card:nth-child(2) > div.extra.content > div.ui.two.buttons > div.ui.basic.red.button",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2)",
+          "xpath": "/html/body/div/div[2]/div[2]/div[2]/div[2]/div[2]/div/div[2]"
+        }
+      },
+      "lookalikes": [
+        "9a39f161",
+        "219a5235",
+        "6bd7d94d",
+        "1b9699d7",
+        "3057450d",
+        "f2ccad26",
+        "16ec6397",
+        "3840ce76",
+        "53d93030",
+        "8562fca5",
+        "f90b756c",
+        "13cfa2f9",
+        "6e2085dd",
+        "bab5f9b2",
+        "916923ff",
+        "005a4116"
+      ],
+      "twins": 1,
+      "twinRows": ["831998c0"],
+      "locale": "en"
+    }
+  }
+}

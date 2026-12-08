@@ -1,0 +1,67 @@
+{
+  "page": "478bc04dbc9faf19ecd19e7715168a4ceca945ad87af32b709968e8aba6cb23e",
+  "steps": {
+    "save-changes": {
+      "captureVersion": 20,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Save changes",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "General settings"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "save changes",
+        "classTokens": ["btn", "btn-primary"],
+        "routePattern": "/query-page/admin.php?page=settings/general#/*",
+        "statedRoute": "/admin.php?page=settings/general",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "button.btn.btn-primary",
+          "positionalPath": "body > main:nth-child(1) > form:nth-child(1) > button:nth-child(2)",
+          "xpath": "/html/body/main/form/button[1]"
+        }
+      },
+      "lookalikes": ["23187eb3", "488bdd79", "2cd8f5e5", "d2a21576", "2e4c6485", "a5de36c0"],
+      "locale": "en"
+    },
+    "delete-project": {
+      "captureVersion": 20,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Delete project",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "General settings"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "delete project",
+        "classTokens": ["btn", "btn-danger"],
+        "routePattern": "/query-page/admin.php?page=settings/general#/*",
+        "statedRoute": "/admin.php?page=settings/general",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.btn.btn-danger",
+          "positionalPath": "body > main:nth-child(1) > form:nth-child(1) > button:nth-child(3)",
+          "xpath": "/html/body/main/form/button[2]"
+        }
+      },
+      "lookalikes": ["7e64c806", "2cd8f5e5", "23187eb3", "d2a21576", "2e4c6485", "a5de36c0"],
+      "locale": "en"
+    }
+  }
+}

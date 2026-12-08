@@ -1,0 +1,41 @@
+{
+  "page": "96078bfb2973163a45726573c7caf920d05b2475c30d2ad3ae81ad57388ebea6",
+  "steps": {
+    "notifications": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "button",
+        "icon": "glyphicon glyphicon-bell",
+        "containerChain": [
+          {
+            "role": "banner"
+          }
+        ],
+        "routePattern": "/icon-font-spans/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.css-1yxmbwk:nth-child(3)",
+          "positionalPath": "body > header:nth-child(1) > button:nth-child(3)",
+          "xpath": "/html/body/header/button[2]"
+        }
+      },
+      "lookalikes": [
+        "1734a703",
+        "c7826a26",
+        "1aedb3c6",
+        "30545e5c",
+        "203370d9",
+        "2041b55f",
+        "e0dafdfe",
+        "bb97cdcc",
+        "a3c1a25c",
+        "34c822d4",
+        "b45c67e0"
+      ],
+      "locale": "en"
+    }
+  }
+}

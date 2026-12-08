@@ -1,0 +1,38 @@
+{
+  "captureVersion": 9,
+  "signals": {
+    "textNormalized": "approve",
+    "classTokens": ["ui", "basic", "green", "button"],
+    "routePattern": "/semantic-ui-inbox/",
+    "row": {
+      "depth": 3,
+      "place": 1,
+      "content": "8d5efe4d"
+    },
+    "recordedSelectors": {
+      "css": "div.card:nth-child(2) > div.extra.content > div.ui.two.buttons > div.ui.basic.green.button",
+      "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1)"
+    }
+  },
+  "lookalikes": [
+    "219a5235",
+    "6bd7d94d",
+    "78ddf1ca",
+    "1b9699d7",
+    "3057450d",
+    "f2ccad26",
+    "16ec6397",
+    "3840ce76",
+    "53d93030",
+    "8562fca5",
+    "f90b756c",
+    "13cfa2f9",
+    "6e2085dd",
+    "bab5f9b2",
+    "916923ff",
+    "005a4116"
+  ],
+  "twins": 1,
+  "twinRows": ["831998c0"],
+  "locale": "en"
+}

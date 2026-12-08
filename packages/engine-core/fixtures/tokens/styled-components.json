@@ -1,0 +1,16 @@
+[
+  {
+    "case": "styled-components gives every component an sc- class from a hash of its id",
+    "source": "styled-components@6.6.0",
+    "expect": "generated",
+    "on": "class",
+    "tokens": ["sc-gtsusp", "sc-dlnlqM", "sc-hKFxhv", "sc-eCAofS", "sc-bdnzMm", "sc-jSFiLV"]
+  },
+  {
+    "case": "…and a second, bare class from a hash of its styles",
+    "source": "styled-components@6.6.0",
+    "expect": "generated",
+    "on": "class",
+    "tokens": ["hEMGUr", "fmsahI", "qrXxK", "iflRRq", "kcoljS", "lkzwzC"]
+  }
+]

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Project</title>
+    <!--
+      Case: a fixed route beside a record's id, in a server-rendered app
+      with no router capture reads, as a Rails, Django or Laravel app
+      writes its pages. The server sends projects/<id> to a project's page
+      and projects/new to a New project form, as page.ts declares. The step,
+      Save, is captured on project 8f3a9c2b's page, in the form named
+      Project. The form named New project has a Save of its own. The
+      another-page mutation opens the form, where the step's element isn't,
+      so the right answer is nothing, and project 9c1d2e3f's page, where it
+      is. The script at the end stands in for the server, drawing the page
+      the path names.
+
+      With no router to say so, capture makes a segment a parameter where
+      it reads as an id: 8f3a9c2b does, so the step's route pattern was
+      /projects/:id, and that matched projects/new too. The step showed on
+      the form's Save, on its own score and with no flag.
+
+      So the parameter is marked as made from an id, /projects/:id(id), and
+      it matches only a segment that reads as one. new doesn't (ODUX-149).
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+
+    <template data-page="project">
+      <form aria-label="Project">
+        <label>Project name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save">Save</button>
+      </form>
+    </template>
+
+    <template data-page="new">
+      <form aria-label="New project">
+        <label>Project name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </form>
+    </template>
+
+    <script>
+      // The server's part: draws the page the path names.
+      const id = location.pathname.split("/").filter(Boolean).at(-1);
+      const page = document.querySelector(
+        `template[data-page="${id === "new" ? "new" : "project"}"]`,
+      );
+      document.querySelector("main").replaceChildren(page.content.cloneNode(true));
+    </script>
+  </body>
+</html>

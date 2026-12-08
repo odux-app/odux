@@ -1,0 +1,119 @@
+{
+  "captureVersion": 26,
+  "signals": {
+    "role": "button",
+    "accessibleName": "CN Dana Whitfield dana@fernhill.io",
+    "textNormalized": "cn dana whitfield dana@fernhill.io",
+    "classTokens": [
+      "peer/menu-button",
+      "flex",
+      "w-full",
+      "items-center",
+      "gap-2",
+      "rounded-md",
+      "p-2",
+      "text-left",
+      "ring-sidebar-ring",
+      "transition-[width,height,padding]",
+      "group-has-data-[sidebar=menu-action]/menu-item:pr-8",
+      "group-data-[collapsible=icon]:size-8!",
+      "focus-visible:ring-2",
+      "active:bg-sidebar-accent",
+      "active:text-sidebar-accent-foreground",
+      "disabled:pointer-events-none",
+      "disabled:opacity-50",
+      "aria-disabled:pointer-events-none",
+      "aria-disabled:opacity-50",
+      "data-[active=true]:bg-sidebar-accent",
+      "data-[active=true]:font-medium",
+      "data-[active=true]:text-sidebar-accent-foreground",
+      "data-[state=open]:hover:bg-sidebar-accent",
+      "data-[state=open]:hover:text-sidebar-accent-foreground",
+      "[&>span:last-child]:truncate",
+      "[&>svg]:size-4",
+      "[&>svg]:shrink-0",
+      "hover:bg-sidebar-accent",
+      "hover:text-sidebar-accent-foreground",
+      "h-12",
+      "text-sm",
+      "group-data-[collapsible=icon]:p-0!",
+      "data-[state=open]:bg-sidebar-accent",
+      "data-[state=open]:text-sidebar-accent-foreground",
+      "md:h-8",
+      "md:p-0"
+    ],
+    "routePattern": "/shadcn-inbox/",
+    "row": {
+      "depth": 3,
+      "place": 2
+    },
+    "recordedSelectors": {
+      "css": "#radix-_r_5_",
+      "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > ul:nth-child(1) > li:nth-child(1) > button:nth-child(1)",
+      "xpath": "/html/body/div/div/div/div[2]/div/div[1]/div[3]/ul/li/button"
+    }
+  },
+  "lookalikes": [
+    "9597925e",
+    "cd75bbaa",
+    "937680ee",
+    "3dda3fe0",
+    "8a1dd290",
+    "7c5333f8",
+    "2a329bcf",
+    "5f523b41",
+    "e9a7f8c2",
+    "f19122b6",
+    "15bf361c",
+    "fcc07596",
+    "f4e077af",
+    "9a1b6c98",
+    "14962b59",
+    "c123b60f",
+    "346766d1",
+    "2e183d4d",
+    "483586fa",
+    "dab4539b",
+    "a5f186f2",
+    "b189544d",
+    "a5c956c1",
+    "a23997c0",
+    "57d06427",
+    "9256bf23",
+    "32aaa723",
+    "19dc1a51",
+    "b8033b0d",
+    "3a3418a0",
+    "41d10633",
+    "3a2e21c7",
+    "f6124416"
+  ],
+  "userData": {
+    "accessibleName": [
+      {
+        "attribute": "name",
+        "start": 3,
+        "end": 17
+      },
+      {
+        "attribute": "email",
+        "start": 18,
+        "end": 34
+      }
+    ],
+    "textNormalized": [
+      {
+        "attribute": "name",
+        "start": 3,
+        "end": 17
+      },
+      {
+        "attribute": "email",
+        "start": 18,
+        "end": 34
+      }
+    ]
+  },
+  "locale": "en",
+  "labelledIcon": "c1032488"
+}

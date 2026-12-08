@@ -1,0 +1,1140 @@
+{
+  "page": "04a21a83c8f0d834b03b051b8527bc82ec41493df14a3caabd9e80bc2fd25d9a",
+  "steps": {
+    "company-select": {
+      "captureVersion": 23,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "company-simple-select"
+          }
+        ],
+        "role": "combobox",
+        "accessibleName": "Select company",
+        "textNormalized": "sitemark-web web app",
+        "classTokens": [
+          "MuiSelect-select",
+          "MuiSelect-outlined",
+          "MuiInputBase-input",
+          "MuiOutlinedInput-input"
+        ],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 2,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "#company-simple-select",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+          "xpath": "/html/body/div/div/div/div/div[1]/div/div"
+        }
+      },
+      "lookalikes": [
+        "9fa7c2a2",
+        "71854846",
+        "7d8f3c39",
+        "7e20c379",
+        "7a680f1b",
+        "eb7d0564",
+        "d7c9f13d",
+        "ead37669",
+        "a8060a49",
+        "472dfebf",
+        "8dde6ec6",
+        "32aaa723",
+        "9e462b5f",
+        "82e32f6b",
+        "af3a0e60",
+        "d8cb684f",
+        "7ba9db03",
+        "b7a17956",
+        "dea59241",
+        "deeca686",
+        "00810b41",
+        "ffe87127",
+        "1ca04f1d",
+        "1b6b70df",
+        "460380fe",
+        "ffdfa4a6",
+        "6bbc0d74",
+        "da840fdb",
+        "09a411ea",
+        "149b8547",
+        "d9323ab2",
+        "c8941bc0",
+        "923969af"
+      ],
+      "locale": "en",
+      "labelledIcon": "c28266ec"
+    },
+    "home": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Home",
+        "textNormalized": "home",
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiListItemButton-root",
+          "MuiListItemButton-dense",
+          "MuiListItemButton-gutters"
+        ],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 1,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "div.MuiButtonBase-root.MuiListItemButton-root.MuiListItemButton-dense.MuiListItemButton-gutters.Mui-selected.css-1cess42",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > ul:nth-child(1) > li:nth-child(1) > div:nth-child(1)",
+          "xpath": "/html/body/div/div/div/div/div[2]/div[1]/ul[1]/li[1]/div"
+        }
+      },
+      "lookalikes": [
+        "6bbc0d74",
+        "92a841a5",
+        "32aaa723",
+        "97a72355",
+        "c8941bc0",
+        "b9faa29a",
+        "d7c68af9",
+        "fdbb44e3",
+        "1dd613c3",
+        "00810b41",
+        "1b6b70df",
+        "460380fe",
+        "deeca686",
+        "dea59241",
+        "b7a17956",
+        "1ca04f1d",
+        "8dde6ec6",
+        "ffdfa4a6",
+        "da840fdb",
+        "09a411ea",
+        "149b8547",
+        "d9323ab2",
+        "923969af",
+        "808f5c26",
+        "afea8d23",
+        "8716e23c",
+        "e4472381",
+        "4db4e5b8",
+        "4c251f95",
+        "6fcc1b64",
+        "70da4ed3",
+        "ed995527",
+        "ec335555",
+        "99f724ec",
+        "08c9bad9"
+      ],
+      "locale": "en",
+      "labelledIcon": "48ea03a3"
+    },
+    "analytics": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Analytics",
+        "textNormalized": "analytics",
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiListItemButton-root",
+          "MuiListItemButton-dense",
+          "MuiListItemButton-gutters"
+        ],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 1,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "li.MuiListItem-root.MuiListItem-dense.MuiListItem-gutters.css-1rfr51q:nth-child(2) > div.MuiButtonBase-root.MuiListItemButton-root.MuiListItemButton-dense.MuiListItemButton-gutters.css-1cess42",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > ul:nth-child(1) > li:nth-child(2) > div:nth-child(1)",
+          "xpath": "/html/body/div/div/div/div/div[2]/div[1]/ul[1]/li[2]/div"
+        }
+      },
+      "lookalikes": [
+        "ffe87127",
+        "c8941bc0",
+        "d7c68af9",
+        "b9faa29a",
+        "92a841a5",
+        "fdbb44e3",
+        "1dd613c3",
+        "ffdfa4a6",
+        "09a411ea",
+        "149b8547",
+        "deeca686",
+        "dea59241",
+        "b7a17956",
+        "00810b41",
+        "1ca04f1d",
+        "8dde6ec6",
+        "32aaa723",
+        "1b6b70df",
+        "460380fe",
+        "da840fdb",
+        "d9323ab2",
+        "923969af",
+        "808f5c26",
+        "afea8d23",
+        "8716e23c",
+        "e4472381",
+        "4db4e5b8",
+        "4c251f95",
+        "6fcc1b64",
+        "70da4ed3",
+        "ed995527",
+        "ec335555",
+        "99f724ec",
+        "08c9bad9",
+        "3d5d8895"
+      ],
+      "locale": "en",
+      "labelledIcon": "732177c1"
+    },
+    "clients": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Clients",
+        "textNormalized": "clients",
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiListItemButton-root",
+          "MuiListItemButton-dense",
+          "MuiListItemButton-gutters"
+        ],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 1,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "li.MuiListItem-root.MuiListItem-dense.MuiListItem-gutters.css-1rfr51q:nth-child(3) > div.MuiButtonBase-root.MuiListItemButton-root.MuiListItemButton-dense.MuiListItemButton-gutters.css-1cess42",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > ul:nth-child(1) > li:nth-child(3) > div:nth-child(1)",
+          "xpath": "/html/body/div/div/div/div/div[2]/div[1]/ul[1]/li[3]/div"
+        }
+      },
+      "lookalikes": [
+        "6bbc0d74",
+        "b9faa29a",
+        "fdbb44e3",
+        "ffe87127",
+        "92a841a5",
+        "d7c68af9",
+        "1dd613c3",
+        "d9323ab2",
+        "808f5c26",
+        "afea8d23",
+        "deeca686",
+        "dea59241",
+        "b7a17956",
+        "00810b41",
+        "1ca04f1d",
+        "8dde6ec6",
+        "32aaa723",
+        "1b6b70df",
+        "460380fe",
+        "ffdfa4a6",
+        "da840fdb",
+        "09a411ea",
+        "149b8547",
+        "923969af",
+        "8716e23c",
+        "e4472381",
+        "4db4e5b8",
+        "4c251f95",
+        "6fcc1b64",
+        "70da4ed3",
+        "ed995527",
+        "ec335555",
+        "99f724ec",
+        "08c9bad9",
+        "3d5d8895"
+      ],
+      "locale": "en",
+      "labelledIcon": "cb06732f"
+    },
+    "settings": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Settings",
+        "textNormalized": "settings",
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiListItemButton-root",
+          "MuiListItemButton-dense",
+          "MuiListItemButton-gutters"
+        ],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 1,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "ul.MuiList-root.MuiList-padding.MuiList-dense.css-43i3tw:nth-child(2) > li.MuiListItem-root.MuiListItem-dense.MuiListItem-gutters.css-1rfr51q:nth-child(1) > div.MuiButtonBase-root.MuiListItemButton-root.MuiListItemButton-dense.MuiListItemButton-gutters.css-1cess42",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > ul:nth-child(2) > li:nth-child(1) > div:nth-child(1)",
+          "xpath": "/html/body/div/div/div/div/div[2]/div[1]/ul[2]/li[1]/div"
+        }
+      },
+      "lookalikes": [
+        "d7c68af9",
+        "ffe87127",
+        "6bbc0d74",
+        "c8941bc0",
+        "b9faa29a",
+        "fdbb44e3",
+        "1dd613c3",
+        "70da4ed3",
+        "ec335555",
+        "99f724ec",
+        "6fcc1b64",
+        "dea59241",
+        "b7a17956",
+        "deeca686",
+        "00810b41",
+        "1ca04f1d",
+        "8dde6ec6",
+        "32aaa723",
+        "1b6b70df",
+        "460380fe",
+        "ffdfa4a6",
+        "da840fdb",
+        "09a411ea",
+        "149b8547",
+        "d9323ab2",
+        "923969af",
+        "808f5c26",
+        "afea8d23",
+        "8716e23c",
+        "e4472381",
+        "4db4e5b8",
+        "4c251f95",
+        "ed995527",
+        "08c9bad9"
+      ],
+      "locale": "en",
+      "labelledIcon": "8170a2b0"
+    },
+    "get-discount": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Get the discount",
+        "textNormalized": "get the discount",
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiButton-root",
+          "MuiButton-contained",
+          "MuiButton-sizeSmall",
+          "MuiButton-colorPrimary",
+          "MuiButton-fullWidth"
+        ],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 3,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.MuiButtonBase-root.MuiButton-root.MuiButton-contained.MuiButton-sizeSmall.MuiButton-colorPrimary.MuiButton-fullWidth.css-1516v6e",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > div:nth-child(2) > div:nth-child(1) > button:nth-child(4)",
+          "xpath": "/html/body/div/div/div/div/div[2]/div[2]/div/button"
+        }
+      },
+      "lookalikes": [
+        "ea1c6505",
+        "8716e23c",
+        "8de49bdd",
+        "2c486935",
+        "ffe87127",
+        "6bbc0d74",
+        "c8941bc0",
+        "b9faa29a",
+        "92a841a5",
+        "d7c68af9",
+        "fdbb44e3",
+        "c9ee16ac",
+        "bb182f06",
+        "b7a17956",
+        "ead37669",
+        "7d8f3c39",
+        "7e20c379",
+        "6334994c",
+        "a8060a49",
+        "472dfebf",
+        "8dde6ec6",
+        "32aaa723",
+        "71854846",
+        "7a680f1b",
+        "eb7d0564",
+        "9fa7c2a2",
+        "9e462b5f",
+        "82e32f6b",
+        "af3a0e60",
+        "d8cb684f",
+        "7ba9db03",
+        "dea59241",
+        "deeca686",
+        "00810b41"
+      ],
+      "locale": "en"
+    },
+    "user-options": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Open menu",
+        "classTokens": ["MuiButtonBase-root", "MuiIconButton-root", "MuiIconButton-sizeSmall"],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 2,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "button.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeSmall.css-3al2dd",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > span:nth-child(3) > button:nth-child(1)",
+          "xpath": "/html/body/div/div/div/div/div[3]/span/button"
+        }
+      },
+      "lookalikes": [
+        "cd8ad1d5",
+        "5facb24b",
+        "922fa8ba",
+        "d0991af8",
+        "686f454e",
+        "8f29a2da",
+        "ffe87127",
+        "6bbc0d74",
+        "c8941bc0",
+        "b9faa29a",
+        "92a841a5",
+        "d7c68af9",
+        "fdbb44e3",
+        "1dd613c3",
+        "d7c9f13d",
+        "ead37669",
+        "7d8f3c39",
+        "7e20c379",
+        "6334994c",
+        "a8060a49",
+        "472dfebf",
+        "8dde6ec6",
+        "32aaa723",
+        "71854846",
+        "7a680f1b",
+        "eb7d0564",
+        "9fa7c2a2",
+        "9e462b5f",
+        "82e32f6b",
+        "af3a0e60",
+        "d8cb684f",
+        "7ba9db03",
+        "b7a17956",
+        "dea59241"
+      ],
+      "locale": "en",
+      "labelledIcon": "618770a3"
+    },
+    "search": {
+      "captureVersion": 23,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "search"
+          }
+        ],
+        "role": "textbox",
+        "accessibleName": "search",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["MuiInputBase-input", "MuiOutlinedInput-input"],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 4,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "#search",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > input:nth-child(2)",
+          "xpath": "/html/body/div/div/main/div/div[1]/div/div/div/input"
+        }
+      },
+      "lookalikes": [
+        "a9845221",
+        "82e32f6b",
+        "75a53b84",
+        "b6d82707",
+        "0f324ca9",
+        "f10dface",
+        "f97547cf",
+        "d8cb684f",
+        "4ebd884e",
+        "32aaa723",
+        "af3a0e60",
+        "98fc6967",
+        "b31cc0d4",
+        "e0e01cba",
+        "922fa8ba",
+        "8dde6ec6",
+        "1876d94d",
+        "d0991af8",
+        "5f19f7bd",
+        "08bea2a5",
+        "e5ab9b46",
+        "466f888b",
+        "d2c5ac90",
+        "21198fa3"
+      ],
+      "locale": "en"
+    },
+    "date-range": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Apr 17, 2023",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "apr 17, 2023",
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiButton-root",
+          "MuiButton-outlined",
+          "MuiButton-sizeSmall",
+          "MuiButton-colorPrimary"
+        ],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "#_r_6_",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > button:nth-child(2)",
+          "xpath": "/html/body/div/div/main/div/div[1]/div/button[1]"
+        }
+      },
+      "lookalikes": [
+        "f10dface",
+        "e0e01cba",
+        "97a6844f",
+        "8de49bdd",
+        "922fa8ba",
+        "d0991af8",
+        "686f454e",
+        "8f29a2da",
+        "0f324ca9",
+        "2174be54",
+        "e9786059",
+        "db744f68",
+        "fa6c349f",
+        "e0d12af6",
+        "5470d8a9",
+        "7a3cb758",
+        "692d1cdd",
+        "d4695364",
+        "ebe5c3a3",
+        "c31fbf9a",
+        "1b67e835",
+        "02a8e243",
+        "2053dc3a",
+        "c4d28bd5",
+        "15a19ec1",
+        "80133018",
+        "2edca0d3",
+        "4769483c",
+        "819fd761",
+        "dcc01ce0",
+        "75a53b84",
+        "0be8fcbc",
+        "4b7ee6ca",
+        "1ae0c072",
+        "827c4141"
+      ],
+      "locale": "en",
+      "labelledIcon": "7005a199"
+    },
+    "notifications": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Open notifications",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["MuiButtonBase-root", "MuiIconButton-root", "MuiIconButton-sizeSmall"],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 3,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "div.MuiStack-root.css-ktp1j > span.MuiBadge-root.css-1dvzix8 > button.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeSmall.css-czvcol",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > span:nth-child(3) > button:nth-child(1)",
+          "xpath": "/html/body/div/div/main/div/div[1]/div/span/button"
+        }
+      },
+      "lookalikes": [
+        "1876d94d",
+        "b31cc0d4",
+        "8dde6ec6",
+        "7a56b88d",
+        "d0991af8",
+        "686f454e",
+        "8f29a2da",
+        "98fc6967",
+        "8de49bdd",
+        "2c486935",
+        "8c77692d",
+        "9396f323",
+        "75a53b84",
+        "b6d82707",
+        "0f324ca9",
+        "f10dface",
+        "f97547cf",
+        "a9845221",
+        "d8cb684f",
+        "4ebd884e",
+        "32aaa723",
+        "52c8fd7a",
+        "82e32f6b",
+        "af3a0e60",
+        "e0e01cba",
+        "edef855e",
+        "84661142",
+        "77434962",
+        "3d203c40",
+        "8254e92d",
+        "59aa98a7",
+        "8e37a378",
+        "e347164a",
+        "f413b58e",
+        "ec205bf5",
+        "2e1ac3cc"
+      ],
+      "locale": "en",
+      "labelledIcon": "38347235"
+    },
+    "color-mode": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "button",
+        "icon": "28305298",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["MuiButtonBase-root", "MuiIconButton-root", "MuiIconButton-sizeSmall"],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "div.MuiStack-root.css-ktp1j > button.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeSmall.css-jn7811",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > button:nth-child(4)",
+          "xpath": "/html/body/div/div/main/div/div[1]/div/button[2]"
+        }
+      },
+      "lookalikes": [
+        "e0e01cba",
+        "ed94613c",
+        "922fa8ba",
+        "686f454e",
+        "8f29a2da",
+        "98fc6967",
+        "8de49bdd",
+        "2c486935",
+        "8c77692d",
+        "9396f323",
+        "75a53b84",
+        "b6d82707",
+        "0f324ca9",
+        "f10dface",
+        "f97547cf",
+        "a9845221",
+        "d8cb684f",
+        "4ebd884e",
+        "32aaa723",
+        "52c8fd7a",
+        "82e32f6b",
+        "af3a0e60",
+        "b31cc0d4",
+        "8dde6ec6",
+        "1876d94d",
+        "edef855e",
+        "84661142",
+        "77434962",
+        "3d203c40",
+        "8254e92d",
+        "59aa98a7",
+        "8e37a378",
+        "e347164a",
+        "f413b58e"
+      ],
+      "locale": "en"
+    },
+    "get-insights": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Get insights",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "get insights",
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiButton-root",
+          "MuiButton-contained",
+          "MuiButton-sizeSmall",
+          "MuiButton-colorPrimary"
+        ],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 3,
+          "place": 3
+        },
+        "recordedSelectors": {
+          "css": "button.MuiButtonBase-root.MuiButton-root.MuiButton-contained.MuiButton-sizeSmall.MuiButton-colorPrimary.css-1vscgv6",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > button:nth-child(4)",
+          "xpath": "/html/body/div/div/main/div/div[2]/div[1]/div[4]/div/div/button"
+        }
+      },
+      "lookalikes": [
+        "5b1b6e78",
+        "98fc6967",
+        "ed94613c",
+        "d6c26561",
+        "5dd6a30b",
+        "77434962",
+        "3d203c40",
+        "8254e92d",
+        "59aa98a7",
+        "8e37a378",
+        "e347164a",
+        "f413b58e",
+        "ec205bf5",
+        "2e1ac3cc",
+        "97b6456a",
+        "83876a9b",
+        "01c5890c",
+        "6b25b58d",
+        "32aaa723",
+        "13b343ba",
+        "eefc8fdd",
+        "f61080f5",
+        "bd8f3973",
+        "60d910dc",
+        "8d8e0f00",
+        "d8565e6f",
+        "97a6844f",
+        "69d21a60",
+        "7c93f17a",
+        "2d694969",
+        "784672d6",
+        "0e06b75a",
+        "dc27d7fb"
+      ],
+      "locale": "en",
+      "labelledIcon": "2d4f04a0"
+    },
+    "select-all": {
+      "captureVersion": 23,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "name",
+            "value": "select_all_rows"
+          }
+        ],
+        "role": "checkbox",
+        "accessibleName": "Select all rows",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["PrivateSwitchBase-input"],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 6,
+          "place": 0,
+          "index": {
+            "kind": "aria_rowindex",
+            "value": 1
+          }
+        },
+        "recordedSelectors": {
+          "css": "input.PrivateSwitchBase-input.css-j8yymo",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > span:nth-child(1) > input:nth-child(1)",
+          "xpath": "/html/body/div/div/main/div/div[2]/div[2]/div[1]/div/div/div[1]/div[2]/div/div/div[1]/div/div/div[2]/div[1]/div/div/span/input"
+        }
+      },
+      "lookalikes": [
+        "8dde6ec6",
+        "30826839",
+        "98ba69e3",
+        "b2c3f1d6",
+        "7f85a95f",
+        "8c77692d",
+        "32aaa723"
+      ],
+      "locale": "en"
+    },
+    "page-title-header": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "columnheader",
+        "accessibleName": "Page Title",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "page title",
+        "classTokens": [
+          "MuiDataGrid-columnHeader",
+          "MuiDataGrid-columnHeader--sortable",
+          "MuiDataGrid-withBorderColor"
+        ],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 1,
+          "place": 0,
+          "index": {
+            "kind": "aria_rowindex",
+            "value": 1
+          }
+        },
+        "recordedSelectors": {
+          "css": "div.MuiDataGrid-columnHeader.MuiDataGrid-columnHeader--sortable.MuiDataGrid-withBorderColor:nth-child(3)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3)",
+          "xpath": "/html/body/div/div/main/div/div[2]/div[2]/div[1]/div/div/div[1]/div[2]/div/div/div[1]/div/div/div[3]"
+        }
+      },
+      "lookalikes": [
+        "971aec45",
+        "6c33f523",
+        "540c42ed",
+        "2d641954",
+        "5f14d897",
+        "68965b83",
+        "4f32fc1a",
+        "cdfdf239",
+        "80ec363a",
+        "fdfdf133",
+        "0b23cb7f",
+        "06cbf144",
+        "9a9f3652",
+        "52c8f4a6",
+        "39b85395",
+        "02e89ce4",
+        "32aaa723",
+        "98ba69e3",
+        "b2c3f1d6",
+        "7f85a95f",
+        "8c77692d",
+        "cfd1a03b",
+        "8dde6ec6",
+        "610858df",
+        "9a90ef7a",
+        "9f8ffcc0",
+        "5f5c4a7f",
+        "13365048",
+        "401ae108",
+        "8ac2f062",
+        "bb6f9269",
+        "57c812ce",
+        "0e53515a",
+        "fa07affb"
+      ],
+      "locale": "en",
+      "labelledIcon": "811e79cb"
+    },
+    "select-row": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "checkbox",
+        "accessibleName": "Select row",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["PrivateSwitchBase-input"],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 3,
+          "place": 2,
+          "index": {
+            "kind": "aria_rowindex",
+            "value": 4
+          },
+          "key": {
+            "attribute": "data-id",
+            "value": "3"
+          }
+        },
+        "recordedSelectors": {
+          "css": "div.even.MuiDataGrid-row:nth-child(3) > div.MuiDataGrid-cell.MuiDataGrid-cell--textCenter.MuiDataGrid-cellCheckbox.MuiDataGrid-cell--flex > span.MuiButtonBase-root.MuiCheckbox-root.MuiCheckbox-colorPrimary.MuiCheckbox-sizeMedium.PrivateSwitchBase-root.MuiDataGrid-checkboxInput.css-s5450v > input.PrivateSwitchBase-input.css-j8yymo",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > span:nth-child(1) > input:nth-child(1)",
+          "xpath": "/html/body/div/div/main/div/div[2]/div[2]/div[1]/div/div/div[1]/div[2]/div/div/div[2]/div[3]/div[2]/span/input"
+        }
+      },
+      "lookalikes": [
+        "8dde6ec6",
+        "cfd1a03b",
+        "e014a7e1",
+        "328b184b",
+        "171fc962",
+        "60201b68",
+        "180cf7c8",
+        "f5deff01",
+        "bcdc383c",
+        "f7351a30",
+        "bbb1cc7a",
+        "750c962a",
+        "9c1908ba",
+        "3e127814",
+        "5c885500",
+        "9758cd3a",
+        "52c8f4a6",
+        "196692fb",
+        "ed73ff23",
+        "ef626168",
+        "fe6ddaef",
+        "397d8b19",
+        "6c878bb2",
+        "e2c47efa",
+        "ad51d5dd",
+        "8c77692d",
+        "32aaa723",
+        "f496866a",
+        "863e0322",
+        "44620610",
+        "84b52a2e",
+        "30cbdcbe",
+        "410397a0"
+      ],
+      "twins": 19,
+      "twinRows": [
+        "310ca263",
+        "370cabd5",
+        "300ca0d0",
+        "340ca71c",
+        "330ca589",
+        "320ca3f6",
+        "3d0cb547",
+        "3c0cb3b4",
+        "1beb2a44",
+        "1ceb2bd7",
+        "1deb2d6a",
+        "1eeb2efd",
+        "17eb23f8",
+        "18eb258b",
+        "19eb271e",
+        "1aeb28b1",
+        "13eb1dac",
+        "14eb1f3f",
+        "8df2997f"
+      ],
+      "locale": "en"
+    },
+    "row-page-title": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "gridcell",
+        "accessibleName": "Checkout Process - Step 1",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "checkout process - step 1",
+        "classTokens": ["MuiDataGrid-cell", "MuiDataGrid-cell--textLeft"],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 1,
+          "place": 2,
+          "index": {
+            "kind": "aria_rowindex",
+            "value": 4
+          },
+          "key": {
+            "attribute": "data-id",
+            "value": "3"
+          }
+        },
+        "recordedSelectors": {
+          "css": "div.even.MuiDataGrid-row:nth-child(3) > div.MuiDataGrid-cell.MuiDataGrid-cell--textLeft:nth-child(3)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3) > div:nth-child(3)",
+          "xpath": "/html/body/div/div/main/div/div[2]/div[2]/div[1]/div/div/div[1]/div[2]/div/div/div[2]/div[3]/div[3]"
+        }
+      },
+      "lookalikes": [
+        "e014a7e1",
+        "8619322e",
+        "7c6f44ba",
+        "500b917f",
+        "f496866a",
+        "863e0322",
+        "b4a50a02",
+        "bbe40ef9",
+        "75783591",
+        "3d7dc9a3",
+        "43199a63",
+        "e18dd0c4",
+        "0d517dcc",
+        "15e25131",
+        "ec1c12ff",
+        "ed371131",
+        "c6d25dcf",
+        "fa9770c3",
+        "46c64338",
+        "be1c3b33",
+        "aa030834",
+        "32b96fcd",
+        "d9788f24",
+        "a915bf15",
+        "9e119850",
+        "ee8fcecb",
+        "19af8ffe",
+        "259da360",
+        "337624b0",
+        "eae7c9ec",
+        "06cbf144",
+        "4359f590",
+        "871a0726",
+        "be7e5218",
+        "f56f63a5",
+        "23773604"
+      ],
+      "locale": "en"
+    },
+    "next-page": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Go to next page",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiIconButton-root",
+          "MuiIconButton-colorInherit",
+          "MuiIconButton-sizeMedium"
+        ],
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 1,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "button.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-colorInherit.MuiIconButton-sizeMedium.css-1t8huei:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(2)",
+          "xpath": "/html/body/div/div/main/div/div[2]/div[2]/div[1]/div/div/div[2]/div[2]/div/div[3]/button[2]"
+        }
+      },
+      "lookalikes": [
+        "686f454e",
+        "922fa8ba",
+        "d0991af8",
+        "98fc6967",
+        "8de49bdd",
+        "6d96ba37",
+        "fae2f208",
+        "32aaa723",
+        "c50c95f1",
+        "2ad8f4d9",
+        "cfa6096b",
+        "6c16aca0",
+        "beba1378",
+        "9fa7c2a2",
+        "f4a6526c",
+        "35a73b00",
+        "85f7872f",
+        "8dde6ec6"
+      ],
+      "locale": "en",
+      "labelledIcon": "4a4a0cee"
+    },
+    "tree-blog": {
+      "captureVersion": 23,
+      "signals": {
+        "role": "treeitem",
+        "accessibleName": "Blog",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "blog",
+        "routePattern": "/mui-dashboard/",
+        "row": {
+          "depth": 0,
+          "place": 3
+        },
+        "recordedSelectors": {
+          "css": "#_r_11_-1\\.4",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > ul:nth-child(2) > li:nth-child(1) > ul:nth-child(2) > div:nth-child(1) > div:nth-child(1) > li:nth-child(4)",
+          "xpath": "/html/body/div/div/main/div/div[2]/div[2]/div[2]/div/div[1]/div/ul/li[1]/ul/div/div/li[4]"
+        }
+      },
+      "lookalikes": [
+        "d795af59",
+        "4ff72959",
+        "97a72355",
+        "d8d1d628",
+        "c8e06801",
+        "70fe1f96",
+        "99d69335",
+        "efbe57cc",
+        "66816d4b",
+        "634fb9f8",
+        "c5f723d2",
+        "d6f09848",
+        "9651c908",
+        "f93978f1",
+        "0665d6f9",
+        "8dde6ec6",
+        "32aaa723",
+        "e8887464",
+        "b44462cb",
+        "b5db4613",
+        "db1b1a7a",
+        "33215a0c",
+        "42d5d6ed",
+        "fed90e72",
+        "08cfe438",
+        "4292f0b8",
+        "4d2dd452",
+        "70738635",
+        "def123f6",
+        "e16addcb",
+        "e15357f2",
+        "0e9a238d",
+        "ef8d7107"
+      ],
+      "locale": "en",
+      "labelledIcon": "58e7ab3b"
+    }
+  }
+}

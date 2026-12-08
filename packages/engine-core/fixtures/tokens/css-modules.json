@@ -1,0 +1,108 @@
+[
+  {
+    "case": "Create React App names a module class file_local__hash; the class name survives a rebuild, the hash doesn't",
+    "source": "react-dev-utils@12.0.1 getCSSModuleLocalIdent",
+    "expect": "partly_generated",
+    "on": "class",
+    "tokens": {
+      "Button_primary__VIPCG": "primary",
+      "Button_root__D8Gty": "root",
+      "Button_icon__3rIAp": "icon",
+      "Button_disabled__gCPRN": "disabled",
+      "Checkout_form__65mS4": "form",
+      "Checkout_submit__VICu+": "submit",
+      "Checkout_total__MUV/h": "total",
+      "Checkout_lineItem__kNzlV": "lineItem",
+      "NavBar_nav__3H51i": "nav",
+      "NavBar_link__8Nos+": "link",
+      "NavBar_active__/AGoj": "active",
+      "App_app__zr1wm": "app",
+      "App_header__fhC8n": "header"
+    }
+  },
+  {
+    "case": "Next.js on webpack uses the same shape, with URL-safe hash characters",
+    "source": "next@16.4.4, next build --webpack",
+    "expect": "partly_generated",
+    "on": "class",
+    "tokens": {
+      "Button_disabled__hAeah": "disabled",
+      "Button_icon__T5gbk": "icon",
+      "Button_primary__zsboU": "primary",
+      "Button_root__GP_6s": "root",
+      "Checkout_form__YCkq_": "form",
+      "Checkout_lineItem__sJUmN": "lineItem",
+      "Checkout_submit__VAgCx": "submit",
+      "Checkout_total__7xneW": "total",
+      "NavBar_active__wvzsp": "active",
+      "NavBar_link__rDrfq": "link",
+      "NavBar_nav__i8le3": "nav"
+    }
+  },
+  {
+    "case": "Next.js on Turbopack, its default bundler, puts the hash first and keeps only the class name",
+    "source": "next@16.4.4, next build (Turbopack)",
+    "expect": "partly_generated",
+    "on": "class",
+    "tokens": {
+      "_3dJGfa_disabled": "disabled",
+      "_3dJGfa_icon": "icon",
+      "_3dJGfa_primary": "primary",
+      "_3dJGfa_root": "root",
+      "_8u-qnq_active": "active",
+      "_8u-qnq_link": "link",
+      "_8u-qnq_nav": "nav",
+      "uZcxsW_form": "form",
+      "uZcxsW_lineItem": "lineItem",
+      "uZcxsW_submit": "submit",
+      "uZcxsW_total": "total"
+    }
+  },
+  {
+    "case": "Earlier Turbopack releases wrote file-module__hash__local; tailwindcss.com, a Next.js site, still serves its next/font classes this way",
+    "source": "tailwindcss.com production HTML, fetched 2 Nov 2026",
+    "expect": "partly_generated",
+    "on": "class",
+    "tokens": {
+      "inter_6a166f28-module__775SPq__variable": "variable",
+      "plexmono_ffb312b5-module__CmrMxG__variable": "variable",
+      "source_91931b22-module__FtvGhG__variable": "variable",
+      "ubuntumono_2a4826b0-module__yzkUma__variable": "variable"
+    }
+  },
+  {
+    "case": "Vite writes _local_hash_line",
+    "source": "vite@8.3.5, vite build",
+    "expect": "partly_generated",
+    "on": "class",
+    "tokens": {
+      "_active_wk1nz_3": "active",
+      "_disabled_9l6sj_4": "disabled",
+      "_form_ciszn_1": "form",
+      "_icon_9l6sj_3": "icon",
+      "_lineItem_ciszn_4": "lineItem",
+      "_link_wk1nz_2": "link",
+      "_primary_9l6sj_1": "primary",
+      "_root_9l6sj_2": "root",
+      "_submit_ciszn_2": "submit",
+      "_total_ciszn_3": "total"
+    }
+  },
+  {
+    "case": "next/font on webpack names its classes after a hash of the font",
+    "source": "next@16.4.4, next build --webpack, next/font/google",
+    "expect": "generated",
+    "on": "class",
+    "tokens": ["__className_d8ebd1", "__variable_91f60a"]
+  },
+  {
+    "case": "next/font on Turbopack is a CSS module, so it takes the module format",
+    "source": "next@16.4.4, next build (Turbopack), next/font/google",
+    "expect": "partly_generated",
+    "on": "class",
+    "tokens": {
+      "rRjk0G_className": "className",
+      "_1k2Ogq_variable": "variable"
+    }
+  }
+]

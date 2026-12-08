@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.0.1/schema.json",
+  "baseBranch": "master",
+  "access": "public",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [["@odux/flow-schema", "@odux/engine-core", "@odux/engine-web"]],
+  "ignore": ["**", "!@odux/flow-schema", "!@odux/engine-core", "!@odux/engine-web"],
+  "privatePackages": { "version": true, "tag": false },
+  "changedFilePatterns": [
+    "src/**",
+    "package.json",
+    "tsconfig*.json",
+    "README.md",
+    "LICENSE",
+    "!src/**/*.test.ts",
+    "!src/**/__snapshots__/**"
+  ]
+}

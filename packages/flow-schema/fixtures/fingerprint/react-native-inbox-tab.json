@@ -1,0 +1,18 @@
+{
+  "signals": {
+    "stableIds": [
+      {
+        "attribute": "testID",
+        "value": "TabBar.Inbox"
+      }
+    ],
+    "role": "tab",
+    "accessibleName": "Inbox",
+    "containerChain": [
+      {
+        "role": "tablist"
+      }
+    ],
+    "routePattern": "Home"
+  }
+}

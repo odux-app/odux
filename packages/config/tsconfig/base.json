@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+
+    "target": "es2023",
+    // No DOM. engine-core must not see DOM types; workspaces that render add
+    // "dom" and "dom.iterable" to lib themselves.
+    "lib": ["es2023"],
+    // Strictest resolution: code that resolves under nodenext also works in
+    // bundlers, and published packages have to work in plain Node.
+    "module": "nodenext",
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true
+  }
+}

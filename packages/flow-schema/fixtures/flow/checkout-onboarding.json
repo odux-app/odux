@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "flow_checkout_onboarding",
+  "name": "Checkout onboarding",
+  "targeting": [
+    {
+      "type": "route",
+      "pattern": "/checkout/*"
+    },
+    {
+      "type": "user_attribute",
+      "attribute": "plan",
+      "operator": "equals",
+      "value": "trial"
+    },
+    {
+      "type": "flow_completion",
+      "flowId": "flow_welcome",
+      "completed": true
+    }
+  ],
+  "steps": [
+    {
+      "type": "modal",
+      "id": "welcome",
+      "title": "Welcome to checkout",
+      "body": "Here's how paying works."
+    },
+    {
+      "type": "tooltip",
+      "id": "pay",
+      "body": "Click here when your cart is ready.",
+      "target": {
+        "signals": {
+          "stableIds": [
+            {
+              "attribute": "data-testid",
+              "value": "checkout-submit"
+            },
+            {
+              "attribute": "id",
+              "value": "pay-now"
+            }
+          ],
+          "role": "button",
+          "accessibleName": "Pay now",
+          "containerChain": [
+            {
+              "role": "form",
+              "name": "Payment details"
+            },
+            {
+              "role": "main"
+            }
+          ],
+          "textNormalized": "pay now",
+          "classTokens": ["btn", "btn-primary"],
+          "routePattern": "/checkout/:cartId"
+        },
+        "locale": "en-US"
+      },
+      "placement": "top"
+    },
+    {
+      "type": "beacon",
+      "id": "settings",
+      "body": "Project settings live here.",
+      "target": {
+        "signals": {
+          "role": "button",
+          "routePattern": "/projects/:id"
+        }
+      }
+    }
+  ]
+}

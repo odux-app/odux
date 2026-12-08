@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Project settings</title>
+    <!--
+      Case: the page of project-slug, in an app with no router capture reads:
+      one a server renders, or one on Next.js's app router, React Router
+      outside its framework mode, or Angular. The app
+      serves it at projects/<slug>/settings, as page.ts declares, and the
+      step, Save settings, is captured on acme-website's. The
+      another-project mutation loads the same page under globex-portal.
+
+      No router says the slug is a parameter, and capture never guesses
+      one, so the step's route pattern kept acme-website, and the step
+      showed nothing on globex-portal's page, where every baseline is right.
+
+      So the app's developer states the route on <main>, in data-odux-route,
+      as a server's template or a layout component writes it once for
+      every project. Capture reads it and stores projects/:slug/settings
+      (ODUX-124).
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main data-odux-route="/projects/:slug/settings">
+      <form aria-labelledby="settings-heading">
+        <h1 id="settings-heading">Project settings</h1>
+        <label>Default branch <input type="text" value="main" /></label>
+        <label
+          >Visibility
+          <select>
+            <option>Private</option>
+            <option>Internal</option>
+          </select>
+        </label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save-settings">
+          Save settings
+        </button>
+      </form>
+    </main>
+  </body>
+</html>

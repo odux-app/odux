@@ -1,0 +1,33 @@
+Generated ids kept: 0 of 476 (0.0%)
+Generated classes kept: 24 of 352 (6.8%)
+Stable ids rejected: 0 of 319 (0.0%)
+Stable classes rejected: 0 of 3753 (0.0%)
+CSS Modules classes with the wrong stable part: 0 of 51 (0.0%)
+
+unknown-generators.json: Mantine ships pre-hashed m_ classes that change whenever Mantine's styles do
+  m_26063560  →  stable
+
+unknown-generators.json: Fluent UI's Griffel writes one hashed class per style rule, many of them short enough to look like words
+  ___jdtuxv0  →  stable
+  fkhj508  →  stable
+  figsok6  →  stable
+  ___dhqv000  →  stable
+  fecsdlb  →  stable
+  fmvhcg7  →  stable
+  fkiggi6  →  stable
+  faulsx  →  stable
+  fbtzoaq  →  stable
+  fhgccpy  →  stable
+  fixhny3  →  stable
+  feygou5  →  stable
+  ___keyyzl0  →  stable
+  ___uxsood0  →  stable
+  fywfov9  →  stable
+  fyacil5  →  stable
+  fvcxoqz  →  stable
+  fruq291  →  stable
+  fjzwpt6  →  stable
+  flvyvdh  →  stable
+  fmmjozx  →  stable
+  fceyvr4  →  stable
+  fwpfdsa  →  stable

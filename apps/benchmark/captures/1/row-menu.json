@@ -1,0 +1,26 @@
+{
+  "page": "5ca23a5a45d9bf1da03673319f11e9a23704e8c1e3712af974248fd51c596f8a",
+  "steps": {
+    "row-menu": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "More actions",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "⋯",
+        "classTokens": ["row-menu"],
+        "ordinal": 0,
+        "routePattern": "/row-menu/",
+        "recordedSelectors": {
+          "css": "tr:nth-child(3) > td:nth-child(4) > button.row-menu",
+          "positionalPath": "body > main:nth-child(1) > table:nth-child(2) > tbody:nth-child(2) > tr:nth-child(3) > td:nth-child(4) > button:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    }
+  }
+}

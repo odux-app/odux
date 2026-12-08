@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Project</title>
+    <!--
+      Case: a release that says what the step's parameter may match, in an app
+      on Vue Router, whose developer states no route. Release one of the app
+      routes /projects/:id to a project's page. The step, Save, is captured
+      there, on project 7's page, in the form named Project. Release two makes
+      the route /projects/:id(\d+), to leave room for a team's page at
+      /projects/:slug, whose Save looks as a project's does. The another-page
+      mutation loads release two's pages, as page.ts declares: project 42's
+      page, where the step's element is, and the team acme's page, where it
+      isn't, so the right answer there is nothing.
+
+      Compared as written, /projects/:id(\d+) wasn't the step's /projects/:id,
+      and the step showed nothing on project 42's page, where every baseline
+      is right. With a parameter's pattern left out, the team's
+      /projects/:slug was, and the engine took the team's Save on its score,
+      with no flag, as every baseline does. Fixed by ODUX-151: the router lists
+      the routes it has, and of the two of the step's shape,
+      /projects/:id(\d+) kept the step's parameter's name. Capture also stores
+      the step's path as /projects/1, and the router sends it there.
+
+      The script at the end is the app's part: it draws the page the URL
+      names, with the release that serves it, and keeps the router's state
+      where Vue keeps it, on the app mounted on <main>, whose router is
+      $router and whose route is $route, in the shape route-served.test.ts in
+      engine-web checks against the real router.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+
+    <template data-page="project">
+      <form aria-label="Project">
+        <label>Project name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save">Save</button>
+      </form>
+    </template>
+
+    <template data-page="team">
+      <form aria-label="Team">
+        <label>Team name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </form>
+    </template>
+
+    <script>
+      // The app's part: draws the page the URL names, and keeps the
+      // router's state where Vue Router keeps it.
+      const below = location.pathname.slice(location.pathname.indexOf("/projects/"));
+      const id = below.split("/").filter(Boolean).at(-1);
+      // Release one, where the step was captured, and release two elsewhere.
+      const release = id === "7" ? 1 : 2;
+      const paths = release === 1 ? ["/projects/:id"] : ["/projects/:id(\\d+)", "/projects/:slug"];
+      const team = !/^\d+$/.test(id);
+      const page = document.querySelector(`template[data-page="${team ? "team" : "project"}"]`);
+      document.querySelector("main").replaceChildren(page.content.cloneNode(true));
+      // The parameter is named as the route that serves the page names it.
+      const params = { [/:(\w+)/.exec(paths[team ? 1 : 0])[1]]: id };
+      const records = paths.map((each) => ({ path: each }));
+      // Vue Router tries a route with a pattern before one without, and
+      // resolves a path to the route that serves it.
+      const fits = (record, to) =>
+        new RegExp(
+          `^${record.path.replace(/:\w+(?:\(([^)]*)\))?/g, (_, pattern) => `(${pattern ?? "[^/]+"})`)}$`,
+        ).test(to);
+      document.querySelector("main").__vue_app__ = {
+        config: {
+          globalProperties: {
+            $route: { path: below, params, matched: [records[team ? 1 : 0]] },
+            $router: {
+              getRoutes: () => records,
+              resolve: (to) => ({
+                matched: records.filter((record) => fits(record, to)).slice(0, 1),
+              }),
+              options: { history: { base: location.pathname.slice(0, -below.length) } },
+            },
+          },
+        },
+      };
+    </script>
+  </body>
+</html>

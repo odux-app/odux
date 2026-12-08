@@ -1,0 +1,40 @@
+[
+  {
+    "case": "Ember numbers every component's element from one counter, so a component added above renumbers every element below it",
+    "source": "meta.discourse.org, fetched 5 Nov 2026: Discourse 2026.11.0-latest (91aec49b), ember-source 7.3.0 with Discourse's patch",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "ember3",
+      "ember22",
+      "ember4",
+      "ember5",
+      "ember23",
+      "ember6",
+      "ember7",
+      "ember8",
+      "ember9",
+      "ember10",
+      "ember11",
+      "ember12",
+      "ember13",
+      "ember14",
+      "ember15",
+      "ember16",
+      "ember17",
+      "ember18",
+      "ember19",
+      "ember19-header",
+      "ember19-body",
+      "ember24",
+      "ember25"
+    ]
+  },
+  {
+    "case": "Ember's own class names are stable",
+    "source": "meta.discourse.org, fetched 5 Nov 2026: Discourse 2026.11.0-latest (91aec49b), ember-source 7.3.0 with Discourse's patch",
+    "expect": "stable",
+    "on": "class",
+    "tokens": ["ember-application", "ember-view"]
+  }
+]

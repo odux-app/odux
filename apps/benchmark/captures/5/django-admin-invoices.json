@@ -1,0 +1,651 @@
+{
+  "page": "4676cbc3323be213c1a0bf7a44faade1ea123966c881fe46ca5bdf6bba237971",
+  "steps": {
+    "nav-customers": {
+      "captureVersion": 5,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Customers",
+        "containerChain": [
+          {
+            "role": "navigation",
+            "name": "Sidebar"
+          }
+        ],
+        "textNormalized": "customers",
+        "routePattern": "/django-admin-invoices/",
+        "row": {
+          "depth": 2,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "#billing-customer > a",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > nav:nth-child(2) > div:nth-child(3) > table:nth-child(1) > tbody:nth-child(3) > tr:nth-child(1) > th:nth-child(1) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "f70bbb07",
+        "e73f6145",
+        "12c0610a",
+        "138637f7",
+        "5d4d2c3d",
+        "a0b8d907",
+        "106cdc19",
+        "a200793b",
+        "07876529",
+        "05ffd886",
+        "bf43a7cf",
+        "e9d1fcb0",
+        "7a7d7406",
+        "d03d9196",
+        "a3ff8d9f",
+        "7aedcad7",
+        "180a37b4",
+        "54cac33a",
+        "6283fe47",
+        "3e85120e",
+        "0ea1e634",
+        "e9a5812f",
+        "3de27d32",
+        "ca6363e6",
+        "4d8f223a",
+        "00949018"
+      ],
+      "locale": "en-us"
+    },
+    "nav-add-customer": {
+      "captureVersion": 5,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Add",
+        "containerChain": [
+          {
+            "role": "navigation",
+            "name": "Sidebar"
+          }
+        ],
+        "textNormalized": "add",
+        "classTokens": ["addlink"],
+        "routePattern": "/django-admin-invoices/",
+        "row": {
+          "depth": 2,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "tr.model-customer > td > a.addlink",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > nav:nth-child(2) > div:nth-child(3) > table:nth-child(1) > tbody:nth-child(3) > tr:nth-child(1) > td:nth-child(2) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "ca6363e6",
+        "d76331ba",
+        "106cdc19",
+        "ffa92394",
+        "a200793b",
+        "e9a5812f",
+        "4d8f223a",
+        "a3ff8d9f",
+        "7aedcad7",
+        "6283fe47",
+        "3e85120e",
+        "180a37b4",
+        "54cac33a",
+        "0ea1e634",
+        "3de27d32",
+        "e73f6145",
+        "00949018"
+      ],
+      "twins": 3,
+      "locale": "en-us"
+    },
+    "add-invoice": {
+      "captureVersion": 5,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Add invoice",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "add invoice",
+        "classTokens": ["addlink"],
+        "routePattern": "/django-admin-invoices/",
+        "recordedSelectors": {
+          "css": "li > a.addlink",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > ul:nth-child(1) > li:nth-child(1) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "5d4d2c3d",
+        "a4ab52bd",
+        "d9492c70",
+        "aa3995e1",
+        "f70bbb07",
+        "c8dd89b0",
+        "4c9cb431",
+        "fdce2769",
+        "680c7109",
+        "c1efeae9",
+        "c7afa680",
+        "afa55ade",
+        "c1f22980",
+        "080575cb",
+        "a56d1353",
+        "9258e412",
+        "fc7f0d7a",
+        "17bcbbed",
+        "cf626edd",
+        "f2929fcf",
+        "d38d33da",
+        "020f562e",
+        "4597c063",
+        "5591cbef",
+        "edc33e5d",
+        "b98a47bb",
+        "8ac85e6d",
+        "f9f36053",
+        "5803c75f",
+        "d4871412",
+        "9d67f363",
+        "fd3460cb"
+      ],
+      "locale": "en-us"
+    },
+    "search": {
+      "captureVersion": 5,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "searchbar"
+          },
+          {
+            "attribute": "name",
+            "value": "q"
+          }
+        ],
+        "role": "textbox",
+        "accessibleName": "Search",
+        "containerChain": [
+          {
+            "role": "search"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/django-admin-invoices/",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "#searchbar",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > form:nth-child(1) > div:nth-child(1) > input:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "6e496906",
+        "8fb0ff47",
+        "f9f36053",
+        "32aaa723",
+        "943b1b02",
+        "a4ab52bd",
+        "8ac85e6d",
+        "5803c75f",
+        "d4871412",
+        "81e335ef",
+        "414dbdbf",
+        "f2f692ca",
+        "04394001",
+        "07af97c1",
+        "31e9820f",
+        "0c5de7e5",
+        "29454d2a",
+        "7f4e7d4f",
+        "f8e0db66",
+        "e2adfdc4",
+        "32feb5e5",
+        "113004ac",
+        "f5aff0df",
+        "0e3602eb",
+        "d9492c70",
+        "e11e8224",
+        "fd3085ff",
+        "aa3995e1",
+        "8fcbf1fc",
+        "f70bbb07",
+        "f560c1eb",
+        "3d7f5ed3"
+      ],
+      "locale": "en-us"
+    },
+    "search-button": {
+      "captureVersion": 5,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Search",
+        "containerChain": [
+          {
+            "role": "search"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/django-admin-invoices/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "input:nth-child(3)",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > form:nth-child(1) > div:nth-child(1) > input:nth-child(3)"
+        }
+      },
+      "lookalikes": [
+        "6e496906",
+        "ff3ec01d",
+        "04394001",
+        "74be8461",
+        "b13ca1cc",
+        "671f0def",
+        "f9f36053",
+        "32aaa723",
+        "943b1b02",
+        "a4ab52bd",
+        "8ac85e6d",
+        "5803c75f",
+        "d4871412",
+        "81e335ef",
+        "414dbdbf",
+        "f2f692ca",
+        "07af97c1",
+        "31e9820f",
+        "0c5de7e5",
+        "29454d2a",
+        "7f4e7d4f",
+        "f8e0db66",
+        "e2adfdc4",
+        "32feb5e5",
+        "113004ac",
+        "f5aff0df",
+        "0e3602eb",
+        "d9492c70",
+        "e11e8224",
+        "fd3085ff",
+        "aa3995e1",
+        "8fcbf1fc"
+      ],
+      "locale": "en-us"
+    },
+    "action": {
+      "captureVersion": 5,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "name",
+            "value": "action"
+          }
+        ],
+        "role": "combobox",
+        "accessibleName": "Action:",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/django-admin-invoices/",
+        "row": {
+          "depth": 2,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "select",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > form:nth-child(2) > div:nth-child(2) > label:nth-child(1) > select:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "44403b83",
+        "e571ad75",
+        "ce74a80c",
+        "44b5eeb2",
+        "26a17f76",
+        "bd6215da",
+        "4007b1dc",
+        "071dfbc2",
+        "9a6c7361",
+        "53ecf03f",
+        "f8e0db66",
+        "32feb5e5",
+        "81e335ef",
+        "414dbdbf",
+        "04394001",
+        "07af97c1",
+        "31e9820f",
+        "0c5de7e5",
+        "29454d2a",
+        "7f4e7d4f",
+        "e2adfdc4",
+        "32aaa723",
+        "113004ac",
+        "f5aff0df",
+        "0e3602eb",
+        "d9492c70",
+        "e11e8224",
+        "fd3085ff",
+        "aa3995e1",
+        "8fcbf1fc",
+        "f70bbb07",
+        "f560c1eb"
+      ],
+      "locale": "en-us"
+    },
+    "go": {
+      "captureVersion": 5,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "name",
+            "value": "index"
+          }
+        ],
+        "role": "button",
+        "accessibleName": "Go",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "go",
+        "classTokens": ["button"],
+        "routePattern": "/django-admin-invoices/",
+        "row": {
+          "depth": 1,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "button.button",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > form:nth-child(2) > div:nth-child(2) > button:nth-child(3)"
+        }
+      },
+      "lookalikes": [
+        "8fb0ff47",
+        "81e335ef",
+        "414dbdbf",
+        "f2f692ca",
+        "07af97c1",
+        "31e9820f",
+        "0c5de7e5",
+        "29454d2a",
+        "7f4e7d4f",
+        "f8e0db66",
+        "e2adfdc4",
+        "32aaa723",
+        "32feb5e5",
+        "113004ac",
+        "f5aff0df",
+        "0e3602eb",
+        "d9492c70",
+        "e11e8224",
+        "fd3085ff",
+        "aa3995e1",
+        "8fcbf1fc",
+        "f70bbb07",
+        "f560c1eb",
+        "3d7f5ed3",
+        "c8dd89b0",
+        "737abd2c",
+        "1f1f1ec6",
+        "4c9cb431",
+        "e8301717",
+        "bcc48636",
+        "fdce2769",
+        "f638d08b"
+      ],
+      "locale": "en-us"
+    },
+    "select-all": {
+      "captureVersion": 5,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "action-toggle"
+          }
+        ],
+        "role": "checkbox",
+        "accessibleName": "Select all objects on this page for an action",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/django-admin-invoices/",
+        "recordedSelectors": {
+          "css": "#action-toggle",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > form:nth-child(2) > div:nth-child(3) > table:nth-child(1) > thead:nth-child(1) > tr:nth-child(1) > th:nth-child(1) > div:nth-child(1) > span:nth-child(1) > input:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "f8e0db66",
+        "7f4e7d4f",
+        "e2adfdc4",
+        "32aaa723",
+        "113004ac",
+        "f5aff0df",
+        "0e3602eb",
+        "d9492c70",
+        "e11e8224",
+        "fd3085ff",
+        "aa3995e1",
+        "8fcbf1fc",
+        "f70bbb07",
+        "f560c1eb",
+        "3d7f5ed3",
+        "c8dd89b0",
+        "737abd2c",
+        "1f1f1ec6",
+        "4c9cb431",
+        "e8301717",
+        "bcc48636",
+        "fdce2769",
+        "f638d08b",
+        "8529fce6",
+        "680c7109"
+      ],
+      "locale": "en-us"
+    },
+    "select-row": {
+      "captureVersion": 5,
+      "signals": {
+        "role": "checkbox",
+        "accessibleName": "Select this object for an action - INV-250",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["action-select"],
+        "routePattern": "/django-admin-invoices/",
+        "row": {
+          "depth": 2,
+          "place": 3
+        },
+        "recordedSelectors": {
+          "css": "tr:nth-child(4) > td.action-checkbox > input.action-select",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > form:nth-child(2) > div:nth-child(3) > table:nth-child(1) > tbody:nth-child(2) > tr:nth-child(4) > td:nth-child(1) > input:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "bd6215da",
+        "e571ad75",
+        "44b5eeb2",
+        "53ecf03f",
+        "32feb5e5",
+        "4007b1dc",
+        "26a17f76",
+        "44403b83",
+        "ce74a80c",
+        "9a6c7361",
+        "f8e0db66",
+        "17bff992",
+        "c1efeae9",
+        "9ae9fba7",
+        "c7afa680",
+        "94208baf",
+        "afa55ade",
+        "cd964d77",
+        "c1f22980",
+        "b253593c",
+        "080575cb",
+        "0c5de7e5",
+        "29454d2a",
+        "7f4e7d4f",
+        "e2adfdc4",
+        "32aaa723",
+        "113004ac",
+        "f5aff0df",
+        "0e3602eb",
+        "d9492c70",
+        "e11e8224",
+        "fd3085ff"
+      ],
+      "locale": "en-us"
+    },
+    "row-link": {
+      "captureVersion": 5,
+      "signals": {
+        "role": "link",
+        "accessibleName": "INV-250",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "inv-250",
+        "routePattern": "/django-admin-invoices/",
+        "row": {
+          "depth": 2,
+          "place": 3
+        },
+        "recordedSelectors": {
+          "css": "tr:nth-child(4) > th.field-number > a",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > form:nth-child(2) > div:nth-child(3) > table:nth-child(1) > tbody:nth-child(2) > tr:nth-child(4) > th:nth-child(2) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "afa55ade",
+        "c1efeae9",
+        "c7afa680",
+        "080575cb",
+        "cd964d77",
+        "94208baf",
+        "17bff992",
+        "9ae9fba7",
+        "d9492c70",
+        "aa3995e1",
+        "f70bbb07",
+        "c8dd89b0",
+        "4c9cb431",
+        "fdce2769",
+        "680c7109",
+        "b253593c",
+        "d76331ba",
+        "a4ab52bd",
+        "07876529",
+        "05ffd886",
+        "bf43a7cf",
+        "e9d1fcb0",
+        "7a7d7406",
+        "d03d9196",
+        "12c0610a",
+        "138637f7",
+        "5d4d2c3d",
+        "a0b8d907",
+        "106cdc19",
+        "ffa92394",
+        "a200793b",
+        "44403b83"
+      ],
+      "locale": "en-us"
+    },
+    "filter-paid": {
+      "captureVersion": 5,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Paid",
+        "containerChain": [
+          {
+            "role": "navigation",
+            "name": "Filter"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "paid",
+        "routePattern": "/django-admin-invoices/",
+        "row": {
+          "depth": 1,
+          "place": 3
+        },
+        "recordedSelectors": {
+          "css": "li:nth-child(4) > a",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > nav:nth-child(2) > details:nth-child(3) > ul:nth-child(2) > li:nth-child(4) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "bf26e31c",
+        "a56d1353",
+        "9258e412",
+        "fc7f0d7a",
+        "17bcbbed",
+        "f2929fcf",
+        "d76331ba",
+        "a4ab52bd",
+        "d9492c70",
+        "aa3995e1",
+        "f70bbb07",
+        "c8dd89b0",
+        "4c9cb431",
+        "fdce2769",
+        "680c7109",
+        "c1efeae9",
+        "c7afa680",
+        "afa55ade",
+        "c1f22980",
+        "080575cb",
+        "07876529",
+        "05ffd886",
+        "bf43a7cf",
+        "e9d1fcb0",
+        "7a7d7406",
+        "d03d9196",
+        "12c0610a",
+        "138637f7",
+        "5d4d2c3d",
+        "a0b8d907",
+        "106cdc19",
+        "ffa92394"
+      ],
+      "locale": "en-us"
+    }
+  }
+}

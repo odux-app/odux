@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Invoices</title>
+    <!--
+      Case: the same control on every row of a table. Each of the five rows
+      ends with a "More actions" button with the same class and label. The
+      step is row 3's.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 6px 16px 6px 0;
+        border-bottom: 1px solid #e4e7eb;
+        text-align: left;
+      }
+      .row-menu {
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: 4px;
+        background: #f5f7fa;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Invoices</h1>
+      <table>
+        <thead>
+          <tr>
+            <th>Invoice</th>
+            <th>Customer</th>
+            <th>Amount</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>INV-1041</td>
+            <td>Northwind Traders</td>
+            <td>€1,250.00</td>
+            <td><button class="row-menu" type="button" aria-label="More actions">⋯</button></td>
+          </tr>
+          <tr>
+            <td>INV-1042</td>
+            <td>Bluebird Bakery</td>
+            <td>€380.40</td>
+            <td><button class="row-menu" type="button" aria-label="More actions">⋯</button></td>
+          </tr>
+          <tr>
+            <td>INV-1043</td>
+            <td>Harbour Dental</td>
+            <td>€2,900.00</td>
+            <td>
+              <button
+                class="row-menu"
+                type="button"
+                aria-label="More actions"
+                data-bench-step="row-menu"
+              >
+                ⋯
+              </button>
+            </td>
+          </tr>
+          <tr>
+            <td>INV-1044</td>
+            <td>Kestrel Logistics</td>
+            <td>€715.25</td>
+            <td><button class="row-menu" type="button" aria-label="More actions">⋯</button></td>
+          </tr>
+          <tr>
+            <td>INV-1045</td>
+            <td>Juniper Florists</td>
+            <td>€96.00</td>
+            <td><button class="row-menu" type="button" aria-label="More actions">⋯</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>

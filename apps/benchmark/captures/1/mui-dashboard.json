@@ -1,0 +1,410 @@
+{
+  "page": "88ee4b0b395636a296935f3240c4be2692f3d8156f94dbf261dd86dea8a1869a",
+  "steps": {
+    "company-select": {
+      "captureVersion": 1,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "company-simple-select"
+          }
+        ],
+        "role": "combobox",
+        "accessibleName": "Select company",
+        "textNormalized": "sitemark-web web app",
+        "classTokens": [
+          "MuiSelect-select",
+          "MuiSelect-outlined",
+          "MuiInputBase-input",
+          "MuiOutlinedInput-input"
+        ],
+        "ordinal": 0,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "#company-simple-select",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "home": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Home",
+        "textNormalized": "home",
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiListItemButton-root",
+          "MuiListItemButton-dense",
+          "MuiListItemButton-gutters"
+        ],
+        "ordinal": 0,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "div.MuiButtonBase-root.MuiListItemButton-root.MuiListItemButton-dense.MuiListItemButton-gutters.Mui-selected.css-1cess42",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > ul:nth-child(1) > li:nth-child(1) > div:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "analytics": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Analytics",
+        "textNormalized": "analytics",
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiListItemButton-root",
+          "MuiListItemButton-dense",
+          "MuiListItemButton-gutters"
+        ],
+        "ordinal": 0,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "li.MuiListItem-root.MuiListItem-dense.MuiListItem-gutters.css-1rfr51q:nth-child(2) > div.MuiButtonBase-root.MuiListItemButton-root.MuiListItemButton-dense.MuiListItemButton-gutters.css-1cess42",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > ul:nth-child(1) > li:nth-child(2) > div:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "clients": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Clients",
+        "textNormalized": "clients",
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiListItemButton-root",
+          "MuiListItemButton-dense",
+          "MuiListItemButton-gutters"
+        ],
+        "ordinal": 0,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "li.MuiListItem-root.MuiListItem-dense.MuiListItem-gutters.css-1rfr51q:nth-child(3) > div.MuiButtonBase-root.MuiListItemButton-root.MuiListItemButton-dense.MuiListItemButton-gutters.css-1cess42",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > ul:nth-child(1) > li:nth-child(3) > div:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "settings": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Settings",
+        "textNormalized": "settings",
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiListItemButton-root",
+          "MuiListItemButton-dense",
+          "MuiListItemButton-gutters"
+        ],
+        "ordinal": 0,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "ul.MuiList-root.MuiList-padding.MuiList-dense.css-43i3tw:nth-child(2) > li.MuiListItem-root.MuiListItem-dense.MuiListItem-gutters.css-1rfr51q:nth-child(1) > div.MuiButtonBase-root.MuiListItemButton-root.MuiListItemButton-dense.MuiListItemButton-gutters.css-1cess42",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > ul:nth-child(2) > li:nth-child(1) > div:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "get-discount": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Get the discount",
+        "textNormalized": "get the discount",
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiButton-root",
+          "MuiButton-contained",
+          "MuiButton-sizeSmall",
+          "MuiButton-colorPrimary",
+          "MuiButton-fullWidth"
+        ],
+        "ordinal": 0,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "button.MuiButtonBase-root.MuiButton-root.MuiButton-contained.MuiButton-sizeSmall.MuiButton-colorPrimary.MuiButton-fullWidth.css-1516v6e",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > div:nth-child(2) > div:nth-child(1) > button:nth-child(4)"
+        }
+      },
+      "locale": "en"
+    },
+    "user-options": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Open menu",
+        "classTokens": ["MuiButtonBase-root", "MuiIconButton-root", "MuiIconButton-sizeSmall"],
+        "ordinal": 0,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "button.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeSmall.css-3al2dd",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > span:nth-child(3) > button:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "search": {
+      "captureVersion": 1,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "search"
+          }
+        ],
+        "role": "textbox",
+        "accessibleName": "search",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["MuiInputBase-input", "MuiOutlinedInput-input"],
+        "ordinal": 0,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "#search",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > input:nth-child(2)"
+        }
+      },
+      "locale": "en"
+    },
+    "date-range": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Apr 17, 2023",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "apr 17, 2023",
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiButton-root",
+          "MuiButton-outlined",
+          "MuiButton-sizeSmall",
+          "MuiButton-colorPrimary"
+        ],
+        "ordinal": 0,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "#_r_6_",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > button:nth-child(2)"
+        }
+      },
+      "locale": "en"
+    },
+    "notifications": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Open notifications",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["MuiButtonBase-root", "MuiIconButton-root", "MuiIconButton-sizeSmall"],
+        "ordinal": 0,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "div.MuiStack-root.css-ktp1j > span.MuiBadge-root.css-1dvzix8 > button.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeSmall.css-czvcol",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > span:nth-child(3) > button:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "color-mode": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["MuiButtonBase-root", "MuiIconButton-root", "MuiIconButton-sizeSmall"],
+        "ordinal": 1,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "div.MuiStack-root.css-ktp1j > button.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-sizeSmall.css-jn7811",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > button:nth-child(4)"
+        }
+      },
+      "locale": "en"
+    },
+    "get-insights": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Get insights",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "get insights",
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiButton-root",
+          "MuiButton-contained",
+          "MuiButton-sizeSmall",
+          "MuiButton-colorPrimary"
+        ],
+        "ordinal": 0,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "button.MuiButtonBase-root.MuiButton-root.MuiButton-contained.MuiButton-sizeSmall.MuiButton-colorPrimary.css-1vscgv6",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > button:nth-child(4)"
+        }
+      },
+      "locale": "en"
+    },
+    "select-all": {
+      "captureVersion": 1,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "name",
+            "value": "select_all_rows"
+          }
+        ],
+        "role": "checkbox",
+        "accessibleName": "Select all rows",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["PrivateSwitchBase-input"],
+        "ordinal": 0,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "input.PrivateSwitchBase-input.css-j8yymo",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > span:nth-child(1) > input:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "page-title-header": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "columnheader",
+        "accessibleName": "Page Title",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "page title",
+        "classTokens": [
+          "MuiDataGrid-columnHeader",
+          "MuiDataGrid-columnHeader--sortable",
+          "MuiDataGrid-withBorderColor"
+        ],
+        "ordinal": 2,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "div.MuiDataGrid-columnHeader.MuiDataGrid-columnHeader--sortable.MuiDataGrid-withBorderColor:nth-child(3)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3)"
+        }
+      },
+      "locale": "en"
+    },
+    "select-row": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "checkbox",
+        "accessibleName": "Select row",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["PrivateSwitchBase-input"],
+        "ordinal": 0,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "div.even.MuiDataGrid-row:nth-child(3) > div.MuiDataGrid-cell.MuiDataGrid-cell--textCenter.MuiDataGrid-cellCheckbox.MuiDataGrid-cell--flex > span.MuiButtonBase-root.MuiCheckbox-root.MuiCheckbox-colorPrimary.MuiCheckbox-sizeMedium.PrivateSwitchBase-root.MuiDataGrid-checkboxInput.css-s5450v > input.PrivateSwitchBase-input.css-j8yymo",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3) > div:nth-child(2) > span:nth-child(1) > input:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "row-page-title": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "gridcell",
+        "accessibleName": "Checkout Process - Step 1",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "checkout process - step 1",
+        "classTokens": ["MuiDataGrid-cell", "MuiDataGrid-cell--textLeft"],
+        "ordinal": 2,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "div.even.MuiDataGrid-row:nth-child(3) > div.MuiDataGrid-cell.MuiDataGrid-cell--textLeft:nth-child(3)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3) > div:nth-child(3)"
+        }
+      },
+      "locale": "en"
+    },
+    "next-page": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Go to next page",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": [
+          "MuiButtonBase-root",
+          "MuiIconButton-root",
+          "MuiIconButton-colorInherit",
+          "MuiIconButton-sizeMedium"
+        ],
+        "ordinal": 1,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "button.MuiButtonBase-root.MuiIconButton-root.MuiIconButton-colorInherit.MuiIconButton-sizeMedium.css-1t8huei:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(5) > button:nth-child(2)"
+        }
+      },
+      "locale": "en"
+    },
+    "tree-blog": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "treeitem",
+        "accessibleName": "Blog",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "blog",
+        "ordinal": 3,
+        "routePattern": "/mui-dashboard/",
+        "recordedSelectors": {
+          "css": "#_r_11_-1\\.4",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(3) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > ul:nth-child(2) > li:nth-child(1) > ul:nth-child(2) > div:nth-child(1) > div:nth-child(1) > li:nth-child(4)"
+        }
+      },
+      "locale": "en"
+    }
+  }
+}

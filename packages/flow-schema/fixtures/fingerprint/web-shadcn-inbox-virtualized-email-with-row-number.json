@@ -1,0 +1,70 @@
+{
+  "captureVersion": 3,
+  "signals": {
+    "role": "link",
+    "accessibleName": "Marcus Lee 1 week ago Harbourline renewal: SSO requirement Heads up: Harbourline's renewal depends on single sign-on. Their IT team will send questions. Can product own the answer?",
+    "textNormalized": "marcus lee 1 week ago harbourline renewal: sso requirement heads up: harbourline's renewal depends on single sign-on. their it team will send questions. can product own the answer?",
+    "classTokens": [
+      "flex",
+      "flex-col",
+      "items-start",
+      "gap-2",
+      "border-b",
+      "p-4",
+      "text-sm",
+      "leading-tight",
+      "whitespace-nowrap",
+      "last:border-b-0",
+      "hover:bg-sidebar-accent",
+      "hover:text-sidebar-accent-foreground"
+    ],
+    "routePattern": "/shadcn-inbox/",
+    "row": {
+      "depth": 0,
+      "place": 8,
+      "index": {
+        "kind": "list_index",
+        "value": 59
+      }
+    },
+    "recordedSelectors": {
+      "css": "a.flex.flex-col.items-start.gap-2.border-b.p-4.text-sm.leading-tight.whitespace-nowrap.last\\:border-b-0.hover\\:bg-sidebar-accent.hover\\:text-sidebar-accent-foreground:nth-child(9)",
+      "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > a:nth-child(9)"
+    }
+  },
+  "lookalikes": [
+    "4d9a28a0",
+    "cc655976",
+    "c8d06924",
+    "0d59d030",
+    "dd828f85",
+    "03138120",
+    "d6f5aaf9",
+    "2f6c2dd9",
+    "23701409",
+    "ec86b631",
+    "8b46799b",
+    "3e1b469b",
+    "848378d0",
+    "a3f814aa",
+    "abc79fb0",
+    "0ff6eb94",
+    "0024ffa8",
+    "35ba1343",
+    "2cc3325e",
+    "07468d9c",
+    "da83ce9e",
+    "dc88809c",
+    "bec5a360",
+    "f588067c",
+    "b5d735b6",
+    "aae82344",
+    "a2f3fa45",
+    "32aaa723",
+    "2ff1031a",
+    "62e5e27c",
+    "ed13d30a",
+    "e8ed1cb0"
+  ],
+  "locale": "en"
+}

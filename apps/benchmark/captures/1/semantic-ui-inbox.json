@@ -1,0 +1,144 @@
+{
+  "page": "96ee46186baff3014fe8276d378417e092f436e708a6d2af3145ac94e4980d3c",
+  "steps": {
+    "browse": {
+      "captureVersion": 1,
+      "signals": {
+        "textNormalized": "browse",
+        "classTokens": ["item"],
+        "ordinal": 0,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "a.item:nth-child(1)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > a:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "help": {
+      "captureVersion": 1,
+      "signals": {
+        "textNormalized": "help",
+        "classTokens": ["item"],
+        "ordinal": 1,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "div.right.menu > a.item:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > a:nth-child(2)"
+        }
+      },
+      "locale": "en"
+    },
+    "inbox": {
+      "captureVersion": 1,
+      "signals": {
+        "textNormalized": "inbox 1",
+        "classTokens": ["teal", "item"],
+        "ordinal": 0,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "a.active.teal.item",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > a:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "spam": {
+      "captureVersion": 1,
+      "signals": {
+        "textNormalized": "spam 51",
+        "classTokens": ["item"],
+        "ordinal": 1,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "div.ui.vertical.menu:nth-child(1) > a.item:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > a:nth-child(2)"
+        }
+      },
+      "locale": "en"
+    },
+    "search-mail": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "textbox",
+        "accessibleName": "Search mail...",
+        "ordinal": 0,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "input",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > input:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "settings": {
+      "captureVersion": 1,
+      "signals": {
+        "textNormalized": "settings",
+        "classTokens": ["item"],
+        "ordinal": 1,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "div.ui.secondary.vertical.menu > a.item:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > a:nth-child(2)"
+        }
+      },
+      "locale": "en"
+    },
+    "display-options": {
+      "captureVersion": 1,
+      "signals": {
+        "textNormalized": "display options",
+        "classTokens": ["ui", "dropdown", "item"],
+        "ordinal": 0,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "div.ui.dropdown.item",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3)"
+        }
+      },
+      "locale": "en"
+    },
+    "add-users": {
+      "captureVersion": 1,
+      "signals": {
+        "classTokens": ["ui", "icon", "button"],
+        "ordinal": 0,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "div.ui.icon.button",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "approve": {
+      "captureVersion": 1,
+      "signals": {
+        "textNormalized": "approve",
+        "classTokens": ["ui", "basic", "green", "button"],
+        "ordinal": 0,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "div.card:nth-child(2) > div.extra.content > div.ui.two.buttons > div.ui.basic.green.button",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1)"
+        }
+      },
+      "locale": "en"
+    },
+    "decline": {
+      "captureVersion": 1,
+      "signals": {
+        "textNormalized": "decline",
+        "classTokens": ["ui", "basic", "red", "button"],
+        "ordinal": 1,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "div.card:nth-child(2) > div.extra.content > div.ui.two.buttons > div.ui.basic.red.button",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2)"
+        }
+      },
+      "locale": "en"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "signals": {
+    "stableIds": [
+      {
+        "attribute": "data-testid",
+        "value": "checkout-submit"
+      },
+      {
+        "attribute": "id",
+        "value": "pay-now"
+      }
+    ],
+    "role": "button",
+    "accessibleName": "Pay now",
+    "containerChain": [
+      {
+        "role": "form",
+        "name": "Payment details"
+      },
+      {
+        "role": "main"
+      }
+    ],
+    "textNormalized": "pay now",
+    "classTokens": ["btn", "btn-primary"],
+    "routePattern": "/checkout/:cartId"
+  },
+  "locale": "en-US"
+}

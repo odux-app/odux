@@ -1,0 +1,45 @@
+{
+  "page": "0e4e40835fd71a5348be9a356f3c590220eff007d2bfe84d5aafafff75f78b4c",
+  "steps": {
+    "billing": {
+      "captureVersion": 27,
+      "signals": {
+        "role": "tab",
+        "accessibleName": "Billing",
+        "containerChain": [
+          {
+            "role": "region",
+            "name": "Account"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "billing",
+        "classTokens": ["ant-tabs-tab-btn"],
+        "routePattern": "/section-tabs/settings",
+        "row": {
+          "depth": 1,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "#rc-tabs-0-tab-billing",
+          "positionalPath": "body > main:nth-child(1) > section:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1)",
+          "xpath": "/html/body/main/section/div/div[1]/div[1]/div/div[2]/div"
+        }
+      },
+      "lookalikes": [
+        "4985dbb0",
+        "22e36043",
+        "057ecc08",
+        "79de7c8a",
+        "22e5ba2e",
+        "aeb362e6",
+        "785d5c2a",
+        "63a3d55b",
+        "fabf89ab"
+      ],
+      "locale": "en"
+    }
+  }
+}

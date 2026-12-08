@@ -1,0 +1,13 @@
+export * from "./candidate.ts";
+export * from "./entropy.ts";
+export { fnv1a } from "./hash.ts";
+export { identifiedLook, rememberedLookalikes, signature } from "./lookalikes.ts";
+export * from "./outcome.ts";
+export { resolve, type ResolveOptions } from "./resolve.ts";
+export { readsAsId, routeMatches, segmentFits } from "./route.ts";
+export * from "./score.ts";
+export { foldText } from "./similarity.ts";
+export { scoreCandidates, scoreContenders, scoredSignals, type ScoringOptions } from "./scorer.ts";
+export * from "./thresholds.ts";
+export { userDataOf, type UserAttributes } from "./user.ts";
+export * from "./weights.ts";

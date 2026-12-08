@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tasks</title>
+    <!--
+      Case: a control labelled with the signed-in user's data, on a page
+      that shows their data again elsewhere. shadcn/ui's user nav, as the
+      shadcn-tasks fixture has it, is an avatar that reads the signed-in
+      user's initials, DK for Dana Kim. Below it, the user's own tasks each
+      show their assignee's initials on a small avatar in a ghost icon
+      button that opens a menu, built from the same shadcn parts, as a task
+      tool's list of the user's own tasks shows them: each reads DK too.
+      The step is the user nav, captured signed in as Dana. The
+      another-viewer mutation shows the page to Kofi Mensah, as page.ts
+      declares: the user nav and every task's avatar read KM.
+    -->
+    <style>
+      body {
+        margin: 0;
+        padding: 32px;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+      td {
+        padding: 8px 16px 8px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <div>
+        <h2>Welcome back!</h2>
+        <p>Here's a list of your tasks for this month.</p>
+      </div>
+      <div>
+        <button
+          data-slot="dropdown-menu-trigger"
+          data-variant="ghost"
+          data-size="default"
+          class="inline-flex shrink-0 items-center justify-center gap-2 text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*='size-'])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 px-4 py-2 has-[&gt;svg]:px-3 relative h-8 w-8 rounded-full"
+          type="button"
+          aria-haspopup="menu"
+          data-bench-step="account-menu"
+        >
+          <span
+            data-slot="avatar"
+            data-size="default"
+            class="group/avatar relative flex size-8 shrink-0 overflow-hidden rounded-full select-none data-[size=lg]:size-10 data-[size=sm]:size-6 h-9 w-9"
+            ><span
+              data-slot="avatar-fallback"
+              class="flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs"
+              >DK</span
+            ></span
+          >
+        </button>
+      </div>
+    </div>
+    <main>
+      <table>
+        <tbody>
+          <tr>
+            <td>TASK-8782</td>
+            <td>Write the launch brief</td>
+            <td>
+              <button
+                data-slot="dropdown-menu-trigger"
+                data-variant="ghost"
+                data-size="icon"
+                class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*='size-'])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8 data-[state=open]:bg-muted"
+                type="button"
+                aria-haspopup="menu"
+              >
+                <span
+                  data-slot="avatar"
+                  data-size="sm"
+                  class="group/avatar relative flex size-8 shrink-0 overflow-hidden rounded-full select-none data-[size=lg]:size-10 data-[size=sm]:size-6"
+                  ><span
+                    data-slot="avatar-fallback"
+                    class="flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs"
+                    >DK</span
+                  ></span
+                >
+              </button>
+            </td>
+          </tr>
+          <tr>
+            <td>TASK-7878</td>
+            <td>Review the pricing page</td>
+            <td>
+              <button
+                data-slot="dropdown-menu-trigger"
+                data-variant="ghost"
+                data-size="icon"
+                class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*='size-'])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8 data-[state=open]:bg-muted"
+                type="button"
+                aria-haspopup="menu"
+              >
+                <span
+                  data-slot="avatar"
+                  data-size="sm"
+                  class="group/avatar relative flex size-8 shrink-0 overflow-hidden rounded-full select-none data-[size=lg]:size-10 data-[size=sm]:size-6"
+                  ><span
+                    data-slot="avatar-fallback"
+                    class="flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs"
+                    >DK</span
+                  ></span
+                >
+              </button>
+            </td>
+          </tr>
+          <tr>
+            <td>TASK-7839</td>
+            <td>Update the help center</td>
+            <td>
+              <button
+                data-slot="dropdown-menu-trigger"
+                data-variant="ghost"
+                data-size="icon"
+                class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*='size-'])]:size-4 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 size-8 data-[state=open]:bg-muted"
+                type="button"
+                aria-haspopup="menu"
+              >
+                <span
+                  data-slot="avatar"
+                  data-size="sm"
+                  class="group/avatar relative flex size-8 shrink-0 overflow-hidden rounded-full select-none data-[size=lg]:size-10 data-[size=sm]:size-6"
+                  ><span
+                    data-slot="avatar-fallback"
+                    class="flex size-full items-center justify-center rounded-full bg-muted text-sm text-muted-foreground group-data-[size=sm]/avatar:text-xs"
+                    >DK</span
+                  ></span
+                >
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>

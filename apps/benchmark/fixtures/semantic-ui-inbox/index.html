@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!--
+      A jQuery-era support inbox built with Semantic UI 2.5.0, whose docs
+      make a button a <div class="ui button">: no role, no accessible name
+      and no tab stop. Its menus are <a class="item"> with no href and a
+      <div> dropdown, and its icon button is named only by a CSS tooltip.
+
+      Source
+      - The markup is five examples from Semantic UI's docs, copied
+        verbatim from github.com/Semantic-Org/Semantic-UI-Docs at commit
+        b11907194e22038c2920bfa0c3a7dbb24590f6ee (14 Feb 2025):
+        server/documents/collections/menu.html.eco, the Menu example (the
+        top menu), the Vertical Menu example (the inbox) and the secondary
+        vertical menu after it (Account, Settings, Display Options);
+        modules/popup.html.eco, the Tooltip example (the Add users button);
+        views/card.html.eco, the cards with Approve and Decline. The docs
+        repository states its licence as MIT in its package.json and ships
+        no licence file, so the MIT text of Semantic UI itself, by the same
+        author, is kept as vendor/LICENSE-semantic-ui.
+      - The stylesheets are Semantic UI 2.5.0's (MIT, vendor/
+        LICENSE-semantic-ui), dist/components/ at tag 2.5.0 (commit
+        decf1883804ef205db0ce0ea7d73b9cb6aaf31c1) of
+        github.com/Semantic-Org/Semantic-UI, in vendor/components/ byte for
+        byte, except site.css.
+
+      What we changed
+      - Nothing in the five examples, their copy included. They sit in a
+        ui container and a two-column ui grid, as Semantic UI's grid docs
+        lay out a page, with the menus on the left and the tooltip button
+        and the cards on the right.
+      - site.css is Semantic UI's with its first rule, the @import of Lato
+        from Google Fonts, removed, since a fixture uses no web fonts. The
+        system font shows.
+      - icon.css asks for Semantic UI's icon fonts, which aren't copied,
+        for the same reason, so the icons show as empty boxes. The icon
+        classes, which tell the icons apart, are as upstream.
+        dropdown.css embeds its own small font for the dropdown arrow as a
+        data URL; it makes no request and is kept, so the file stays byte
+        for byte.
+      - The cards' avatars load from the docs site's /images/, so they
+        show as broken images. Their licence isn't stated, so they aren't
+        copied.
+      - Markers (data-bench-step) on 10 steps, added to the rendered DOM.
+        No control was added, removed or relabelled.
+
+      How it was rendered
+      The assembled page was opened in Chromium (Playwright 1.64.1,
+      1280x800, en-US, UTC, light colour scheme, reduced motion) with
+      jQuery 3.7.1 and Semantic UI 2.5.0's transition.js and dropdown.js,
+      and every network request refused. The dropdown was initialised as
+      the docs' menu page does it ($('.ui.menu .ui.dropdown').dropdown({ on:
+      'hover' }), files/javascript/menu.js), which gave it tabindex="0" and
+      its menu tabindex="-1". Once animations had finished, the DOM was
+      saved with its scripts removed.
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <title>Inbox</title>
+    <link rel="stylesheet" href="vendor/components/reset.css" />
+    <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="vendor/components/container.css" />
+    <link rel="stylesheet" href="vendor/components/grid.css" />
+    <link rel="stylesheet" href="vendor/components/header.css" />
+    <link rel="stylesheet" href="vendor/components/menu.css" />
+    <link rel="stylesheet" href="vendor/components/label.css" />
+    <link rel="stylesheet" href="vendor/components/input.css" />
+    <link rel="stylesheet" href="vendor/components/icon.css" />
+    <link rel="stylesheet" href="vendor/components/image.css" />
+    <link rel="stylesheet" href="vendor/components/button.css" />
+    <link rel="stylesheet" href="vendor/components/card.css" />
+    <link rel="stylesheet" href="vendor/components/popup.css" />
+    <link rel="stylesheet" href="vendor/components/transition.css" />
+    <link rel="stylesheet" href="vendor/components/dropdown.css" />
+  </head>
+  <body>
+    <div class="ui container">
+      <div class="ui menu">
+        <a class="item" data-bench-step="browse">Browse</a>
+        <a class="item">Submit</a>
+        <div class="right menu">
+          <a class="item">Sign Up</a>
+          <a class="item" data-bench-step="help">Help</a>
+        </div>
+      </div>
+      <div class="ui grid">
+        <div class="four wide column">
+          <div class="ui vertical menu">
+            <a class="active teal item" data-bench-step="inbox">
+              Inbox
+              <div class="ui teal left pointing label">1</div>
+            </a>
+            <a class="item" data-bench-step="spam">
+              Spam
+              <div class="ui label">51</div>
+            </a>
+            <a class="item">
+              Updates
+              <div class="ui label">1</div>
+            </a>
+            <div class="item">
+              <div class="ui transparent icon input">
+                <input type="text" placeholder="Search mail..." data-bench-step="search-mail" />
+                <i class="search icon"></i>
+              </div>
+            </div>
+          </div>
+          <div class="ui secondary vertical menu">
+            <a class="active item"> Account </a>
+            <a class="item" data-bench-step="settings"> Settings </a>
+            <div class="ui dropdown item" tabindex="0" data-bench-step="display-options">
+              <i class="dropdown icon"></i>
+              Display Options
+              <div class="menu" tabindex="-1">
+                <div class="header">Text Size</div>
+                <a class="item">Small</a>
+                <a class="item">Medium</a>
+                <a class="item">Large</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="twelve wide column">
+          <div
+            class="ui icon button"
+            data-tooltip="Add users to your feed"
+            data-bench-step="add-users"
+          >
+            <i class="add icon"></i>
+          </div>
+          <div class="ui cards">
+            <div class="card">
+              <div class="content">
+                <img class="right floated mini ui image" src="/images/avatar/large/elliot.jpg" />
+                <div class="header">Elliot Fu</div>
+                <div class="meta">Friends of Veronika</div>
+                <div class="description">
+                  Elliot requested permission to view your contact details
+                </div>
+              </div>
+              <div class="extra content">
+                <div class="ui two buttons">
+                  <div class="ui basic green button">Approve</div>
+                  <div class="ui basic red button">Decline</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="content">
+                <img class="right floated mini ui image" src="/images/avatar/large/jenny.jpg" />
+                <div class="header">Jenny Hess</div>
+                <div class="meta">New Member</div>
+                <div class="description">
+                  Jenny wants to add you to the group <b>best friends</b>
+                </div>
+              </div>
+              <div class="extra content">
+                <div class="ui two buttons">
+                  <div class="ui basic green button" data-bench-step="approve">Approve</div>
+                  <div class="ui basic red button" data-bench-step="decline">Decline</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Project</title>
+    <!--
+      Case: a release that says what the step's parameter may match, in an app
+      on React Router 5's <Switch>, whose developer states no route. Release
+      one of the app routes /projects/:id to a project's page. The step, Save,
+      is captured there, on project 7's page, in the form named Project.
+      Release two makes the route /projects/:id(\d+), to leave room for a
+      team's page at /projects/:slug, whose Save looks as a project's does.
+      The another-page mutation loads release two's pages, as page.ts
+      declares: project 42's page, where the step's element is, and the team
+      acme's page, where it isn't, so the right answer there is nothing.
+
+      Compared as written, /projects/:id(\d+) wasn't the step's /projects/:id,
+      and the step showed nothing on project 42's page, where every baseline
+      is right. With a parameter's pattern left out, the team's
+      /projects/:slug was, and the engine took the team's Save on its score,
+      with no flag, as every baseline does. Fixed by ODUX-151: the router lists
+      the routes it has, and of the two of the step's shape,
+      /projects/:id(\d+) kept the step's parameter's name. Capture also stores
+      the step's path as /projects/1, and the router sends it there.
+
+      The script at the end is the app's part: it draws the page the URL
+      names, with the release that serves it, and keeps the router's state
+      where React keeps it, in the context each <Route> gives its page, on the
+      fibers of the tree React hangs on the element the app is mounted on,
+      below the <Switch> whose children are the routes, in the shape
+      route-served.test.ts in engine-web checks against the real router.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+
+    <template data-page="project">
+      <form aria-label="Project">
+        <label>Project name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save">Save</button>
+      </form>
+    </template>
+
+    <template data-page="team">
+      <form aria-label="Team">
+        <label>Team name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </form>
+    </template>
+
+    <script>
+      // The app's part: draws the page the URL names, and keeps the
+      // router's state where React Router 5's <Switch> keeps it.
+      const below = location.pathname.slice(location.pathname.indexOf("/projects/"));
+      const id = below.split("/").filter(Boolean).at(-1);
+      // Release one, where the step was captured, and release two elsewhere.
+      const release = id === "7" ? 1 : 2;
+      const paths = release === 1 ? ["/projects/:id"] : ["/projects/:id(\\d+)", "/projects/:slug"];
+      const team = !/^\d+$/.test(id);
+      const page = document.querySelector(`template[data-page="${team ? "team" : "project"}"]`);
+      document.querySelector("main").replaceChildren(page.content.cloneNode(true));
+      // The parameter is named as the route that serves the page names it.
+      const params = { [/:(\w+)/.exec(paths[team ? 1 : 0])[1]]: id };
+      const base = location.pathname.slice(0, -below.length);
+      const history = { createHref: (to) => base + (typeof to === "string" ? to : to.pathname) };
+      // The <Switch>, whose children are the <Route> elements, and the
+      // context the <Route> it rendered gives its page. Its render picks
+      // the first route whose path matches, as React Router 5's does: a
+      // function of the router's context that clones that route with the
+      // match.
+      const Route = function Route() {};
+      const fits = (route, to) =>
+        new RegExp(
+          `^${route.replace(/:\w+(?:\(([^)]*)\))?/g, (_, pattern) => `(${pattern ?? "[^/]+"})`)}$`,
+        ).test(to);
+      function Switch() {}
+      Switch.prototype.render = function () {
+        const { children, location } = this.props;
+        const choose = () => {
+          const element = children.find((child) => fits(child.props.path, location.pathname));
+          if (!element) return null;
+          return {
+            ...element,
+            props: { ...element.props, computedMatch: { path: element.props.path } },
+          };
+        };
+        return { props: { children: choose } };
+      };
+      const tree = { child: null, sibling: null, return: null, memoizedProps: {} };
+      const switched = {
+        type: Switch,
+        memoizedProps: { children: paths.map((each) => ({ type: Route, props: { path: each } })) },
+        return: tree,
+        sibling: null,
+      };
+      const route = {
+        memoizedProps: {
+          value: {
+            history,
+            location: { pathname: below },
+            match: { path: paths[team ? 1 : 0], url: below, params },
+          },
+        },
+        return: switched,
+        child: null,
+        sibling: null,
+      };
+      tree.child = switched;
+      switched.child = route;
+      document.querySelector("main")._reactRootContainer = { _internalRoot: { current: tree } };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Settings</title>
+    <!--
+      Case: settings tabs that change nothing in the URL. The page shows
+      General and Billing as shadcn/ui's Tabs, built on Radix, which draws
+      only the open tab's content. Each tab holds a form named by its card's
+      title, General settings and Billing settings, and each form ends with
+      a Save changes button styled alike. The step is General's Save
+      changes, captured with General open.
+
+      The another-page mutation opens the Billing tab, as page.ts declares.
+      The query only says which tab is open: the app keeps it in memory, so
+      the address bar reads the same on both tabs, and no route can tell
+      them apart. General's form isn't on the page, so the right answer is
+      nothing.
+
+      Billing's Save changes leads, with nothing near it, and is named as
+      the step was. Every selector finds it, and the engine took it on its
+      score with no flag. Since ODUX-67 a best candidate in none of the
+      step's named sections isn't taken on its score, so the engine follows
+      the recorded selector and shows it flagged: the guide still shows on
+      Billing's button, as every selector's does, and the author is told.
+
+      Radix numbers each tab and panel with React's useId
+      (radix-:r0:-trigger-general), which capture rejects (entropy.ts).
+
+      The script at the end is the app's part: it draws the tab the app
+      has open.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 ui-sans-serif,
+          system-ui,
+          sans-serif;
+        color: #09090b;
+      }
+      main {
+        padding: 24px;
+        max-width: 420px;
+      }
+      [role="tablist"] {
+        display: inline-flex;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 8px;
+        background: #f4f4f5;
+      }
+      [role="tab"] {
+        border: 0;
+        border-radius: 6px;
+        padding: 4px 12px;
+        background: transparent;
+        font: inherit;
+      }
+      [role="tab"][data-state="active"] {
+        background: #fff;
+      }
+      form {
+        margin-top: 8px;
+        border: 1px solid #e4e4e7;
+        border-radius: 12px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      h3 {
+        margin: 0;
+        font-size: 18px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .bg-primary {
+        align-self: flex-start;
+        border: 0;
+        border-radius: 6px;
+        padding: 8px 16px;
+        background: #18181b;
+        color: #fafafa;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Settings</h1>
+      <div dir="ltr" data-orientation="horizontal" class="w-[400px]">
+        <div
+          role="tablist"
+          aria-orientation="horizontal"
+          class="inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground"
+          tabindex="0"
+          data-orientation="horizontal"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-controls="radix-:r0:-content-general"
+            id="radix-:r0:-trigger-general"
+            class="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium"
+            tabindex="-1"
+            data-orientation="horizontal"
+            data-tab="general"
+          >
+            General
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-controls="radix-:r0:-content-billing"
+            id="radix-:r0:-trigger-billing"
+            class="inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium"
+            tabindex="-1"
+            data-orientation="horizontal"
+            data-tab="billing"
+          >
+            Billing
+          </button>
+        </div>
+      </div>
+    </main>
+    <template data-content="general">
+      <div
+        data-state="active"
+        data-orientation="horizontal"
+        role="tabpanel"
+        aria-labelledby="radix-:r0:-trigger-general"
+        id="radix-:r0:-content-general"
+        tabindex="0"
+        class="mt-2"
+      >
+        <form aria-labelledby="general-title" class="rounded-xl border bg-card shadow">
+          <h3 id="general-title" class="font-semibold leading-none tracking-tight">
+            General settings
+          </h3>
+          <label class="text-sm font-medium">
+            Workspace name
+            <input class="flex h-9 w-full rounded-md border px-3 py-1" value="Acme" />
+          </label>
+          <button
+            type="submit"
+            class="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground shadow h-9 px-4 py-2"
+            data-bench-step="save-changes"
+          >
+            Save changes
+          </button>
+        </form>
+      </div>
+    </template>
+    <template data-content="billing">
+      <div
+        data-state="active"
+        data-orientation="horizontal"
+        role="tabpanel"
+        aria-labelledby="radix-:r0:-trigger-billing"
+        id="radix-:r0:-content-billing"
+        tabindex="0"
+        class="mt-2"
+      >
+        <form aria-labelledby="billing-title" class="rounded-xl border bg-card shadow">
+          <h3 id="billing-title" class="font-semibold leading-none tracking-tight">
+            Billing settings
+          </h3>
+          <label class="text-sm font-medium">
+            Billing email
+            <input class="flex h-9 w-full rounded-md border px-3 py-1" value="billing@acme.test" />
+          </label>
+          <button
+            type="submit"
+            class="inline-flex items-center justify-center rounded-md text-sm font-medium bg-primary text-primary-foreground shadow h-9 px-4 py-2"
+          >
+            Save changes
+          </button>
+        </form>
+      </div>
+    </template>
+    <script>
+      // The app's part: draws the open tab's content after the tab list, and
+      // marks which tab is open, as Radix does.
+      const open = new URLSearchParams(location.search).get("tab") ?? "general";
+      for (const tab of document.querySelectorAll("[data-tab]")) {
+        const active = tab.dataset.tab === open;
+        tab.setAttribute("aria-selected", String(active));
+        tab.dataset.state = active ? "active" : "inactive";
+        tab.tabIndex = active ? 0 : -1;
+      }
+      const content = document.querySelector(`template[data-content="${open}"]`).content;
+      document.querySelector("[data-orientation]").append(content.cloneNode(true));
+    </script>
+  </body>
+</html>

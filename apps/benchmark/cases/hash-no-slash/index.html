@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Settings</title>
+    <!--
+      Case: the app of hash-route, routing in a hash with no slash, as Gmail
+      does (#settings/general) and Larkspur's launchpad (#Shell-home). Its
+      pages are #settings/general, #settings/billing and #projects, as
+      page.ts declares, and the script at the end draws the one the hash
+      names into <main>.
+
+      Nothing in such a hash tells it from a link to a section of a page,
+      such as /docs#install, so by itself the engine leaves it out of a
+      step's route. Every page of this app then had one route, and the
+      route ruled none out: Save changes showed on Billing's own Save
+      changes with no flag, and two more looks followed the recorded
+      selector to another page's button.
+
+      So the app's developer states each page's route on <main>, in
+      data-odux-route, as the router's script at the end does:
+      /#settings/general. A route that states a hash says the hash is one
+      (ODUX-127).
+
+      The steps are General's Save changes and Delete project. The
+      another-page mutation opens Billing and Projects, where neither
+      step's element is, so the right answer is nothing.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+      .btn-danger {
+        background: #dc2626;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+
+    <template data-page="settings/general">
+      <form aria-label="General settings">
+        <label>Project name <input type="text" value="Acme website" /></label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save-changes">
+          Save changes
+        </button>
+        <button class="btn btn-danger" type="button" data-bench-step="delete-project">
+          Delete project
+        </button>
+      </form>
+    </template>
+
+    <template data-page="settings/billing">
+      <form aria-label="Billing settings">
+        <label>Billing email <input type="email" value="billing@acme.example" /></label>
+        <button class="btn btn-primary" type="submit">Save changes</button>
+        <button class="btn btn-danger" type="button">Cancel subscription</button>
+      </form>
+    </template>
+
+    <template data-page="projects">
+      <h1>Projects</h1>
+      <ul>
+        <li>Acme website</li>
+        <li>Globex portal</li>
+      </ul>
+      <button class="btn btn-primary" type="button">New project</button>
+    </template>
+
+    <script>
+      // The router: draws the page the hash names, and again when it
+      // changes, and states its route on <main>.
+      const draw = () => {
+        const named = location.hash.slice(1);
+        const page = document.querySelector(`template[data-page="${named}"]`);
+        const main = document.querySelector("main");
+        main.setAttribute("data-odux-route", `/#${named}`);
+        main.replaceChildren(page.content.cloneNode(true));
+      };
+      addEventListener("hashchange", draw);
+      draw();
+    </script>
+  </body>
+</html>

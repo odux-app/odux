@@ -1,0 +1,15 @@
+{
+  "extends": "@odux/config/tsconfig/base.json",
+  "compilerOptions": {
+    // Every workspace uses this package from source, and Node runs it that
+    // way, so imports keep their .ts extension and only erasable syntax is
+    // allowed. tsconfig.build.json builds what npm gets.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "noEmit": true,
+    // For the tests only. boundary.test.ts compiles src without Node or DOM
+    // globals, so source code can't come to depend on them.
+    "types": ["node"]
+  },
+  "include": ["src", "*.ts"]
+}

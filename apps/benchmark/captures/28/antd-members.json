@@ -1,0 +1,872 @@
+{
+  "page": "287fc0a6a670f8e6e067485d1a16fcfacf3459b43d6e58b500abf0f1fa40e855",
+  "steps": {
+    "dashboard": {
+      "captureVersion": 28,
+      "signals": {
+        "role": "menuitem",
+        "accessibleName": "pie-chart Dashboard",
+        "containerChain": [
+          {
+            "role": "complementary"
+          }
+        ],
+        "textNormalized": "dashboard",
+        "classTokens": ["ant-menu-item"],
+        "routePattern": "/antd-members/",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "li.ant-menu-item:nth-child(1)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > aside:nth-child(1) > div:nth-child(1) > ul:nth-child(2) > li:nth-child(1)",
+          "xpath": "/html/body/div/div/aside/div[1]/ul/li[1]"
+        }
+      },
+      "lookalikes": [
+        "58e5f7ad",
+        "a934d83d",
+        "5cb24625",
+        "669ac96b",
+        "b7af1533",
+        "8a9c06fb",
+        "3a61477e",
+        "f9fec7da",
+        "07b6f5b3",
+        "e67facee",
+        "2b0076be",
+        "3962e7d9",
+        "32aaa723",
+        "8b4e9680",
+        "fef3f058",
+        "3e189b0a",
+        "d20c5a2a",
+        "a746ff0e",
+        "1982c56c",
+        "ac2cfc26",
+        "27eadc0f",
+        "64b73a29",
+        "17d44bc9",
+        "272e50d1",
+        "761b9dd6",
+        "bed26ec1",
+        "004841fe",
+        "3866d87e",
+        "7d49b742",
+        "e87f919f",
+        "62a16fa3",
+        "370bfd81",
+        "3e80ff71",
+        "f0173673"
+      ],
+      "locale": "en",
+      "labelledIcon": "pie-chart"
+    },
+    "events": {
+      "captureVersion": 28,
+      "signals": {
+        "role": "menuitem",
+        "accessibleName": "desktop Events",
+        "containerChain": [
+          {
+            "role": "complementary"
+          }
+        ],
+        "textNormalized": "events",
+        "classTokens": ["ant-menu-item"],
+        "routePattern": "/antd-members/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "li.ant-menu-item:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > aside:nth-child(1) > div:nth-child(1) > ul:nth-child(2) > li:nth-child(2)",
+          "xpath": "/html/body/div/div/aside/div[1]/ul/li[2]"
+        }
+      },
+      "lookalikes": [
+        "14f2fa13",
+        "3e189b0a",
+        "669ac96b",
+        "5cb24625",
+        "a934d83d",
+        "b7af1533",
+        "8a9c06fb",
+        "3a61477e",
+        "fef3f058",
+        "8b4e9680",
+        "e67facee",
+        "2b0076be",
+        "3962e7d9",
+        "f9fec7da",
+        "32aaa723",
+        "07b6f5b3",
+        "d20c5a2a",
+        "a746ff0e",
+        "1982c56c",
+        "ac2cfc26",
+        "27eadc0f",
+        "64b73a29",
+        "17d44bc9",
+        "272e50d1",
+        "761b9dd6",
+        "bed26ec1",
+        "004841fe",
+        "3866d87e",
+        "7d49b742",
+        "e87f919f",
+        "62a16fa3",
+        "370bfd81",
+        "3e80ff71",
+        "f0173673",
+        "c0214096"
+      ],
+      "locale": "en",
+      "labelledIcon": "desktop"
+    },
+    "all-members": {
+      "captureVersion": 28,
+      "signals": {
+        "role": "menuitem",
+        "accessibleName": "All members",
+        "containerChain": [
+          {
+            "role": "complementary"
+          }
+        ],
+        "textNormalized": "all members",
+        "classTokens": ["ant-menu-item", "ant-menu-item-only-child"],
+        "routePattern": "/antd-members/",
+        "row": {
+          "depth": 2,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "li.ant-menu-item.ant-menu-item-selected.ant-menu-item-only-child",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > aside:nth-child(1) > div:nth-child(1) > ul:nth-child(2) > li:nth-child(3) > ul:nth-child(2) > li:nth-child(1)",
+          "xpath": "/html/body/div/div/aside/div[1]/ul/li[3]/ul/li[1]"
+        }
+      },
+      "lookalikes": [
+        "669ac96b",
+        "d20c5a2a",
+        "8a9c06fb",
+        "b7af1533",
+        "14f2fa13",
+        "58e5f7ad",
+        "5cb24625",
+        "3a61477e",
+        "27eadc0f",
+        "a746ff0e",
+        "ac2cfc26",
+        "3e189b0a",
+        "e67facee",
+        "2b0076be",
+        "3962e7d9",
+        "f9fec7da",
+        "32aaa723",
+        "07b6f5b3",
+        "8b4e9680",
+        "fef3f058",
+        "1982c56c",
+        "64b73a29",
+        "17d44bc9",
+        "272e50d1",
+        "761b9dd6",
+        "bed26ec1",
+        "004841fe",
+        "3866d87e"
+      ],
+      "locale": "en"
+    },
+    "files": {
+      "captureVersion": 28,
+      "signals": {
+        "role": "menuitem",
+        "accessibleName": "file Files",
+        "containerChain": [
+          {
+            "role": "complementary"
+          }
+        ],
+        "textNormalized": "files",
+        "classTokens": ["ant-menu-item"],
+        "routePattern": "/antd-members/",
+        "row": {
+          "depth": 0,
+          "place": 4
+        },
+        "recordedSelectors": {
+          "css": "li.ant-menu-item:nth-child(5)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > aside:nth-child(1) > div:nth-child(1) > ul:nth-child(2) > li:nth-child(5)",
+          "xpath": "/html/body/div/div/aside/div[1]/ul/li[5]"
+        }
+      },
+      "lookalikes": [
+        "272e50d1",
+        "14f2fa13",
+        "58e5f7ad",
+        "a934d83d",
+        "669ac96b",
+        "b7af1533",
+        "8a9c06fb",
+        "3a61477e",
+        "3866d87e",
+        "004841fe",
+        "e67facee",
+        "2b0076be",
+        "3962e7d9",
+        "f9fec7da",
+        "32aaa723",
+        "07b6f5b3",
+        "8b4e9680",
+        "fef3f058",
+        "3e189b0a",
+        "d20c5a2a",
+        "a746ff0e",
+        "1982c56c",
+        "ac2cfc26",
+        "27eadc0f",
+        "64b73a29",
+        "17d44bc9",
+        "761b9dd6",
+        "bed26ec1",
+        "7d49b742",
+        "e87f919f",
+        "62a16fa3",
+        "370bfd81",
+        "3e80ff71"
+      ],
+      "locale": "en",
+      "labelledIcon": "file"
+    },
+    "collapse-sider": {
+      "captureVersion": 28,
+      "signals": {
+        "icon": "left",
+        "containerChain": [
+          {
+            "role": "complementary"
+          }
+        ],
+        "classTokens": ["ant-layout-sider-trigger"],
+        "routePattern": "/antd-members/",
+        "recordedSelectors": {
+          "css": "div.ant-layout-sider-trigger",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > aside:nth-child(1) > div:nth-child(2)",
+          "xpath": "/html/body/div/div/aside/div[2]"
+        }
+      },
+      "lookalikes": [
+        "e67facee",
+        "c0214096",
+        "e87f919f",
+        "e347a7fa",
+        "ec82b598",
+        "3962e7d9",
+        "2b0076be",
+        "14f2fa13",
+        "f9fec7da",
+        "32aaa723",
+        "07b6f5b3",
+        "58e5f7ad",
+        "8b4e9680",
+        "fef3f058",
+        "3e189b0a",
+        "8a9c06fb",
+        "d20c5a2a",
+        "a746ff0e",
+        "1982c56c",
+        "ac2cfc26",
+        "a934d83d",
+        "27eadc0f",
+        "669ac96b",
+        "64b73a29",
+        "b7af1533",
+        "17d44bc9",
+        "272e50d1",
+        "3a61477e",
+        "761b9dd6",
+        "bed26ec1",
+        "5cb24625",
+        "004841fe",
+        "3866d87e",
+        "63240362"
+      ],
+      "locale": "en"
+    },
+    "reload": {
+      "captureVersion": 28,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Reload",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "reload",
+        "classTokens": [
+          "ant-btn",
+          "css-var-root",
+          "ant-btn-primary",
+          "ant-btn-color-primary",
+          "ant-btn-variant-solid"
+        ],
+        "routePattern": "/antd-members/",
+        "row": {
+          "depth": 1,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "button.ant-btn.css-nsjaak.css-var-root.ant-btn-primary.ant-btn-color-primary.ant-btn-variant-solid",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > main:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > button:nth-child(1)",
+          "xpath": "/html/body/div/div/div/main/div/div/div[1]/button"
+        }
+      },
+      "lookalikes": [
+        "9868f801",
+        "8ee8b45a",
+        "ccde78ce",
+        "1b04ef24",
+        "ec82b598",
+        "cfacc6cb",
+        "cfaa8834",
+        "8fa7e4dd",
+        "778b5540",
+        "ca0aebd0",
+        "358b3dd4",
+        "add85380",
+        "8ac31d3e",
+        "9bbd0990",
+        "fd3b0387",
+        "c032dfae",
+        "12a01364",
+        "bcdac731",
+        "df33fd72",
+        "1d4ae2ad",
+        "95f1fabe",
+        "b59adf9e",
+        "b91385c5",
+        "bb1311e1",
+        "e5627a9b",
+        "a70b3b5e",
+        "842009b6",
+        "87c78e45",
+        "465c3af2",
+        "f335fdbb",
+        "1f0d5e71",
+        "3a6feb1d",
+        "b69802f3",
+        "26615196",
+        "ced2997a"
+      ],
+      "locale": "en"
+    },
+    "search": {
+      "captureVersion": 28,
+      "signals": {
+        "role": "searchbox",
+        "accessibleName": "Search members",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": [
+          "ant-input",
+          "ant-input-outlined",
+          "css-var-root",
+          "ant-input-css-var",
+          "ant-input-compact-item",
+          "ant-input-compact-first-item"
+        ],
+        "routePattern": "/antd-members/",
+        "row": {
+          "depth": 2,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "input.ant-input.css-nsjaak.ant-input-outlined.css-var-root.ant-input-css-var.ant-input-compact-item.ant-input-compact-first-item",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > main:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > input:nth-child(1)",
+          "xpath": "/html/body/div/div/div/main/div/div/div[1]/div/input"
+        }
+      },
+      "lookalikes": [
+        "1b04ef24",
+        "358b3dd4",
+        "1b7828e9",
+        "8ee8b45a",
+        "9868f801",
+        "8ac31d3e",
+        "9bbd0990",
+        "fd3b0387",
+        "ca0aebd0",
+        "12a01364",
+        "bcdac731",
+        "df33fd72",
+        "1d4ae2ad",
+        "95f1fabe",
+        "b59adf9e",
+        "b91385c5",
+        "c032dfae",
+        "35aa2092",
+        "bb1311e1",
+        "e5627a9b",
+        "a70b3b5e",
+        "842009b6",
+        "87c78e45",
+        "465c3af2",
+        "f335fdbb",
+        "1f0d5e71",
+        "3a6feb1d",
+        "26615196",
+        "ced2997a",
+        "2270fa0d",
+        "cefeda76",
+        "611b778b",
+        "89578ecf",
+        "612e8cc0"
+      ],
+      "locale": "en"
+    },
+    "search-button": {
+      "captureVersion": 28,
+      "signals": {
+        "role": "button",
+        "accessibleName": "search",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": [
+          "ant-btn",
+          "css-var-root",
+          "ant-btn-default",
+          "ant-btn-color-default",
+          "ant-btn-variant-outlined",
+          "ant-btn-icon-only",
+          "ant-btn-compact-item",
+          "ant-btn-compact-last-item",
+          "ant-input-search-btn"
+        ],
+        "routePattern": "/antd-members/",
+        "row": {
+          "depth": 2,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "button.ant-btn.css-nsjaak.css-var-root.ant-btn-default.ant-btn-color-default.ant-btn-variant-outlined.ant-btn-icon-only.ant-btn-compact-item.ant-btn-compact-last-item.ant-input-search-btn",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > main:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > button:nth-child(2)",
+          "xpath": "/html/body/div/div/div/main/div/div/div[1]/div/button"
+        }
+      },
+      "lookalikes": [
+        "b69802f3",
+        "35aa2092",
+        "1b7828e9",
+        "ec82b598",
+        "cfacc6cb",
+        "cfaa8834",
+        "8fa7e4dd",
+        "778b5540",
+        "8ee8b45a",
+        "9868f801",
+        "8ac31d3e",
+        "9bbd0990",
+        "fd3b0387",
+        "ca0aebd0",
+        "12a01364",
+        "bcdac731",
+        "df33fd72",
+        "1d4ae2ad",
+        "95f1fabe",
+        "b59adf9e",
+        "b91385c5",
+        "c032dfae",
+        "bb1311e1",
+        "e5627a9b",
+        "a70b3b5e",
+        "842009b6",
+        "87c78e45",
+        "465c3af2",
+        "f335fdbb",
+        "1f0d5e71",
+        "3a6feb1d",
+        "26615196",
+        "ced2997a"
+      ],
+      "locale": "en",
+      "labelledIcon": "search"
+    },
+    "select-all": {
+      "captureVersion": 28,
+      "signals": {
+        "role": "checkbox",
+        "accessibleName": "Select current page",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["ant-checkbox-input"],
+        "routePattern": "/antd-members/",
+        "row": {
+          "depth": 4,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "input.ant-checkbox-input",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > main:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > table:nth-child(1) > thead:nth-child(2) > tr:nth-child(1) > th:nth-child(1) > div:nth-child(1) > label:nth-child(1) > span:nth-child(1) > input:nth-child(1)",
+          "xpath": "/html/body/div/div/div/main/div/div/div[2]/div/div/div/div/div/table/thead/tr/th[1]/div/label/span/input"
+        }
+      },
+      "lookalikes": ["9b5125d6", "2460ebd3", "3da93a4e", "fd3b0387", "d12ec10f"],
+      "locale": "en"
+    },
+    "select-row": {
+      "captureVersion": 28,
+      "signals": {
+        "role": "checkbox",
+        "accessibleName": "Select row",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["ant-checkbox-input"],
+        "routePattern": "/antd-members/",
+        "row": {
+          "depth": 4,
+          "place": 2,
+          "key": {
+            "attribute": "data-row-key",
+            "value": "1179"
+          }
+        },
+        "recordedSelectors": {
+          "css": "tr.ant-table-row.ant-table-row-level-0:nth-child(3) > td.ant-table-cell.ant-table-selection-column > label.ant-checkbox-wrapper.css-var-root.ant-checkbox-css-var.css-nsjaak > span.ant-checkbox.ant-wave-target.css-nsjaak > input.ant-checkbox-input",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > main:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > table:nth-child(1) > tbody:nth-child(3) > tr:nth-child(3) > td:nth-child(1) > label:nth-child(1) > span:nth-child(1) > input:nth-child(1)",
+          "xpath": "/html/body/div/div/div/main/div/div/div[2]/div/div/div/div/div/table/tbody/tr[3]/td[1]/label/span/input"
+        }
+      },
+      "lookalikes": [
+        "a5c6a700",
+        "0f96acd4",
+        "83bbcee8",
+        "fd3b0387",
+        "d12ec10f",
+        "2f329c15",
+        "6c2a6976",
+        "6707e10e",
+        "b1d44e13",
+        "bf399602",
+        "a70b3b5e",
+        "1d4ae2ad",
+        "2f6171ff",
+        "2270fa0d",
+        "7f7e6a9b",
+        "9ef52a65",
+        "dc4a76ec",
+        "7200b892"
+      ],
+      "twins": 9,
+      "twinRows": [
+        "7d1daf22",
+        "9242a10a",
+        "781da743",
+        "8e429abe",
+        "851ffa51",
+        "7b1fea93",
+        "fe22f763",
+        "0222fdaf",
+        "00253920"
+      ],
+      "locale": "en"
+    },
+    "member-name": {
+      "captureVersion": 28,
+      "signals": {
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "priya natarajan",
+        "routePattern": "/antd-members/",
+        "row": {
+          "depth": 2,
+          "place": 2,
+          "key": {
+            "attribute": "data-row-key",
+            "value": "1179"
+          }
+        },
+        "recordedSelectors": {
+          "css": "tr.ant-table-row.ant-table-row-level-0:nth-child(3) > td.ant-table-cell:nth-child(2) > a",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > main:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > table:nth-child(1) > tbody:nth-child(3) > tr:nth-child(3) > td:nth-child(2) > a:nth-child(1)",
+          "xpath": "/html/body/div/div/div/main/div/div/div[2]/div/div/div/div/div/table/tbody/tr[3]/td[2]/a"
+        }
+      },
+      "lookalikes": [
+        "fd3b0387",
+        "97f237ed",
+        "eee11661",
+        "2f329c15",
+        "7f7e6a9b",
+        "9ef52a65",
+        "2f6171ff",
+        "2270fa0d",
+        "83bbcee8",
+        "e5b39c0f",
+        "8ac31d3e",
+        "8ee8b45a",
+        "a91e048e",
+        "9bbd0990",
+        "dbe319f2",
+        "202e9750",
+        "86dec652",
+        "1b39efa4",
+        "c032dfae",
+        "add85380",
+        "ca0aebd0",
+        "35aa2092",
+        "358b3dd4",
+        "9868f801",
+        "b69802f3",
+        "1b04ef24",
+        "e9eb1016",
+        "1b7828e9",
+        "32aaa723",
+        "163f7ecd",
+        "aa037246",
+        "f9dd69ee",
+        "2460ebd3",
+        "3da93a4e",
+        "d12ec10f"
+      ],
+      "listRows": [
+        "7d1daf22",
+        "9242a10a",
+        "781da743",
+        "8e429abe",
+        "851ffa51",
+        "7b1fea93",
+        "fe22f763",
+        "0222fdaf",
+        "00253920"
+      ],
+      "locale": "en"
+    },
+    "invite": {
+      "captureVersion": 28,
+      "signals": {
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "invite priya natarajan",
+        "routePattern": "/antd-members/",
+        "row": {
+          "depth": 4,
+          "place": 2,
+          "key": {
+            "attribute": "data-row-key",
+            "value": "1179"
+          }
+        },
+        "recordedSelectors": {
+          "css": "tr.ant-table-row.ant-table-row-level-0:nth-child(3) > td.ant-table-cell:nth-child(6) > div.ant-space.css-nsjaak.ant-space-horizontal.ant-space-align-center.ant-space-gap-row-medium.ant-space-gap-col-medium.css-var-root > div.ant-space-item:nth-child(1) > a",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > main:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > table:nth-child(1) > tbody:nth-child(3) > tr:nth-child(3) > td:nth-child(6) > div:nth-child(1) > div:nth-child(1) > a:nth-child(1)",
+          "xpath": "/html/body/div/div/div/main/div/div/div[2]/div/div/div/div/div/table/tbody/tr[3]/td[6]/div/div[1]/a"
+        }
+      },
+      "lookalikes": [
+        "7200b892",
+        "330110dc",
+        "6879db88",
+        "7f7e6a9b",
+        "2f6171ff",
+        "2270fa0d",
+        "2f329c15",
+        "6c2a6976",
+        "83bbcee8",
+        "57e96746",
+        "56141da8",
+        "a0ef403a",
+        "414a9df8",
+        "26615196",
+        "c42a0c14",
+        "ced2997a",
+        "e5b39c0f",
+        "8ac31d3e",
+        "8ee8b45a",
+        "a91e048e",
+        "9bbd0990",
+        "dbe319f2",
+        "202e9750",
+        "86dec652",
+        "1b39efa4",
+        "c032dfae",
+        "3d9a6e93",
+        "8c011c3e",
+        "add85380",
+        "ca0aebd0",
+        "35aa2092",
+        "358b3dd4",
+        "9868f801",
+        "b69802f3",
+        "1b04ef24"
+      ],
+      "listRows": [
+        "7d1daf22",
+        "9242a10a",
+        "781da743",
+        "8e429abe",
+        "851ffa51",
+        "7b1fea93",
+        "fe22f763",
+        "0222fdaf",
+        "00253920"
+      ],
+      "locale": "en"
+    },
+    "delete": {
+      "captureVersion": 28,
+      "signals": {
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "delete",
+        "routePattern": "/antd-members/",
+        "row": {
+          "depth": 4,
+          "place": 2,
+          "key": {
+            "attribute": "data-row-key",
+            "value": "1179"
+          }
+        },
+        "recordedSelectors": {
+          "css": "tr.ant-table-row.ant-table-row-level-0:nth-child(3) > td.ant-table-cell:nth-child(6) > div.ant-space.css-nsjaak.ant-space-horizontal.ant-space-align-center.ant-space-gap-row-medium.ant-space-gap-col-medium.css-var-root > div.ant-space-item:nth-child(2) > a",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > main:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > table:nth-child(1) > tbody:nth-child(3) > tr:nth-child(3) > td:nth-child(6) > div:nth-child(1) > div:nth-child(2) > a:nth-child(1)",
+          "xpath": "/html/body/div/div/div/main/div/div/div[2]/div/div/div/div/div/table/tbody/tr[3]/td[6]/div/div[2]/a"
+        }
+      },
+      "lookalikes": [
+        "9ef52a65",
+        "dc4a76ec",
+        "414a9df8",
+        "26615196",
+        "2f6171ff",
+        "2270fa0d",
+        "83bbcee8",
+        "8c011c3e",
+        "e5b39c0f",
+        "8ac31d3e",
+        "8ee8b45a",
+        "a91e048e",
+        "9bbd0990",
+        "dbe319f2",
+        "202e9750",
+        "86dec652",
+        "1b39efa4",
+        "c032dfae",
+        "add85380",
+        "ca0aebd0",
+        "35aa2092",
+        "358b3dd4",
+        "9868f801",
+        "b69802f3",
+        "1b04ef24",
+        "e9eb1016",
+        "1b7828e9",
+        "32aaa723",
+        "163f7ecd",
+        "aa037246",
+        "f9dd69ee",
+        "2460ebd3",
+        "3da93a4e"
+      ],
+      "twins": 9,
+      "twinRows": [
+        "7d1daf22",
+        "9242a10a",
+        "8e429abe",
+        "781da743",
+        "851ffa51",
+        "7b1fea93",
+        "fe22f763",
+        "0222fdaf",
+        "00253920"
+      ],
+      "locale": "en"
+    },
+    "next-page": {
+      "captureVersion": 28,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Next Page",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["ant-pagination-item-link"],
+        "routePattern": "/antd-members/",
+        "row": {
+          "depth": 1,
+          "place": 4
+        },
+        "recordedSelectors": {
+          "css": "li.ant-pagination-next > button.ant-pagination-item-link",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > main:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > ul:nth-child(2) > li:nth-child(5) > button:nth-child(1)",
+          "xpath": "/html/body/div/div/div/main/div/div/div[2]/div/div/ul/li[5]/button"
+        }
+      },
+      "lookalikes": [
+        "8fa7e4dd",
+        "ec82b598",
+        "cfacc6cb",
+        "cfaa8834",
+        "35aa2092",
+        "1b04ef24",
+        "63308980",
+        "2460ebd3",
+        "a5c6a700",
+        "8ee8b45a",
+        "a91e048e",
+        "9bbd0990",
+        "dbe319f2",
+        "202e9750",
+        "86dec652",
+        "32aaa723",
+        "163f7ecd",
+        "aa037246",
+        "f9dd69ee",
+        "3da93a4e",
+        "fd3b0387",
+        "d12ec10f",
+        "7d15a402",
+        "f0510079",
+        "b4bd0914",
+        "37dc0939",
+        "e5b39c0f",
+        "8c011c3e",
+        "0f96acd4",
+        "9b5125d6",
+        "a94b8bd8",
+        "8c81edcf",
+        "29fc54f9"
+      ],
+      "locale": "en",
+      "labelledIcon": "right"
+    }
+  }
+}

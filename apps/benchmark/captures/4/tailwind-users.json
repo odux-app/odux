@@ -1,0 +1,1165 @@
+{
+  "page": "7f2c7b16caa70752c61eb8bef34c3431e04389514c96bab37b93fdb80e8a7edb",
+  "steps": {
+    "notifications": {
+      "captureVersion": 4,
+      "signals": {
+        "role": "button",
+        "accessibleName": "View notifications",
+        "containerChain": [
+          {
+            "role": "navigation"
+          }
+        ],
+        "textNormalized": "view notifications",
+        "classTokens": [
+          "p-2",
+          "text-gray-500",
+          "rounded-lg",
+          "hover:text-gray-900",
+          "hover:bg-gray-100",
+          "dark:text-gray-400",
+          "dark:hover:text-white",
+          "dark:hover:bg-gray-700"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.p-2.text-gray-500.rounded-lg.hover\\:text-gray-900.hover\\:bg-gray-100.dark\\:text-gray-400.dark\\:hover\\:text-white.dark\\:hover\\:bg-gray-700:nth-child(3)",
+          "positionalPath": "body > nav:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > button:nth-child(3)"
+        }
+      },
+      "lookalikes": [
+        "0570eb32",
+        "7341804e",
+        "f1cca664",
+        "6a0ff40b",
+        "d415c6da",
+        "b63b9d04",
+        "533e522b",
+        "09df1efb",
+        "b9644b44",
+        "332f0db3",
+        "943d2f3a",
+        "9f99f43f",
+        "78e440c5",
+        "c414e8cf",
+        "a0e2ca80",
+        "32aaa723",
+        "36b51820",
+        "c6ac014f",
+        "3bbd42b9",
+        "6c3b1ccf",
+        "72f80173",
+        "6f9e0a76",
+        "e48d5581",
+        "3a6f5c93"
+      ],
+      "locale": "en"
+    },
+    "apps": {
+      "captureVersion": 4,
+      "signals": {
+        "role": "button",
+        "accessibleName": "View notifications",
+        "containerChain": [
+          {
+            "role": "navigation"
+          }
+        ],
+        "textNormalized": "view notifications",
+        "classTokens": [
+          "p-2",
+          "text-gray-500",
+          "rounded-lg",
+          "sm:flex",
+          "hover:text-gray-900",
+          "hover:bg-gray-100",
+          "dark:text-gray-400",
+          "dark:hover:text-white",
+          "dark:hover:bg-gray-700"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 0,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "button.hidden.p-2.text-gray-500.rounded-lg.sm\\:flex.hover\\:text-gray-900.hover\\:bg-gray-100.dark\\:text-gray-400.dark\\:hover\\:text-white.dark\\:hover\\:bg-gray-700",
+          "positionalPath": "body > nav:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > button:nth-child(5)"
+        }
+      },
+      "lookalikes": [
+        "1fd4b42f",
+        "7341804e",
+        "f1cca664",
+        "6a0ff40b",
+        "d415c6da",
+        "b63b9d04",
+        "533e522b",
+        "09df1efb",
+        "b9644b44",
+        "332f0db3",
+        "943d2f3a",
+        "9f99f43f",
+        "78e440c5",
+        "c414e8cf",
+        "a0e2ca80",
+        "32aaa723",
+        "36b51820",
+        "c6ac014f",
+        "3bbd42b9",
+        "6c3b1ccf",
+        "72f80173",
+        "6f9e0a76",
+        "e48d5581",
+        "3a6f5c93"
+      ],
+      "locale": "en"
+    },
+    "theme-toggle": {
+      "captureVersion": 4,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "theme-toggle"
+          }
+        ],
+        "role": "button",
+        "containerChain": [
+          {
+            "role": "navigation"
+          }
+        ],
+        "classTokens": [
+          "text-gray-500",
+          "dark:text-gray-400",
+          "hover:bg-gray-100",
+          "dark:hover:bg-gray-700",
+          "focus:outline-none",
+          "focus:ring-4",
+          "focus:ring-gray-200",
+          "dark:focus:ring-gray-700",
+          "rounded-lg",
+          "text-sm",
+          "p-2.5"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 0,
+          "place": 3
+        },
+        "recordedSelectors": {
+          "css": "#theme-toggle",
+          "positionalPath": "body > nav:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > button:nth-child(7)"
+        }
+      },
+      "lookalikes": [
+        "1fd4b42f",
+        "0570eb32",
+        "f1cca664",
+        "b63b9d04",
+        "533e522b",
+        "09df1efb",
+        "b9644b44",
+        "332f0db3",
+        "943d2f3a",
+        "9f99f43f",
+        "d415c6da",
+        "78e440c5",
+        "c414e8cf",
+        "6a0ff40b",
+        "a0e2ca80",
+        "32aaa723",
+        "36b51820",
+        "c6ac014f",
+        "3bbd42b9",
+        "6c3b1ccf",
+        "72f80173",
+        "6f9e0a76",
+        "e48d5581",
+        "3a6f5c93"
+      ],
+      "locale": "en"
+    },
+    "user-menu": {
+      "captureVersion": 4,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "user-menu-button-2"
+          }
+        ],
+        "role": "button",
+        "accessibleName": "Open user menu user photo",
+        "containerChain": [
+          {
+            "role": "navigation"
+          }
+        ],
+        "textNormalized": "open user menu",
+        "classTokens": [
+          "flex",
+          "text-sm",
+          "bg-gray-800",
+          "rounded-full",
+          "focus:ring-4",
+          "focus:ring-gray-300",
+          "dark:focus:ring-gray-600"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 2,
+          "place": 4
+        },
+        "recordedSelectors": {
+          "css": "#user-menu-button-2",
+          "positionalPath": "body > nav:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(9) > div:nth-child(1) > button:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "7341804e",
+        "1fd4b42f",
+        "0570eb32",
+        "c6ac014f",
+        "32aaa723",
+        "6a0ff40b",
+        "3bbd42b9",
+        "d415c6da",
+        "533e522b",
+        "09df1efb",
+        "b9644b44",
+        "332f0db3",
+        "943d2f3a",
+        "9f99f43f",
+        "78e440c5",
+        "c414e8cf",
+        "a0e2ca80",
+        "36b51820",
+        "e48d5581",
+        "6f9e0a76",
+        "6c3b1ccf",
+        "72f80173"
+      ],
+      "locale": "en"
+    },
+    "nav-users": {
+      "captureVersion": 4,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Users",
+        "containerChain": [
+          {
+            "role": "complementary",
+            "name": "Sidebar"
+          }
+        ],
+        "textNormalized": "users",
+        "classTokens": [
+          "text-base",
+          "text-gray-900",
+          "rounded-lg",
+          "flex",
+          "items-center",
+          "p-2",
+          "group",
+          "hover:bg-gray-100",
+          "transition",
+          "duration-75",
+          "pl-11",
+          "dark:text-gray-200",
+          "dark:hover:bg-gray-700",
+          "bg-gray-100",
+          "dark:bg-gray-700"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 3,
+          "place": 3
+        },
+        "recordedSelectors": {
+          "css": "a.text-base.text-gray-900.rounded-lg.flex.items-center.p-2.group.hover\\:bg-gray-100.transition.duration-75.pl-11.dark\\:text-gray-200.dark\\:hover\\:bg-gray-700.bg-gray-100.dark\\:bg-gray-700",
+          "positionalPath": "body > div:nth-child(2) > aside:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > ul:nth-child(1) > li:nth-child(4) > ul:nth-child(2) > li:nth-child(2) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "96bbc25d",
+        "daddb602",
+        "a7c97235",
+        "35ec46e2",
+        "353fec96",
+        "f9404e6f",
+        "826497a0",
+        "5a09d89d",
+        "49b9a3a2",
+        "3c3d2140",
+        "69d0c649",
+        "381457ac",
+        "d2f24680",
+        "bf8340c8",
+        "cd7b004b",
+        "edb58eec",
+        "8270ec6b",
+        "ac6dc251",
+        "e76822e1",
+        "32aaa723",
+        "44e7847a",
+        "963297d7",
+        "a0e2ca80"
+      ],
+      "locale": "en"
+    },
+    "nav-settings": {
+      "captureVersion": 4,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Settings",
+        "containerChain": [
+          {
+            "role": "complementary",
+            "name": "Sidebar"
+          }
+        ],
+        "textNormalized": "settings",
+        "classTokens": [
+          "flex",
+          "items-center",
+          "p-2",
+          "text-base",
+          "text-gray-900",
+          "rounded-lg",
+          "hover:bg-gray-100",
+          "group",
+          "dark:text-gray-200",
+          "dark:hover:bg-gray-700"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 1,
+          "place": 4
+        },
+        "recordedSelectors": {
+          "css": "li:nth-child(5) > a.flex.items-center.p-2.text-base.text-gray-900.rounded-lg.hover\\:bg-gray-100.group.dark\\:text-gray-200.dark\\:hover\\:bg-gray-700",
+          "positionalPath": "body > div:nth-child(2) > aside:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > ul:nth-child(1) > li:nth-child(5) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "5a09d89d",
+        "a7c97235",
+        "35ec46e2",
+        "353fec96",
+        "f9404e6f",
+        "826497a0",
+        "daddb602",
+        "38267336",
+        "3c3d2140",
+        "44e7847a",
+        "69d0c649",
+        "381457ac",
+        "d2f24680",
+        "bf8340c8",
+        "cd7b004b",
+        "f111c244",
+        "e76822e1",
+        "b3854fbb",
+        "8270ec6b",
+        "32aaa723",
+        "ac6dc251",
+        "963297d7",
+        "a0e2ca80",
+        "edb58eec",
+        "4cfe3423"
+      ],
+      "locale": "en"
+    },
+    "search": {
+      "captureVersion": 4,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "users-search"
+          }
+        ],
+        "role": "textbox",
+        "accessibleName": "Search",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": [
+          "bg-gray-50",
+          "border",
+          "border-gray-300",
+          "text-gray-900",
+          "sm:text-sm",
+          "rounded-lg",
+          "focus:ring-primary-500",
+          "focus:border-primary-500",
+          "block",
+          "w-full",
+          "p-2.5",
+          "dark:bg-gray-700",
+          "dark:border-gray-600",
+          "dark:placeholder-gray-400",
+          "dark:text-white",
+          "dark:focus:ring-primary-500",
+          "dark:focus:border-primary-500"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 3,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "#users-search",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > form:nth-child(1) > div:nth-child(2) > input:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "72f80173",
+        "6a0ff40b",
+        "d102f58a",
+        "a620d358",
+        "0404ed5b",
+        "41558ee0",
+        "5c6f8131",
+        "2c34fa38",
+        "66569d8c",
+        "8cdf26f0",
+        "a0e2ca80",
+        "32aaa723",
+        "045a49ea",
+        "4ef88c56"
+      ],
+      "locale": "en"
+    },
+    "toolbar-settings": {
+      "captureVersion": 4,
+      "signals": {
+        "role": "link",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": [
+          "inline-flex",
+          "justify-center",
+          "p-1",
+          "text-gray-500",
+          "rounded",
+          "cursor-pointer",
+          "hover:text-gray-900",
+          "hover:bg-gray-100",
+          "dark:text-gray-400",
+          "dark:hover:bg-gray-700",
+          "dark:hover:text-white"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "a.inline-flex.justify-center.p-1.text-gray-500.rounded.cursor-pointer.hover\\:text-gray-900.hover\\:bg-gray-100.dark\\:text-gray-400.dark\\:hover\\:bg-gray-700.dark\\:hover\\:text-white:nth-child(1)",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "16b6b4f4",
+        "a620d358",
+        "8b15ae04",
+        "22c20b5c",
+        "d1e7a26d",
+        "96bbc25d",
+        "3ad378dd",
+        "5a09d89d",
+        "49b9a3a2",
+        "a7c97235",
+        "35ec46e2",
+        "353fec96",
+        "f9404e6f",
+        "826497a0",
+        "daddb602",
+        "38267336",
+        "b9644b44",
+        "c414e8cf",
+        "0404ed5b",
+        "ec5837db",
+        "1cef0721",
+        "fccd5f26",
+        "146da371",
+        "41558ee0",
+        "5c6f8131",
+        "2c34fa38",
+        "66569d8c",
+        "a0e2ca80",
+        "32aaa723",
+        "045a49ea",
+        "4ef88c56",
+        "866cfab3"
+      ],
+      "locale": "en"
+    },
+    "toolbar-delete": {
+      "captureVersion": 4,
+      "signals": {
+        "role": "link",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": [
+          "inline-flex",
+          "justify-center",
+          "p-1",
+          "text-gray-500",
+          "rounded",
+          "cursor-pointer",
+          "hover:text-gray-900",
+          "hover:bg-gray-100",
+          "dark:text-gray-400",
+          "dark:hover:bg-gray-700",
+          "dark:hover:text-white"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "a.inline-flex.justify-center.p-1.text-gray-500.rounded.cursor-pointer.hover\\:text-gray-900.hover\\:bg-gray-100.dark\\:text-gray-400.dark\\:hover\\:bg-gray-700.dark\\:hover\\:text-white:nth-child(2)",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > a:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "16b6b4f4",
+        "a620d358",
+        "8b15ae04",
+        "22c20b5c",
+        "d1e7a26d",
+        "96bbc25d",
+        "3ad378dd",
+        "5a09d89d",
+        "49b9a3a2",
+        "a7c97235",
+        "35ec46e2",
+        "353fec96",
+        "f9404e6f",
+        "826497a0",
+        "daddb602",
+        "38267336",
+        "b9644b44",
+        "c414e8cf",
+        "0404ed5b",
+        "ec5837db",
+        "1cef0721",
+        "fccd5f26",
+        "146da371",
+        "41558ee0",
+        "5c6f8131",
+        "2c34fa38",
+        "66569d8c",
+        "a0e2ca80",
+        "32aaa723",
+        "045a49ea",
+        "4ef88c56",
+        "866cfab3"
+      ],
+      "locale": "en"
+    },
+    "add-user": {
+      "captureVersion": 4,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Add user",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "add user",
+        "classTokens": [
+          "inline-flex",
+          "items-center",
+          "justify-center",
+          "w-1/2",
+          "px-3",
+          "py-2",
+          "text-sm",
+          "font-medium",
+          "text-center",
+          "text-white",
+          "rounded-lg",
+          "bg-primary-700",
+          "hover:bg-primary-800",
+          "focus:ring-4",
+          "focus:ring-primary-300",
+          "sm:w-auto",
+          "dark:bg-primary-600",
+          "dark:hover:bg-primary-700",
+          "dark:focus:ring-primary-800"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 4,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "button.inline-flex.items-center.justify-center.w-1\\/2.px-3.py-2.text-sm.font-medium.text-center.text-white.rounded-lg.bg-primary-700.hover\\:bg-primary-800.focus\\:ring-4.focus\\:ring-primary-300.sm\\:w-auto.dark\\:bg-primary-600.dark\\:hover\\:bg-primary-700.dark\\:focus\\:ring-primary-800",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > button:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "994c2c95",
+        "ea41d8b7",
+        "96bbc25d",
+        "146da371",
+        "045a49ea",
+        "41558ee0",
+        "a620d358",
+        "1c9945bb",
+        "fccd5f26",
+        "ec5837db",
+        "1cef0721",
+        "8cdf26f0",
+        "d415c6da",
+        "5c6f8131",
+        "3c3d2140",
+        "2c34fa38",
+        "66569d8c",
+        "a0e2ca80",
+        "32aaa723",
+        "4ef88c56",
+        "244953c3",
+        "866cfab3",
+        "d1e7a26d",
+        "46ad9971",
+        "68fff75b",
+        "48bd6cdc",
+        "7749fadc",
+        "6a0ff40b",
+        "d102f58a"
+      ],
+      "locale": "en"
+    },
+    "export": {
+      "captureVersion": 4,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Export",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "export",
+        "classTokens": [
+          "inline-flex",
+          "items-center",
+          "justify-center",
+          "w-1/2",
+          "px-3",
+          "py-2",
+          "text-sm",
+          "font-medium",
+          "text-center",
+          "text-gray-900",
+          "bg-white",
+          "border",
+          "border-gray-300",
+          "rounded-lg",
+          "hover:bg-gray-100",
+          "focus:ring-4",
+          "focus:ring-primary-300",
+          "sm:w-auto",
+          "dark:bg-gray-800",
+          "dark:text-gray-400",
+          "dark:border-gray-600",
+          "dark:hover:text-white",
+          "dark:hover:bg-gray-700",
+          "dark:focus:ring-gray-700"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 4,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "a.inline-flex.items-center.justify-center.w-1\\/2.px-3.py-2.text-sm.font-medium.text-center.text-gray-900.bg-white.border.border-gray-300.rounded-lg.hover\\:bg-gray-100.focus\\:ring-4.focus\\:ring-primary-300.sm\\:w-auto.dark\\:bg-gray-800.dark\\:text-gray-400.dark\\:border-gray-600.dark\\:hover\\:text-white.dark\\:hover\\:bg-gray-700.dark\\:focus\\:ring-gray-700",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > a:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "8b15ae04",
+        "22c20b5c",
+        "8cdf26f0",
+        "d1e7a26d",
+        "96bbc25d",
+        "0404ed5b",
+        "045a49ea",
+        "1c9945bb",
+        "41558ee0",
+        "ec5837db",
+        "146da371",
+        "5c6f8131",
+        "1cef0721",
+        "fccd5f26",
+        "2c34fa38",
+        "66569d8c",
+        "a0e2ca80",
+        "32aaa723",
+        "4ef88c56",
+        "244953c3",
+        "46ad9971",
+        "866cfab3",
+        "d415c6da",
+        "68fff75b",
+        "3c3d2140",
+        "48bd6cdc",
+        "7749fadc",
+        "6a0ff40b",
+        "d102f58a"
+      ],
+      "locale": "en"
+    },
+    "select-all": {
+      "captureVersion": 4,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "checkbox-all"
+          }
+        ],
+        "role": "checkbox",
+        "accessibleName": "checkbox",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": [
+          "w-4",
+          "h-4",
+          "border-gray-300",
+          "rounded",
+          "bg-gray-50",
+          "focus:ring-3",
+          "focus:ring-primary-300",
+          "dark:focus:ring-primary-600",
+          "dark:ring-offset-gray-800",
+          "dark:bg-gray-700",
+          "dark:border-gray-600"
+        ],
+        "routePattern": "/tailwind-users/",
+        "recordedSelectors": {
+          "css": "#checkbox-all",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > table:nth-child(1) > thead:nth-child(1) > tr:nth-child(1) > th:nth-child(1) > div:nth-child(1) > input:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "46d64065",
+        "653de0b2",
+        "bd93c109",
+        "d415c6da",
+        "6a0ff40b",
+        "2b55b746",
+        "1f778226",
+        "ec365dbe",
+        "efc2fd83",
+        "cd22e559",
+        "30eb9318"
+      ],
+      "locale": "en"
+    },
+    "select-row": {
+      "captureVersion": 4,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "checkbox-3"
+          }
+        ],
+        "role": "checkbox",
+        "accessibleName": "checkbox",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": [
+          "w-4",
+          "h-4",
+          "border-gray-300",
+          "rounded",
+          "bg-gray-50",
+          "focus:ring-3",
+          "focus:ring-primary-300",
+          "dark:focus:ring-primary-600",
+          "dark:ring-offset-gray-800",
+          "dark:bg-gray-700",
+          "dark:border-gray-600"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 3,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "#checkbox-3",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > table:nth-child(1) > tbody:nth-child(2) > tr:nth-child(3) > td:nth-child(1) > div:nth-child(1) > input:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "9e8cfc72",
+        "056d72c8",
+        "994c2c95",
+        "ca722597",
+        "b8a9dc25",
+        "d415c6da",
+        "6a0ff40b",
+        "f1e35985",
+        "c11dd2e9",
+        "a5688acf",
+        "6da44055",
+        "a91a7345",
+        "694cfec4",
+        "13bf1152",
+        "532f1e37",
+        "2d8df667",
+        "66cc456e",
+        "32aaa723",
+        "ea41d8b7",
+        "d4db78c7",
+        "b833fe33",
+        "7b0beb48",
+        "ec84fc34",
+        "51242572",
+        "cd24f252",
+        "453979a4",
+        "aa9a326b",
+        "e6d4ad0f",
+        "cfd60d37",
+        "acce05b5",
+        "9488a7c7",
+        "5147a005"
+      ],
+      "locale": "en"
+    },
+    "edit-user": {
+      "captureVersion": 4,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Edit user",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "edit user",
+        "classTokens": [
+          "inline-flex",
+          "items-center",
+          "px-3",
+          "py-2",
+          "text-sm",
+          "font-medium",
+          "text-center",
+          "text-white",
+          "rounded-lg",
+          "bg-primary-700",
+          "hover:bg-primary-800",
+          "focus:ring-4",
+          "focus:ring-primary-300",
+          "dark:bg-primary-600",
+          "dark:hover:bg-primary-700",
+          "dark:focus:ring-primary-800"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 2,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "tr.hover\\:bg-gray-100.dark\\:hover\\:bg-gray-700:nth-child(3) > td.p-4.space-x-2.whitespace-nowrap > button.inline-flex.items-center.px-3.py-2.text-sm.font-medium.text-center.text-white.rounded-lg.bg-primary-700.hover\\:bg-primary-800.focus\\:ring-4.focus\\:ring-primary-300.dark\\:bg-primary-600.dark\\:hover\\:bg-primary-700.dark\\:focus\\:ring-primary-800",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > table:nth-child(1) > tbody:nth-child(2) > tr:nth-child(3) > td:nth-child(7) > button:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "0404ed5b",
+        "ea41d8b7",
+        "66cc456e",
+        "d415c6da",
+        "a91a7345",
+        "a5688acf",
+        "f1e35985",
+        "694cfec4",
+        "13bf1152",
+        "d4db78c7",
+        "7b0beb48",
+        "ec84fc34",
+        "51242572",
+        "453979a4",
+        "aa9a326b",
+        "e6d4ad0f",
+        "acce05b5",
+        "9488a7c7",
+        "54b00d82",
+        "198198af",
+        "eeb09149",
+        "5e4820db",
+        "f0ec4820",
+        "c1f2b390",
+        "3cd1773d",
+        "1c859967",
+        "e6a15d34",
+        "86eb63fc",
+        "88cf183d",
+        "f317c456",
+        "fc1c0bbd",
+        "7a832432"
+      ],
+      "locale": "en"
+    },
+    "delete-user": {
+      "captureVersion": 4,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Delete user",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "delete user",
+        "classTokens": [
+          "inline-flex",
+          "items-center",
+          "px-3",
+          "py-2",
+          "text-sm",
+          "font-medium",
+          "text-center",
+          "text-white",
+          "bg-red-600",
+          "rounded-lg",
+          "hover:bg-red-800",
+          "focus:ring-4",
+          "focus:ring-red-300",
+          "dark:focus:ring-red-900"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 2,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "tr.hover\\:bg-gray-100.dark\\:hover\\:bg-gray-700:nth-child(3) > td.p-4.space-x-2.whitespace-nowrap > button.inline-flex.items-center.px-3.py-2.text-sm.font-medium.text-center.text-white.bg-red-600.rounded-lg.hover\\:bg-red-800.focus\\:ring-4.focus\\:ring-red-300.dark\\:focus\\:ring-red-900",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > table:nth-child(1) > tbody:nth-child(2) > tr:nth-child(3) > td:nth-child(7) > button:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "994c2c95",
+        "0404ed5b",
+        "66cc456e",
+        "d415c6da",
+        "a5688acf",
+        "a91a7345",
+        "f1e35985",
+        "694cfec4",
+        "13bf1152",
+        "d4db78c7",
+        "7b0beb48",
+        "ec84fc34",
+        "51242572",
+        "453979a4",
+        "aa9a326b",
+        "e6d4ad0f",
+        "acce05b5",
+        "9488a7c7",
+        "54b00d82",
+        "198198af",
+        "eeb09149",
+        "5e4820db",
+        "f0ec4820",
+        "c1f2b390",
+        "3cd1773d",
+        "1c859967",
+        "e6a15d34",
+        "86eb63fc",
+        "88cf183d",
+        "f317c456",
+        "fc1c0bbd",
+        "7a832432"
+      ],
+      "locale": "en"
+    },
+    "previous": {
+      "captureVersion": 4,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Previous",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "previous",
+        "classTokens": [
+          "inline-flex",
+          "items-center",
+          "justify-center",
+          "flex-1",
+          "px-3",
+          "py-2",
+          "text-sm",
+          "font-medium",
+          "text-center",
+          "text-white",
+          "rounded-lg",
+          "bg-primary-700",
+          "hover:bg-primary-800",
+          "focus:ring-4",
+          "focus:ring-primary-300",
+          "dark:bg-primary-600",
+          "dark:hover:bg-primary-700",
+          "dark:focus:ring-primary-800"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 2,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "a.inline-flex.items-center.justify-center.flex-1.px-3.py-2.text-sm.font-medium.text-center.text-white.rounded-lg.bg-primary-700.hover\\:bg-primary-800.focus\\:ring-4.focus\\:ring-primary-300.dark\\:bg-primary-600.dark\\:hover\\:bg-primary-700.dark\\:focus\\:ring-primary-800:nth-child(1)",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(1) > div:nth-child(3) > div:nth-child(2) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "22c20b5c",
+        "a620d358",
+        "8cdf26f0",
+        "16b6b4f4",
+        "d1e7a26d",
+        "96bbc25d",
+        "994c2c95",
+        "0404ed5b",
+        "9afbcb21",
+        "ea41d8b7",
+        "83dcf7b0",
+        "d415c6da",
+        "a5688acf",
+        "023ab300",
+        "045a49ea",
+        "f1e35985",
+        "694cfec4",
+        "13bf1152",
+        "d4db78c7",
+        "7b0beb48",
+        "ec84fc34",
+        "51242572",
+        "453979a4",
+        "aa9a326b",
+        "e6d4ad0f",
+        "acce05b5",
+        "9488a7c7",
+        "54b00d82",
+        "198198af",
+        "eeb09149",
+        "5e4820db",
+        "f0ec4820"
+      ],
+      "locale": "en"
+    },
+    "next": {
+      "captureVersion": 4,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Next",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "next",
+        "classTokens": [
+          "inline-flex",
+          "items-center",
+          "justify-center",
+          "flex-1",
+          "px-3",
+          "py-2",
+          "text-sm",
+          "font-medium",
+          "text-center",
+          "text-white",
+          "rounded-lg",
+          "bg-primary-700",
+          "hover:bg-primary-800",
+          "focus:ring-4",
+          "focus:ring-primary-300",
+          "dark:bg-primary-600",
+          "dark:hover:bg-primary-700",
+          "dark:focus:ring-primary-800"
+        ],
+        "routePattern": "/tailwind-users/",
+        "row": {
+          "depth": 2,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "a.inline-flex.items-center.justify-center.flex-1.px-3.py-2.text-sm.font-medium.text-center.text-white.rounded-lg.bg-primary-700.hover\\:bg-primary-800.focus\\:ring-4.focus\\:ring-primary-300.dark\\:bg-primary-600.dark\\:hover\\:bg-primary-700.dark\\:focus\\:ring-primary-800:nth-child(2)",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(1) > div:nth-child(3) > div:nth-child(2) > a:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "8b15ae04",
+        "a620d358",
+        "8cdf26f0",
+        "16b6b4f4",
+        "d1e7a26d",
+        "96bbc25d",
+        "994c2c95",
+        "0404ed5b",
+        "9afbcb21",
+        "ea41d8b7",
+        "83dcf7b0",
+        "d415c6da",
+        "a5688acf",
+        "023ab300",
+        "045a49ea",
+        "f1e35985",
+        "694cfec4",
+        "13bf1152",
+        "d4db78c7",
+        "7b0beb48",
+        "ec84fc34",
+        "51242572",
+        "453979a4",
+        "aa9a326b",
+        "e6d4ad0f",
+        "acce05b5",
+        "9488a7c7",
+        "54b00d82",
+        "198198af",
+        "eeb09149",
+        "5e4820db",
+        "f0ec4820"
+      ],
+      "locale": "en"
+    }
+  }
+}

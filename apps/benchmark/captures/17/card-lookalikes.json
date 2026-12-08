@@ -1,0 +1,80 @@
+{
+  "page": "7fde605743d688e515c8aea23dc2fb86742b180d6ad1851517916787e9d2ebbd",
+  "steps": {
+    "title": {
+      "captureVersion": 17,
+      "signals": {
+        "role": "heading",
+        "accessibleName": "Team",
+        "containerChain": [
+          {
+            "role": "region",
+            "name": "Team"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "team",
+        "classTokens": ["card-title"],
+        "routePattern": "/card-lookalikes/",
+        "recordedSelectors": {
+          "css": "h2.card-title",
+          "positionalPath": "body > main:nth-child(1) > section:nth-child(2) > div:nth-child(1) > h2:nth-child(1)",
+          "xpath": "/html/body/main/section/div/h2"
+        }
+      },
+      "lookalikes": [
+        "35b186ae",
+        "ea478eb0",
+        "02b5e748",
+        "1f956879",
+        "d5d7a763",
+        "32aaa723",
+        "5c6ff1b2"
+      ],
+      "locale": "en"
+    },
+    "notifications": {
+      "captureVersion": 17,
+      "signals": {
+        "role": "button",
+        "containerChain": [
+          {
+            "role": "region",
+            "name": "Team"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["icon-btn"],
+        "routePattern": "/card-lookalikes/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "div.card-actions > button.icon-btn:nth-child(3)",
+          "positionalPath": "body > main:nth-child(1) > section:nth-child(2) > div:nth-child(1) > button:nth-child(3)",
+          "xpath": "/html/body/main/section/div/button[2]"
+        }
+      },
+      "lookalikes": [
+        "ea478eb0",
+        "4c76648d",
+        "32aaa723",
+        "5c6ff1b2",
+        "35b186ae",
+        "02b5e748",
+        "1f956879"
+      ],
+      "twins": 5,
+      "alikeTwins": {
+        "before": 1,
+        "count": 3
+      },
+      "locale": "en"
+    }
+  }
+}

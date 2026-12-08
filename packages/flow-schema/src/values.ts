@@ -1,0 +1,81 @@
+// The allowed values of every enum and literal in a flow, plus the signal
+// weights, as plain constants. This file imports nothing, so engine-core,
+// engine-web and the runtime import it as @odux/flow-schema/values and never
+// load Zod, which adds 93kb gzipped to a bundle: twice the runtime's
+// whole budget.
+//
+// The Zod schemas are built from these, and values.test.ts checks that every
+// enum and literal in flow.schema.json is covered. The runtime refuses a flow
+// by checking it against these constants instead of parsing it with Zod: the
+// API has already validated it on publish.
+
+/** The newest schemaVersion this package describes. A client refuses a flow that needs a newer one. */
+export const schemaVersion = 1;
+
+export const stepTypes = ["tooltip", "modal", "beacon"] as const;
+
+export const placements = ["top", "right", "bottom", "left"] as const;
+
+export const targetingRuleTypes = ["route", "user_attribute", "flow_completion"] as const;
+
+export const attributeOperators = ["equals", "not_equals"] as const;
+
+export const signalNames = [
+  "stableIds",
+  "role",
+  "accessibleName",
+  "icon",
+  "containerChain",
+  "textNormalized",
+  "classTokens",
+  "routePattern",
+  "excludedRoutes",
+  "routeTemplate",
+  "routeSample",
+  "statedRoute",
+  "recordedSelectors",
+  "row",
+] as const;
+
+export const weightClasses = [
+  "highest",
+  "high",
+  "medium",
+  "low",
+  "context_filter",
+  "unscored",
+] as const;
+
+/** How much each signal counts. The scorer in engine-core maps classes to numeric weights. */
+export const signalWeightClasses = {
+  stableIds: "highest",
+  role: "high",
+  accessibleName: "high",
+  icon: "high",
+  containerChain: "medium",
+  textNormalized: "medium",
+  classTokens: "low",
+  routePattern: "context_filter",
+  excludedRoutes: "context_filter",
+  routeTemplate: "context_filter",
+  routeSample: "context_filter",
+  statedRoute: "context_filter",
+  // Never scored. Resolution follows them only where it would otherwise
+  // show nothing, so it never misses what a selector finds.
+  recordedSelectors: "unscored",
+  // Never scored. Resolution reads it only before following a recorded
+  // selector, so it never follows one onto another record's row.
+  row: "unscored",
+} as const satisfies Record<(typeof signalNames)[number], (typeof weightClasses)[number]>;
+
+/**
+ * What the number a page writes on a row counts, so only numbers that count
+ * the same way are compared (signals.row.index):
+ * - `aria_rowindex`: the row's place in the whole grid, from 1, header rows
+ *   included, as grids such as MUI X's and AG Grid's write it.
+ * - `aria_posinset`: an item's place in its whole list, from 1.
+ * - `list_index`: the row's place in its whole list, from 0, as a
+ *   virtualized list writes it: `data-index` on web, which TanStack Virtual
+ *   and react-virtuoso write.
+ */
+export const rowIndexKinds = ["aria_rowindex", "aria_posinset", "list_index"] as const;

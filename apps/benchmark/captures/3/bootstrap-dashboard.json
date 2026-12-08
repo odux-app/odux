@@ -1,0 +1,579 @@
+{
+  "page": "69f2cb1005f3d5ced6d50d3cf7e987e35b8fa2eb0cdfa3e9d26b5f1e7e6682ec",
+  "steps": {
+    "orders": {
+      "captureVersion": 3,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Orders",
+        "textNormalized": "orders",
+        "classTokens": ["nav-link", "d-flex", "align-items-center", "gap-2"],
+        "ordinal": 0,
+        "routePattern": "/bootstrap-dashboard/",
+        "row": {
+          "depth": 1,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "li.nav-item:nth-child(2) > a.nav-link.d-flex.align-items-center.gap-2",
+          "positionalPath": "body > div:nth-child(5) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > ul:nth-child(1) > li:nth-child(2) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "8b444884",
+        "71f50fd8",
+        "2904a907",
+        "219fc7c1",
+        "01927065",
+        "5bcd5c41",
+        "2e07beb4",
+        "6b2e01d2",
+        "8ea30c64",
+        "671ffceb",
+        "ba5e2f7b",
+        "68cfa080",
+        "a708d2e7",
+        "5d7579c9",
+        "9daa6af8",
+        "bcd54550",
+        "fed4ff0e",
+        "f7356c4e",
+        "32aaa723",
+        "04e7c2a5",
+        "c367f7f0"
+      ],
+      "locale": "en"
+    },
+    "customers": {
+      "captureVersion": 3,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Customers",
+        "textNormalized": "customers",
+        "classTokens": ["nav-link", "d-flex", "align-items-center", "gap-2"],
+        "ordinal": 0,
+        "routePattern": "/bootstrap-dashboard/",
+        "row": {
+          "depth": 1,
+          "place": 3
+        },
+        "recordedSelectors": {
+          "css": "li.nav-item:nth-child(4) > a.nav-link.d-flex.align-items-center.gap-2",
+          "positionalPath": "body > div:nth-child(5) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > ul:nth-child(1) > li:nth-child(4) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "cb720410",
+        "4b9c6528",
+        "8b444884",
+        "b5bfe3ef",
+        "71f50fd8",
+        "219fc7c1",
+        "01927065",
+        "5bcd5c41",
+        "2e07beb4",
+        "6b2e01d2",
+        "8ea30c64",
+        "671ffceb",
+        "ba5e2f7b",
+        "68cfa080",
+        "a708d2e7",
+        "5d7579c9",
+        "9daa6af8",
+        "bcd54550",
+        "fed4ff0e",
+        "f7356c4e",
+        "32aaa723",
+        "04e7c2a5",
+        "c367f7f0"
+      ],
+      "locale": "en"
+    },
+    "add-report": {
+      "captureVersion": 3,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Add a new report",
+        "classTokens": ["link-secondary"],
+        "ordinal": 0,
+        "routePattern": "/bootstrap-dashboard/",
+        "row": {
+          "depth": 2,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "a.link-secondary",
+          "positionalPath": "body > div:nth-child(5) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > h6:nth-child(2) > a:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "219fc7c1",
+        "8b444884",
+        "b5bfe3ef",
+        "71f50fd8",
+        "2904a907",
+        "01927065",
+        "5bcd5c41",
+        "2e07beb4",
+        "6b2e01d2",
+        "8ea30c64",
+        "671ffceb",
+        "ba5e2f7b",
+        "5d7579c9",
+        "1b2e5773",
+        "bcd54550",
+        "fed4ff0e",
+        "9daa6af8",
+        "a708d2e7",
+        "f7356c4e",
+        "32aaa723",
+        "04e7c2a5",
+        "c367f7f0"
+      ],
+      "locale": "en"
+    },
+    "last-quarter": {
+      "captureVersion": 3,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Last quarter",
+        "textNormalized": "last quarter",
+        "classTokens": ["nav-link", "d-flex", "align-items-center", "gap-2"],
+        "ordinal": 0,
+        "routePattern": "/bootstrap-dashboard/",
+        "row": {
+          "depth": 1,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "ul.nav.flex-column.mb-auto:nth-child(3) > li.nav-item:nth-child(2) > a.nav-link.d-flex.align-items-center.gap-2",
+          "positionalPath": "body > div:nth-child(5) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > ul:nth-child(3) > li:nth-child(2) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "8b444884",
+        "b5bfe3ef",
+        "71f50fd8",
+        "2904a907",
+        "219fc7c1",
+        "01927065",
+        "5bcd5c41",
+        "6b2e01d2",
+        "8ea30c64",
+        "671ffceb",
+        "ba5e2f7b",
+        "68cfa080",
+        "a708d2e7",
+        "5d7579c9",
+        "04e7c2a5",
+        "bcd54550",
+        "fed4ff0e",
+        "9daa6af8",
+        "f7356c4e",
+        "32aaa723",
+        "c367f7f0"
+      ],
+      "locale": "en"
+    },
+    "settings": {
+      "captureVersion": 3,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Settings",
+        "textNormalized": "settings",
+        "classTokens": ["nav-link", "d-flex", "align-items-center", "gap-2"],
+        "ordinal": 0,
+        "routePattern": "/bootstrap-dashboard/",
+        "row": {
+          "depth": 2,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "ul.nav.flex-column.mb-auto:nth-child(5) > li.nav-item:nth-child(1) > a.nav-link.d-flex.align-items-center.gap-2",
+          "positionalPath": "body > div:nth-child(5) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > ul:nth-child(5) > li:nth-child(1) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "8b444884",
+        "b5bfe3ef",
+        "71f50fd8",
+        "2904a907",
+        "219fc7c1",
+        "01927065",
+        "5bcd5c41",
+        "2e07beb4",
+        "6b2e01d2",
+        "8ea30c64",
+        "ba5e2f7b",
+        "68cfa080",
+        "a708d2e7",
+        "04e7c2a5",
+        "5d7579c9",
+        "bcd54550",
+        "fed4ff0e",
+        "9daa6af8",
+        "f7356c4e",
+        "32aaa723",
+        "c367f7f0"
+      ],
+      "locale": "en"
+    },
+    "share": {
+      "captureVersion": 3,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Share",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "share",
+        "classTokens": ["btn", "btn-sm", "btn-outline-secondary"],
+        "ordinal": 0,
+        "routePattern": "/bootstrap-dashboard/",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "button.btn.btn-sm.btn-outline-secondary:nth-child(1)",
+          "positionalPath": "body > div:nth-child(5) > div:nth-child(1) > main:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > button:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "eaf00142",
+        "b6df56c6",
+        "7550eb84",
+        "84568943",
+        "de7951bb",
+        "d0902889",
+        "f7356c4e",
+        "32aaa723",
+        "f4f7c2eb",
+        "cb720410",
+        "ba4f45bb",
+        "d1186854",
+        "0fca9358",
+        "bd93c109",
+        "5884d98d",
+        "4b9c6528",
+        "e95f343f",
+        "23cd3539",
+        "6279ab65",
+        "058ac791",
+        "e5e29d77",
+        "b14666db",
+        "b7fc1a79",
+        "9dcb11d8",
+        "321d2f78",
+        "3eb29373",
+        "8d476914",
+        "9a3b7632",
+        "706307be",
+        "b2136b9c",
+        "b9ce05ce",
+        "88720196"
+      ],
+      "locale": "en"
+    },
+    "export": {
+      "captureVersion": 3,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Export",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "export",
+        "classTokens": ["btn", "btn-sm", "btn-outline-secondary"],
+        "ordinal": 1,
+        "routePattern": "/bootstrap-dashboard/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.btn.btn-sm.btn-outline-secondary:nth-child(2)",
+          "positionalPath": "body > div:nth-child(5) > div:nth-child(1) > main:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > button:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "37bcebe1",
+        "b6df56c6",
+        "7550eb84",
+        "84568943",
+        "de7951bb",
+        "d0902889",
+        "f7356c4e",
+        "32aaa723",
+        "f4f7c2eb",
+        "cb720410",
+        "ba4f45bb",
+        "d1186854",
+        "0fca9358",
+        "bd93c109",
+        "5884d98d",
+        "4b9c6528",
+        "e95f343f",
+        "23cd3539",
+        "6279ab65",
+        "058ac791",
+        "e5e29d77",
+        "b14666db",
+        "b7fc1a79",
+        "9dcb11d8",
+        "321d2f78",
+        "3eb29373",
+        "8d476914",
+        "9a3b7632",
+        "706307be",
+        "b2136b9c",
+        "b9ce05ce",
+        "88720196"
+      ],
+      "locale": "en"
+    },
+    "date-range": {
+      "captureVersion": 3,
+      "signals": {
+        "role": "button",
+        "accessibleName": "This week",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "this week",
+        "classTokens": [
+          "btn",
+          "btn-sm",
+          "btn-outline-secondary",
+          "dropdown-toggle",
+          "d-flex",
+          "align-items-center",
+          "gap-1"
+        ],
+        "ordinal": 0,
+        "routePattern": "/bootstrap-dashboard/",
+        "row": {
+          "depth": 2,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "button.btn.btn-sm.btn-outline-secondary.dropdown-toggle.d-flex.align-items-center.gap-1",
+          "positionalPath": "body > div:nth-child(5) > div:nth-child(1) > main:nth-child(2) > div:nth-child(1) > div:nth-child(2) > button:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "37bcebe1",
+        "eaf00142",
+        "de7951bb",
+        "84568943",
+        "d0902889",
+        "7550eb84",
+        "f7356c4e",
+        "32aaa723",
+        "f4f7c2eb",
+        "cb720410",
+        "ba4f45bb",
+        "d1186854",
+        "0fca9358",
+        "bd93c109",
+        "5884d98d",
+        "4b9c6528",
+        "e95f343f",
+        "23cd3539",
+        "6279ab65",
+        "058ac791",
+        "e5e29d77",
+        "b14666db",
+        "b7fc1a79",
+        "9dcb11d8",
+        "321d2f78",
+        "3eb29373",
+        "8d476914",
+        "9a3b7632",
+        "706307be",
+        "b2136b9c",
+        "b9ce05ce",
+        "88720196"
+      ],
+      "locale": "en"
+    },
+    "recipient": {
+      "captureVersion": 3,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "recipient-name"
+          }
+        ],
+        "role": "textbox",
+        "accessibleName": "Recipient:",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "dialog",
+            "name": "Share this dashboard"
+          }
+        ],
+        "classTokens": ["form-control"],
+        "ordinal": 0,
+        "routePattern": "/bootstrap-dashboard/",
+        "row": {
+          "depth": 3,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "#recipient-name",
+          "positionalPath": "body > div:nth-child(6) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > form:nth-child(1) > div:nth-child(1) > input:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "d24672f6",
+        "1def08b4",
+        "433d814b",
+        "2bc653ec",
+        "6aa56a6a",
+        "38f86083",
+        "373e3e00",
+        "5d646f53",
+        "6119cab5",
+        "af215960",
+        "041f62f6",
+        "3ba28d47"
+      ],
+      "locale": "en"
+    },
+    "message": {
+      "captureVersion": 3,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "message-text"
+          }
+        ],
+        "role": "textbox",
+        "accessibleName": "Message:",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "dialog",
+            "name": "Share this dashboard"
+          }
+        ],
+        "classTokens": ["form-control"],
+        "ordinal": 0,
+        "routePattern": "/bootstrap-dashboard/",
+        "row": {
+          "depth": 3,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "#message-text",
+          "positionalPath": "body > div:nth-child(6) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > form:nth-child(1) > div:nth-child(2) > textarea:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "7a35cc8e",
+        "3ba28d47",
+        "1def08b4",
+        "433d814b",
+        "2bc653ec",
+        "6aa56a6a",
+        "38f86083",
+        "373e3e00",
+        "5d646f53",
+        "6119cab5",
+        "af215960",
+        "041f62f6"
+      ],
+      "locale": "en"
+    },
+    "close": {
+      "captureVersion": 3,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Close",
+        "containerChain": [
+          {
+            "role": "dialog",
+            "name": "Share this dashboard"
+          }
+        ],
+        "textNormalized": "close",
+        "classTokens": ["btn", "btn-secondary"],
+        "ordinal": 0,
+        "routePattern": "/bootstrap-dashboard/",
+        "recordedSelectors": {
+          "css": "button.btn.btn-secondary",
+          "positionalPath": "body > div:nth-child(6) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > button:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "373e3e00",
+        "3ba28d47",
+        "af215960",
+        "2d60aba7",
+        "2bc653ec",
+        "6aa56a6a",
+        "38f86083",
+        "5d646f53",
+        "6119cab5",
+        "1def08b4",
+        "433d814b",
+        "7a35cc8e",
+        "d24672f6",
+        "c3b5e80b"
+      ],
+      "locale": "en"
+    },
+    "send": {
+      "captureVersion": 3,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Send message",
+        "containerChain": [
+          {
+            "role": "dialog",
+            "name": "Share this dashboard"
+          }
+        ],
+        "textNormalized": "send message",
+        "classTokens": ["btn", "btn-primary"],
+        "ordinal": 1,
+        "routePattern": "/bootstrap-dashboard/",
+        "recordedSelectors": {
+          "css": "button.btn.btn-primary",
+          "positionalPath": "body > div:nth-child(6) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > button:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "041f62f6",
+        "373e3e00",
+        "af215960",
+        "d24672f6",
+        "5d646f53",
+        "6119cab5",
+        "2d60aba7",
+        "2bc653ec",
+        "6aa56a6a",
+        "38f86083",
+        "1def08b4",
+        "433d814b",
+        "7a35cc8e",
+        "c3b5e80b"
+      ],
+      "locale": "en"
+    }
+  }
+}

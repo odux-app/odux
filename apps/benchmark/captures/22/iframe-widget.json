@@ -1,0 +1,78 @@
+{
+  "page": "812bc773957dcb5f7e8a051c51b44af06112fa3ab19ba81da661716b540a3089",
+  "steps": {
+    "expand": {
+      "captureVersion": 22,
+      "signals": {
+        "role": "button",
+        "icon": "2a7ca1de",
+        "containerChain": [
+          {
+            "role": "banner"
+          }
+        ],
+        "classTokens": ["icon-btn"],
+        "routePattern": "/iframe-widget/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.icon-btn:nth-child(3)",
+          "positionalPath": "body > header:nth-child(1) > button:nth-child(3)",
+          "xpath": "/html/body/header/button[2]",
+          "frames": ["iframe.support-widget"]
+        }
+      },
+      "lookalikes": [
+        "61a6bc81",
+        "c71cb242",
+        "7b2fa960",
+        "affa03d9",
+        "32aaa723",
+        "ecd6f9c4",
+        "362aacfa",
+        "a6bbd41d",
+        "12f57e57",
+        "8c12cbe1"
+      ],
+      "locale": "en"
+    },
+    "send": {
+      "captureVersion": 22,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Send",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "Message support"
+          }
+        ],
+        "textNormalized": "send",
+        "classTokens": ["btn", "btn-primary"],
+        "routePattern": "/iframe-widget/",
+        "recordedSelectors": {
+          "css": "button.btn.btn-primary",
+          "positionalPath": "body > form:nth-child(2) > button:nth-child(2)",
+          "xpath": "/html/body/form/button",
+          "frames": ["iframe.support-widget"]
+        }
+      },
+      "lookalikes": [
+        "12f57e57",
+        "61a6bc81",
+        "d556111f",
+        "fe6d1f4a",
+        "c71cb242",
+        "8c12cbe1",
+        "a6bbd41d",
+        "ecd6f9c4",
+        "362aacfa",
+        "affa03d9",
+        "32aaa723"
+      ],
+      "locale": "en"
+    }
+  }
+}

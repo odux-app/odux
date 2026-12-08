@@ -1,0 +1,73 @@
+{
+  "page": "2eb0a692b98742eb780e01b1ebd3641729712ce6116b409c812d5ab51aefdda4",
+  "steps": {
+    "search": {
+      "captureVersion": 14,
+      "signals": {
+        "role": "searchbox",
+        "accessibleName": "Search reports",
+        "containerChain": [
+          {
+            "role": "banner"
+          }
+        ],
+        "classTokens": ["topbar-search"],
+        "routePattern": "/header-twins/",
+        "recordedSelectors": {
+          "css": "input.topbar-search",
+          "positionalPath": "body > header:nth-child(1) > input:nth-child(2)",
+          "xpath": "/html/body/header/input"
+        }
+      },
+      "lookalikes": [
+        "821d0b05",
+        "d5d7a763",
+        "32aaa723",
+        "e0dafdfe",
+        "9a78a370",
+        "a3c1a25c",
+        "34c822d4",
+        "b45c67e0"
+      ],
+      "locale": "en"
+    },
+    "notifications": {
+      "captureVersion": 14,
+      "signals": {
+        "role": "button",
+        "containerChain": [
+          {
+            "role": "banner"
+          }
+        ],
+        "classTokens": ["icon-btn"],
+        "routePattern": "/header-twins/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.icon-btn:nth-child(4)",
+          "positionalPath": "body > header:nth-child(1) > button:nth-child(4)",
+          "xpath": "/html/body/header/button[2]"
+        }
+      },
+      "lookalikes": [
+        "821d0b05",
+        "e5b3e8ec",
+        "32aaa723",
+        "e0dafdfe",
+        "9a78a370",
+        "a3c1a25c",
+        "34c822d4",
+        "b45c67e0"
+      ],
+      "twins": 2,
+      "alikeTwins": {
+        "before": 1,
+        "count": 3
+      },
+      "locale": "en"
+    }
+  }
+}

@@ -1,0 +1,407 @@
+{
+  "page": "96ee46186baff3014fe8276d378417e092f436e708a6d2af3145ac94e4980d3c",
+  "steps": {
+    "browse": {
+      "captureVersion": 2,
+      "signals": {
+        "textNormalized": "browse",
+        "classTokens": ["item"],
+        "ordinal": 0,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "a.item:nth-child(1)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "0081a1aa",
+        "38c259e5",
+        "0c0ccac6",
+        "32aaa723",
+        "79a24aec",
+        "ee2f4f86",
+        "d84a90ab",
+        "ef358ab2",
+        "3df4eeb8",
+        "444eeab2",
+        "06cf5cff",
+        "322157f2",
+        "1a63df24",
+        "4b3c7c86",
+        "ed11ed26",
+        "828d0ee3",
+        "afc5c4a1",
+        "f6049bee",
+        "4f5460bf",
+        "88a3a470",
+        "f4743fd5",
+        "bafd8f04",
+        "3057450d",
+        "ef45f732",
+        "c1751e7e",
+        "922b1dd7",
+        "f561f9ea",
+        "d7b2af30",
+        "3c97761c",
+        "12fed32c"
+      ],
+      "locale": "en"
+    },
+    "help": {
+      "captureVersion": 2,
+      "signals": {
+        "textNormalized": "help",
+        "classTokens": ["item"],
+        "ordinal": 1,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "div.right.menu > a.item:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > a:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "0081a1aa",
+        "38c259e5",
+        "ee2f4f86",
+        "0c0ccac6",
+        "32aaa723",
+        "79a24aec",
+        "d84a90ab",
+        "ef358ab2",
+        "3df4eeb8",
+        "444eeab2",
+        "06cf5cff",
+        "322157f2",
+        "1a63df24",
+        "4b3c7c86",
+        "ed11ed26",
+        "828d0ee3",
+        "afc5c4a1",
+        "f6049bee",
+        "4f5460bf",
+        "88a3a470",
+        "f4743fd5",
+        "bafd8f04",
+        "3057450d",
+        "ef45f732",
+        "c1751e7e",
+        "922b1dd7",
+        "f561f9ea",
+        "d7b2af30",
+        "3c97761c",
+        "12fed32c"
+      ],
+      "locale": "en"
+    },
+    "inbox": {
+      "captureVersion": 2,
+      "signals": {
+        "textNormalized": "inbox 1",
+        "classTokens": ["teal", "item"],
+        "ordinal": 0,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "a.active.teal.item",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "f5f6d0c4",
+        "3df4eeb8",
+        "38c259e5",
+        "444eeab2",
+        "ef358ab2",
+        "79a24aec",
+        "d84a90ab",
+        "0c0ccac6",
+        "ee2f4f86",
+        "06cf5cff",
+        "322157f2",
+        "1a63df24",
+        "4b3c7c86",
+        "ed11ed26",
+        "828d0ee3",
+        "afc5c4a1",
+        "f6049bee",
+        "4f5460bf",
+        "88a3a470",
+        "f4743fd5",
+        "bafd8f04",
+        "3057450d",
+        "ef45f732",
+        "c1751e7e",
+        "922b1dd7",
+        "f561f9ea",
+        "d7b2af30",
+        "3c97761c",
+        "12fed32c",
+        "32aaa723"
+      ],
+      "locale": "en"
+    },
+    "spam": {
+      "captureVersion": 2,
+      "signals": {
+        "textNormalized": "spam 51",
+        "classTokens": ["item"],
+        "ordinal": 1,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "div.ui.vertical.menu:nth-child(1) > a.item:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > a:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "0081a1aa",
+        "38c259e5",
+        "3df4eeb8",
+        "ef358ab2",
+        "79a24aec",
+        "d84a90ab",
+        "0c0ccac6",
+        "ee2f4f86",
+        "444eeab2",
+        "06cf5cff",
+        "322157f2",
+        "1a63df24",
+        "4b3c7c86",
+        "ed11ed26",
+        "828d0ee3",
+        "afc5c4a1",
+        "f6049bee",
+        "4f5460bf",
+        "88a3a470",
+        "f4743fd5",
+        "bafd8f04",
+        "3057450d",
+        "ef45f732",
+        "c1751e7e",
+        "922b1dd7",
+        "f561f9ea",
+        "d7b2af30",
+        "3c97761c",
+        "12fed32c",
+        "32aaa723"
+      ],
+      "locale": "en"
+    },
+    "search-mail": {
+      "captureVersion": 2,
+      "signals": {
+        "role": "textbox",
+        "accessibleName": "Search mail...",
+        "ordinal": 0,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "input",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > input:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "ef358ab2",
+        "3df4eeb8",
+        "0081a1aa",
+        "444eeab2",
+        "f5f6d0c4",
+        "06cf5cff",
+        "322157f2",
+        "4b3c7c86",
+        "ed11ed26",
+        "38c259e5",
+        "828d0ee3"
+      ],
+      "locale": "en"
+    },
+    "settings": {
+      "captureVersion": 2,
+      "signals": {
+        "textNormalized": "settings",
+        "classTokens": ["item"],
+        "ordinal": 1,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "div.ui.secondary.vertical.menu > a.item:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > a:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "0081a1aa",
+        "38c259e5",
+        "ed11ed26",
+        "ef358ab2",
+        "79a24aec",
+        "d84a90ab",
+        "0c0ccac6",
+        "ee2f4f86",
+        "3df4eeb8",
+        "444eeab2",
+        "06cf5cff",
+        "322157f2",
+        "1a63df24",
+        "4b3c7c86",
+        "828d0ee3",
+        "afc5c4a1",
+        "f6049bee",
+        "4f5460bf",
+        "88a3a470",
+        "f4743fd5",
+        "bafd8f04",
+        "3057450d",
+        "ef45f732",
+        "c1751e7e",
+        "922b1dd7",
+        "f561f9ea",
+        "d7b2af30",
+        "3c97761c",
+        "12fed32c",
+        "32aaa723"
+      ],
+      "locale": "en"
+    },
+    "display-options": {
+      "captureVersion": 2,
+      "signals": {
+        "textNormalized": "display options",
+        "classTokens": ["ui", "dropdown", "item"],
+        "ordinal": 0,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "div.ui.dropdown.item",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3)"
+        }
+      },
+      "lookalikes": [
+        "ed11ed26",
+        "f5f6d0c4",
+        "79a24aec",
+        "d84a90ab",
+        "0c0ccac6",
+        "0081a1aa",
+        "06cf5cff",
+        "828d0ee3",
+        "88a3a470",
+        "ef358ab2",
+        "3df4eeb8",
+        "f6049bee",
+        "d7b2af30",
+        "322157f2",
+        "3c97761c",
+        "12fed32c",
+        "444eeab2",
+        "3057450d",
+        "ee2f4f86",
+        "1a63df24",
+        "4b3c7c86",
+        "afc5c4a1",
+        "4f5460bf",
+        "f4743fd5",
+        "bafd8f04",
+        "ef45f732",
+        "c1751e7e",
+        "922b1dd7",
+        "f561f9ea",
+        "32aaa723"
+      ],
+      "locale": "en"
+    },
+    "add-users": {
+      "captureVersion": 2,
+      "signals": {
+        "classTokens": ["ui", "icon", "button"],
+        "ordinal": 0,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "div.ui.icon.button",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "322157f2",
+        "3c97761c",
+        "12fed32c",
+        "79a24aec",
+        "0c0ccac6",
+        "d84a90ab",
+        "06cf5cff",
+        "4b3c7c86",
+        "828d0ee3",
+        "4f5460bf",
+        "88a3a470",
+        "3df4eeb8",
+        "38c259e5",
+        "d7b2af30",
+        "ed11ed26",
+        "444eeab2",
+        "3057450d",
+        "32aaa723",
+        "f5f6d0c4",
+        "ee2f4f86",
+        "ef358ab2",
+        "0081a1aa",
+        "1a63df24",
+        "afc5c4a1",
+        "f4743fd5",
+        "bafd8f04",
+        "ef45f732",
+        "c1751e7e",
+        "922b1dd7",
+        "f561f9ea"
+      ],
+      "locale": "en"
+    },
+    "approve": {
+      "captureVersion": 2,
+      "signals": {
+        "textNormalized": "approve",
+        "classTokens": ["ui", "basic", "green", "button"],
+        "ordinal": 0,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "div.card:nth-child(2) > div.extra.content > div.ui.two.buttons > div.ui.basic.green.button",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "d7b2af30",
+        "12fed32c",
+        "f561f9ea",
+        "88a3a470",
+        "3057450d",
+        "f4743fd5",
+        "bafd8f04",
+        "ef45f732",
+        "c1751e7e",
+        "922b1dd7",
+        "32aaa723"
+      ],
+      "locale": "en"
+    },
+    "decline": {
+      "captureVersion": 2,
+      "signals": {
+        "textNormalized": "decline",
+        "classTokens": ["ui", "basic", "red", "button"],
+        "ordinal": 1,
+        "routePattern": "/semantic-ui-inbox/",
+        "recordedSelectors": {
+          "css": "div.card:nth-child(2) > div.extra.content > div.ui.two.buttons > div.ui.basic.red.button",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "d7b2af30",
+        "3c97761c",
+        "f561f9ea",
+        "88a3a470",
+        "3057450d",
+        "f4743fd5",
+        "bafd8f04",
+        "ef45f732",
+        "c1751e7e",
+        "922b1dd7",
+        "32aaa723"
+      ],
+      "locale": "en"
+    }
+  }
+}

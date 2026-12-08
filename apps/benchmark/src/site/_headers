@@ -1,0 +1,12 @@
+# The results page's response headers on Cloudflare, which applies this file
+# to every file it serves from dist/site and doesn't serve the file itself
+# (ODUX-176). write-site.ts copies it there beside index.html.
+#
+# The page has no script, and its only style is style.css beside it, so it
+# needs nothing but its stylesheet: ODUX-62 checked it under the first two
+# directives. default-src doesn't cover the other three, and the page uses
+# none of them: no page may frame it, a <base> can't move its links, and it
+# has no form. headers.test.ts checks this policy.
+/*
+  Content-Security-Policy: default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+  X-Content-Type-Options: nosniff

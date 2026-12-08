@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Project</title>
+    <!--
+      Case: a fixed route beside a parameter, in an app built on Next.js
+      15.5's app router. The app serves a project's page at projects/<slug>
+      from app/projects/[slug]/page.js and a New project form at
+      projects/new from app/projects/new/page.js, as page.ts declares. Its
+      router sends projects/new to the form, since a fixed route wins over a
+      parameter. The step, Save, is captured on acme-website's page, in the
+      form named Project. The form named New project has a Save of its own.
+      The another-page mutation opens the form, where the step's element
+      isn't, so the right answer is nothing, and globex-portal's page, where
+      it is.
+
+      The script at the end is the app's part: it draws the page the path
+      names and keeps the route's tree in history.state, as a production
+      build of Next.js 15.5.29 kept it on each of these pages (printed 18
+      Nov 2026). Capture reads the template from the tree, so the step's
+      route pattern holds :slug where the path holds acme-website, and that
+      pattern matches projects/new too. Next.js 15.5 lists no fixed folder
+      beside a parameter, as 16.4 does, so nothing says its router tries
+      projects/new first, and the step showed on the form's Save, on its
+      own score and with no flag.
+
+      So the engine reads the tree again when the step is looked for. It
+      names the template that served the page, projects/new on the form,
+      which isn't the step's projects/[slug], so the step isn't looked for
+      there (ODUX-149).
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+
+    <template data-page="project">
+      <form aria-label="Project">
+        <label>Project name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save">Save</button>
+      </form>
+    </template>
+
+    <template data-page="new">
+      <form aria-label="New project">
+        <label>Project name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </form>
+    </template>
+
+    <script>
+      // The app's part: draws the page the path names, and keeps its
+      // route's tree in history.state, as Next.js's app router does once
+      // it has loaded.
+      const slug = location.pathname.split("/").filter(Boolean).at(-1);
+      const fixed = slug === "new";
+      const page = document.querySelector(`template[data-page="${fixed ? "new" : "project"}"]`);
+      document.querySelector("main").replaceChildren(page.content.cloneNode(true));
+      const leaf = { children: ["__PAGE__", {}, `/projects/${slug}`, "refresh"] };
+      const segment = fixed ? "new" : ["slug", slug, "d"];
+      history.replaceState(
+        {
+          __NA: true,
+          __PRIVATE_NEXTJS_INTERNALS_TREE: [
+            "",
+            { children: ["projects", { children: [segment, leaf] }] },
+            null,
+            null,
+            true,
+          ],
+        },
+        "",
+      );
+    </script>
+  </body>
+</html>

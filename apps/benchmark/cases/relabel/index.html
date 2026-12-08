@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Profile</title>
+    <!--
+      Case: a label a release rewords. The Profile form ends with Cancel and
+      Save, styled with Bootstrap's class names. The step is Save. The
+      relabel mutation rewords it to Save changes, as page.ts declares, and
+      leaves its classes and place as they are.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+      .btn {
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-secondary {
+        background: #e4e7eb;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <form aria-labelledby="profile-heading">
+        <h1 id="profile-heading">Profile</h1>
+        <label>Full name <input type="text" value="Dana Kim" /></label>
+        <label>Job title <input type="text" value="Operations lead" /></label>
+        <div class="actions">
+          <button class="btn btn-secondary" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit" data-bench-step="save">Save</button>
+        </div>
+      </form>
+    </main>
+  </body>
+</html>

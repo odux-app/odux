@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Reports</title>
+    <!--
+      Case: buttons that sit in no rows and differ only by their icons. The
+      page header's three icon buttons, help, notifications and settings,
+      share one class and draw their icons with SVG images. Until the
+      engine read an image's icon (ODUX-123), nothing told them apart, so
+      they were twins and the bell was told by its number among them
+      (ODUX-134). Now each is told by its icon. The step is notifications,
+      the second. The
+      search field before them is a step too, so that the remove mutation
+      takes it away: a release that moves search into a command palette.
+      Each selector that counts every child then finds settings in the
+      bell's place.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 8px 24px;
+        border-bottom: 1px solid #e4e7eb;
+      }
+      .topbar-title {
+        flex: 1;
+        font-weight: 600;
+      }
+      .topbar-search {
+        width: 220px;
+        margin-right: 8px;
+        padding: 6px 10px;
+        border: 1px solid #cbd2d9;
+        border-radius: 6px;
+        font: inherit;
+      }
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+      }
+      main {
+        padding: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <span class="topbar-title">Reports</span>
+      <input
+        class="topbar-search"
+        type="search"
+        placeholder="Search reports"
+        aria-label="Search reports"
+        data-bench-step="search"
+      />
+      <button class="icon-btn" type="button">
+        <img
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%2352606d' stroke-width='2'/%3E%3Cpath d='M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.7M12 17v.5' fill='none' stroke='%2352606d' stroke-width='2'/%3E%3C/svg%3E"
+          width="20"
+          height="20"
+          alt=""
+        />
+      </button>
+      <button class="icon-btn" type="button" data-bench-step="notifications">
+        <img
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 17V11a6 6 0 0 1 12 0v6l2 2H4z' fill='%2352606d'/%3E%3Ccircle cx='12' cy='21' r='2' fill='%2352606d'/%3E%3C/svg%3E"
+          width="20"
+          height="20"
+          alt=""
+        />
+      </button>
+      <button class="icon-btn" type="button">
+        <img
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='4' fill='none' stroke='%2352606d' stroke-width='2'/%3E%3Cpath d='M12 2v4M12 18v4M2 12h4M18 12h4' stroke='%2352606d' stroke-width='2'/%3E%3C/svg%3E"
+          width="20"
+          height="20"
+          alt=""
+        />
+      </button>
+    </header>
+    <main>
+      <h1>Monthly revenue</h1>
+      <p>Revenue for October 2026 was €48,210, up 6% on September.</p>
+    </main>
+  </body>
+</html>

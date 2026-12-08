@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gallery</title>
+    <!--
+      Case: the home page of an app routed by path that opens an overlay
+      under a hash that reads like a route. It is hash-overlay's gallery as
+      the home page of an app built on Next.js 15.5's app router, from
+      app/page.js, served below the folder as Next.js's basePath. Each
+      photo opens in a dialog at #/photo/<number>, so the browser's back
+      button closes it. The app also serves an Albums page at albums, from
+      app/albums/page.js, with an Upload photo of its own.
+
+      The step is Upload photo, captured with no photo open. The
+      another-page mutation opens the page at #/photo/3, as page.ts
+      declares, where the step's element is still on the page beside the
+      dialog, so it is the right answer, and Albums, where it isn't.
+
+      The script at the end is the app's part: it draws the page the path
+      names, keeps the route's tree in history.state as a production build
+      of Next.js 15.5.29 kept it (printed 18 Nov 2026), and shows the photo
+      the hash names in the dialog.
+
+      A hash that starts #/ is a route to the engine, as it is in an app
+      that routes in the hash. On another page Next.js's template fits the
+      path and the step's pattern ends #/*, so an open photo changes
+      nothing (ODUX-127). The home page's template is /, which says nothing
+      of the path, so it was passed over and the pattern had no #/*: with a
+      photo open the step showed nothing, where a selector finds it.
+
+      So capture reads how the router routes. Next.js routes only by path,
+      so the home page's pattern ends #/* too. The home page of an app that
+      routes in the hash has the same template, and there the pattern stays
+      as it was (ODUX-141).
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      header,
+      main {
+        padding: 24px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      ul {
+        display: flex;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .btn {
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+      dialog {
+        top: 96px;
+        padding: 24px;
+        border: 1px solid #cbd2d9;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <template data-page="gallery">
+      <header>
+        <h1>Gallery</h1>
+        <button class="btn btn-primary" type="button" data-bench-step="upload-photo">
+          Upload photo
+        </button>
+      </header>
+      <main>
+        <ul>
+          <li><a href="#/photo/1">Harbour at dawn</a></li>
+          <li><a href="#/photo/2">Market stalls</a></li>
+          <li><a href="#/photo/3">Tram in the rain</a></li>
+        </ul>
+      </main>
+      <dialog aria-labelledby="photo-title">
+        <h2 id="photo-title"></h2>
+        <a href="#">Close</a>
+      </dialog>
+    </template>
+
+    <template data-page="albums">
+      <header>
+        <h1>Albums</h1>
+        <button class="btn btn-primary" type="button">Upload photo</button>
+      </header>
+      <main>
+        <ul>
+          <li>City</li>
+          <li>Coast</li>
+        </ul>
+      </main>
+    </template>
+
+    <script>
+      // The app's part: draws the page the path names and keeps its
+      // route's tree in history.state, as Next.js's app router does once
+      // it has loaded, then shows the photo the hash names in the dialog,
+      // and closes it otherwise.
+      const albums = location.pathname.split("/").filter(Boolean).at(-1) === "albums";
+      const page = document.querySelector(`template[data-page="${albums ? "albums" : "gallery"}"]`);
+      document.querySelector("#app").replaceChildren(page.content.cloneNode(true));
+      const tree = albums
+        ? ["", { children: ["albums", { children: ["__PAGE__", {}, "/albums", "refresh"] }] }]
+        : ["", { children: ["__PAGE__", {}, "/", "refresh"] }];
+      history.replaceState(
+        { __NA: true, __PRIVATE_NEXTJS_INTERNALS_TREE: [...tree, null, null, true] },
+        "",
+      );
+      const draw = () => {
+        const dialog = document.querySelector("dialog");
+        if (!dialog) return;
+        const photo = document.querySelector(`a[href="${location.hash}"]`);
+        dialog.open = location.hash.startsWith("#/photo/");
+        document.querySelector("#photo-title").textContent = photo?.textContent ?? "";
+      };
+      addEventListener("hashchange", draw);
+      draw();
+    </script>
+  </body>
+</html>

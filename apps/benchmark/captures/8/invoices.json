@@ -1,0 +1,427 @@
+{
+  "page": "12029e38a42c289735a1a23f41be7a51cb799e23c12120856665d33a40a9be8a",
+  "steps": {
+    "customers": {
+      "captureVersion": 8,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Customers",
+        "containerChain": [
+          {
+            "role": "navigation",
+            "name": "Main"
+          },
+          {
+            "role": "banner"
+          }
+        ],
+        "textNormalized": "customers",
+        "classTokens": ["nav-link"],
+        "routePattern": "/invoices/",
+        "row": {
+          "depth": 0,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "a.nav-link:nth-child(3)",
+          "positionalPath": "body > header:nth-child(1) > nav:nth-child(2) > a:nth-child(3)"
+        }
+      },
+      "lookalikes": [
+        "07d9d813",
+        "e0e5e37f",
+        "b4f2e7d2",
+        "4b9c6528",
+        "5b8624ab",
+        "aeadf5a7",
+        "43510ad3",
+        "b8cfd512",
+        "3e55f654",
+        "32aaa723",
+        "d41f62fd",
+        "4ede7292",
+        "3eabaa83",
+        "ea5aa148",
+        "aa38d8c6",
+        "a3213bb0",
+        "e45be257",
+        "a002ba4f",
+        "e60c2b27",
+        "c3fe5fd6",
+        "9cc1aa40",
+        "cba78113",
+        "fad8a386",
+        "11e4197d",
+        "c74702de",
+        "b23d7667",
+        "56629928",
+        "a1a6d7be",
+        "80b2a018",
+        "5262a189",
+        "743f048f",
+        "5cbe892e"
+      ],
+      "locale": "en"
+    },
+    "help": {
+      "captureVersion": 8,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Help",
+        "containerChain": [
+          {
+            "role": "banner"
+          }
+        ],
+        "textNormalized": "?",
+        "classTokens": ["icon-button"],
+        "routePattern": "/invoices/",
+        "recordedSelectors": {
+          "css": "button.icon-button",
+          "positionalPath": "body > header:nth-child(1) > button:nth-child(3)"
+        }
+      },
+      "lookalikes": [
+        "3e55f654",
+        "e60c2b27",
+        "c3fe5fd6",
+        "5b8624ab",
+        "43510ad3",
+        "32aaa723",
+        "07d9d813",
+        "e0e5e37f",
+        "a7256224",
+        "b4f2e7d2",
+        "aa38d8c6",
+        "3eabaa83",
+        "a3213bb0",
+        "e45be257",
+        "a002ba4f",
+        "aeadf5a7",
+        "9cc1aa40",
+        "cba78113",
+        "fad8a386",
+        "11e4197d",
+        "c74702de",
+        "ea5aa148",
+        "d41f62fd",
+        "4ede7292",
+        "b23d7667",
+        "4b9c6528",
+        "56629928",
+        "a1a6d7be",
+        "80b2a018",
+        "5262a189",
+        "743f048f",
+        "5cbe892e"
+      ],
+      "locale": "en"
+    },
+    "export": {
+      "captureVersion": 8,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Export invoices",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "export invoices",
+        "classTokens": ["btn"],
+        "routePattern": "/invoices/",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "button.btn:nth-child(1)",
+          "positionalPath": "body > main:nth-child(2) > div:nth-child(2) > button:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "c3fe5fd6",
+        "b8cfd512",
+        "e45be257",
+        "aeadf5a7",
+        "a002ba4f",
+        "9cc1aa40",
+        "fad8a386",
+        "e0e5e37f",
+        "ea5aa148",
+        "d41f62fd",
+        "4ede7292",
+        "b23d7667",
+        "4b9c6528",
+        "56629928",
+        "a1a6d7be",
+        "80b2a018",
+        "5262a189",
+        "743f048f",
+        "5cbe892e",
+        "3f984fc0",
+        "5d173f21",
+        "6b754223",
+        "343c6138",
+        "1deb419a",
+        "5e248f0b",
+        "e53cca53",
+        "cff9a30b",
+        "343a22a1",
+        "1b8eed1c",
+        "0350d2ae",
+        "cba78113",
+        "11e4197d"
+      ],
+      "locale": "en"
+    },
+    "import": {
+      "captureVersion": 8,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Import invoices",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "import invoices",
+        "classTokens": ["btn"],
+        "routePattern": "/invoices/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.btn:nth-child(2)",
+          "positionalPath": "body > main:nth-child(2) > div:nth-child(2) > button:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "e60c2b27",
+        "b8cfd512",
+        "e45be257",
+        "aeadf5a7",
+        "a002ba4f",
+        "9cc1aa40",
+        "fad8a386",
+        "e0e5e37f",
+        "ea5aa148",
+        "d41f62fd",
+        "4ede7292",
+        "b23d7667",
+        "4b9c6528",
+        "56629928",
+        "a1a6d7be",
+        "80b2a018",
+        "5262a189",
+        "743f048f",
+        "5cbe892e",
+        "3f984fc0",
+        "5d173f21",
+        "6b754223",
+        "343c6138",
+        "1deb419a",
+        "5e248f0b",
+        "e53cca53",
+        "cff9a30b",
+        "343a22a1",
+        "1b8eed1c",
+        "0350d2ae",
+        "cba78113",
+        "11e4197d"
+      ],
+      "locale": "en"
+    },
+    "new-invoice": {
+      "captureVersion": 8,
+      "signals": {
+        "role": "link",
+        "accessibleName": "New invoice",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "new invoice",
+        "classTokens": ["btn", "btn-primary"],
+        "routePattern": "/invoices/",
+        "recordedSelectors": {
+          "css": "a.btn.btn-primary",
+          "positionalPath": "body > main:nth-child(2) > div:nth-child(2) > a:nth-child(3)"
+        }
+      },
+      "lookalikes": [
+        "e0e5e37f",
+        "5b8624ab",
+        "07d9d813",
+        "a7256224",
+        "b4f2e7d2",
+        "e45be257",
+        "e60c2b27",
+        "c3fe5fd6",
+        "a002ba4f",
+        "9cc1aa40",
+        "fad8a386",
+        "ea5aa148",
+        "d41f62fd",
+        "4ede7292",
+        "b23d7667",
+        "4b9c6528",
+        "56629928",
+        "a1a6d7be",
+        "80b2a018",
+        "5262a189",
+        "743f048f",
+        "5cbe892e",
+        "3f984fc0",
+        "5d173f21",
+        "6b754223",
+        "343c6138",
+        "1deb419a",
+        "5e248f0b",
+        "e53cca53",
+        "cff9a30b",
+        "343a22a1",
+        "1b8eed1c"
+      ],
+      "locale": "en"
+    },
+    "search": {
+      "captureVersion": 8,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "data-testid",
+            "value": "invoice-search"
+          },
+          {
+            "attribute": "name",
+            "value": "q"
+          }
+        ],
+        "role": "searchbox",
+        "accessibleName": "Search invoices",
+        "containerChain": [
+          {
+            "role": "search",
+            "name": "Filter invoices"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/invoices/",
+        "row": {
+          "depth": 1,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "input",
+          "positionalPath": "body > main:nth-child(2) > form:nth-child(3) > label:nth-child(1) > input:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "e45be257",
+        "a002ba4f",
+        "e60c2b27",
+        "c3fe5fd6",
+        "aeadf5a7",
+        "9cc1aa40",
+        "cba78113",
+        "11e4197d",
+        "c74702de",
+        "e0e5e37f",
+        "ea5aa148",
+        "d41f62fd",
+        "4ede7292",
+        "b23d7667",
+        "4b9c6528",
+        "56629928",
+        "a1a6d7be",
+        "80b2a018",
+        "5262a189",
+        "743f048f",
+        "5cbe892e",
+        "3f984fc0",
+        "5d173f21",
+        "6b754223",
+        "343c6138",
+        "1deb419a",
+        "5e248f0b",
+        "e53cca53",
+        "cff9a30b",
+        "343a22a1",
+        "1b8eed1c",
+        "0350d2ae"
+      ],
+      "locale": "en"
+    },
+    "status": {
+      "captureVersion": 8,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "status"
+          },
+          {
+            "attribute": "name",
+            "value": "status"
+          }
+        ],
+        "role": "combobox",
+        "accessibleName": "Status",
+        "containerChain": [
+          {
+            "role": "search",
+            "name": "Filter invoices"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/invoices/",
+        "recordedSelectors": {
+          "css": "#status",
+          "positionalPath": "body > main:nth-child(2) > form:nth-child(3) > select:nth-child(3)"
+        }
+      },
+      "lookalikes": [
+        "a1a6d7be",
+        "cba78113",
+        "fad8a386",
+        "11e4197d",
+        "e45be257",
+        "a002ba4f",
+        "e60c2b27",
+        "c3fe5fd6",
+        "aeadf5a7",
+        "9cc1aa40",
+        "ea5aa148",
+        "d41f62fd",
+        "4ede7292",
+        "b23d7667",
+        "4b9c6528",
+        "56629928",
+        "80b2a018",
+        "5262a189",
+        "743f048f",
+        "5cbe892e",
+        "3f984fc0",
+        "5d173f21",
+        "6b754223",
+        "343c6138",
+        "1deb419a",
+        "5e248f0b",
+        "e53cca53",
+        "cff9a30b",
+        "343a22a1",
+        "1b8eed1c",
+        "0350d2ae",
+        "aa38d8c6"
+      ],
+      "locale": "en"
+    }
+  }
+}

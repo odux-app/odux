@@ -1,0 +1,16 @@
+pnpm-lock.yaml
+# Prose is written by hand, often outside the editor; leave it as written.
+*.md
+# Generated, and compared byte for byte by a snapshot test.
+packages/flow-schema/flow.schema.json
+# Copied from upstream byte for byte, so each can be diffed against its release.
+apps/benchmark/fixtures/*/vendor/
+# Formatted with Prettier once, then each email's teaser put back as React
+# rendered it. The teasers are white-space: break-spaces, so the spaces and
+# line breaks in their text show on screen, and Prettier's reflow would move
+# them.
+apps/benchmark/fixtures/shadcn-inbox/index.html
+# A product's own install snippet, copied from its repo byte for byte.
+apps/benchmark/products/*/loader.js
+# Selenium IDE's recorder, copied from its release byte for byte.
+apps/benchmark/vendor/

@@ -1,0 +1,64 @@
+[
+  {
+    "case": "rc-tabs numbers each tab list, so the second list's ids depend on how many rendered first",
+    "source": "rc-tabs@15.7.0 on react-dom@19.3.1",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "rc-tabs-0-tab-1",
+      "rc-tabs-0-tab-2",
+      "rc-tabs-0-more",
+      "rc-tabs-0-panel-1",
+      "rc-tabs-1-tab-1",
+      "rc-tabs-1-tab-2",
+      "rc-tabs-1-more",
+      "rc-tabs-1-panel-1"
+    ]
+  },
+  {
+    "case": "@rc-component/tabs, which antd 6 renders its Tabs with, does the same; only the tab's key is the developer's",
+    "source": "@rc-component/tabs@2.1.0 on react-dom@19.3.1",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "rc-tabs-0-tab-profile",
+      "rc-tabs-0-tab-billing",
+      "rc-tabs-0-more",
+      "rc-tabs-0-panel-profile",
+      "rc-tabs-1-tab-profile",
+      "rc-tabs-1-tab-billing",
+      "rc-tabs-1-more",
+      "rc-tabs-1-panel-profile"
+    ]
+  },
+  {
+    "case": "Its rc-tabs-* class names are stable",
+    "source": "rc-tabs@15.7.0 and @rc-component/tabs@2.1.0 on react-dom@19.3.1",
+    "expect": "stable",
+    "on": "class",
+    "tokens": [
+      "rc-tabs",
+      "rc-tabs-top",
+      "rc-tabs-nav",
+      "rc-tabs-nav-wrap",
+      "rc-tabs-nav-list",
+      "rc-tabs-tab",
+      "rc-tabs-tab-active",
+      "rc-tabs-tab-btn",
+      "rc-tabs-ink-bar",
+      "rc-tabs-ink-bar-animated",
+      "rc-tabs-nav-operations",
+      "rc-tabs-nav-operations-hidden",
+      "rc-tabs-nav-more",
+      "rc-tabs-content-holder",
+      "rc-tabs-content",
+      "rc-tabs-content-top",
+      "rc-tabs-tabpane",
+      "rc-tabs-tabpane-active",
+      "rc-tabs-body-holder",
+      "rc-tabs-body",
+      "rc-tabs-body-top",
+      "rc-tabs-content-active"
+    ]
+  }
+]

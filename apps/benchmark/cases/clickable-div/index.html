@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Documents</title>
+    <!--
+      Case: a clickable <div> with text and no role, accessible name or
+      stable id, as legacy apps build their buttons. The toolbar's three
+      actions are divs that share one class, tb-item. The step is Export.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .tb-item {
+        padding: 6px 12px;
+        border: 1px solid #cbd2d9;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      td {
+        padding: 6px 16px 6px 0;
+        border-bottom: 1px solid #e4e7eb;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Documents</h1>
+      <div class="toolbar">
+        <div class="tb-item" data-bench-step="export">Export</div>
+        <div class="tb-item">Import</div>
+        <div class="tb-item">Archive</div>
+      </div>
+      <table>
+        <tr>
+          <td>Supplier agreement 2026.pdf</td>
+          <td>12 Oct 2026</td>
+        </tr>
+        <tr>
+          <td>Board minutes, September.docx</td>
+          <td>3 Oct 2026</td>
+        </tr>
+        <tr>
+          <td>Office lease renewal.pdf</td>
+          <td>28 Sep 2026</td>
+        </tr>
+      </table>
+    </main>
+  </body>
+</html>

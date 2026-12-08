@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Settings</title>
+    <!--
+      Case: two tab lists that share a tab's name, told apart only by the
+      named section each sits in. An antd settings page shows each group of
+      settings in a <section> named by its heading, which makes it a region
+      landmark, and each group's tabs with antd's Tabs. The step is the
+      Billing tab in the section named Account, captured on release 1,
+      where that is the page's only tab list.
+
+      The another-page mutation loads the page as later releases draw it,
+      as page.ts declares. The query only says which release draws the
+      page: the app serves every release at the same URL.
+      - Release 2 adds a section named Workspace above Account, with a
+        Billing tab of its own. The step's tab is still there. The two
+        tabs scored within the margin of each other, so the engine followed
+        the recorded selector, flagged, and found Workspace's tab, as every
+        selector did, silently. Fixed by ODUX-67: Workspace's tab sits in
+        none of the step's named sections while Account's still does, so
+        it isn't the runner-up, and the step shows with no flag.
+      - Release 3 adds Workspace and removes Account. The step's tab is
+        gone, so the right answer is nothing, though Workspace's Billing
+        reads the same. Every engine showed Workspace's tab with no flag.
+        Since ODUX-67 a best candidate in none of the step's named sections
+        isn't taken on its score, and ours shows it flagged, by the
+        recorded selector.
+      - Release 4 renames Account to Your account. The step's tab is still
+        there, and shows flagged since ODUX-67, for the same reason: nothing
+        on the page tells a renamed section from another one. That flag is
+        the rule's cost.
+
+      Account renamed and Workspace added in one release leaves neither tab
+      in the step's section, so they tie. It is a known limit, which no
+      fixture shows, so no release here draws it.
+
+      Workspace's Billing tab looks exactly as the step's does: the same
+      role, name, text and classes, and the same unnamed <main> around it.
+      Only the section's name differs. antd numbers each Tabs it renders in
+      page order (rc-tabs-0, rc-tabs-1), so once Workspace is added above,
+      Account's ids move to rc-tabs-1 and Workspace's take rc-tabs-0: a
+      selector recorded by id finds Workspace's Billing. Capture rejects
+      the counter ids (entropy.ts), so they aren't the step's stable id.
+
+      The script at the end is the app's part: it draws the sections the
+      release has, and numbers the tab lists in the order it draws them,
+      as antd does.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5715 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        color: rgba(0, 0, 0, 0.88);
+        background: #f5f5f5;
+      }
+      main {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        max-width: 720px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 600;
+      }
+      section {
+        background: #fff;
+        border-radius: 8px;
+        padding: 16px 24px;
+      }
+      .ant-typography {
+        margin: 0 0 8px;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .ant-tabs-nav {
+        display: flex;
+        border-bottom: 1px solid rgba(5, 5, 5, 0.06);
+        margin-bottom: 16px;
+      }
+      .ant-tabs-nav-wrap {
+        flex: auto;
+        overflow: hidden;
+      }
+      .ant-tabs-nav-list {
+        display: flex;
+        position: relative;
+      }
+      .ant-tabs-tab {
+        padding: 12px 0;
+        cursor: pointer;
+      }
+      .ant-tabs-tab + .ant-tabs-tab {
+        margin-left: 32px;
+      }
+      .ant-tabs-tab-active .ant-tabs-tab-btn {
+        color: #1677ff;
+      }
+      .ant-tabs-nav-operations-hidden {
+        position: absolute;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .ant-tabs-nav-more {
+        border: 0;
+        background: transparent;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Settings</h1>
+    </main>
+    <template data-section="workspace">
+      <section aria-labelledby="workspace-title">
+        <h4 class="ant-typography css-1v5z42l" id="workspace-title">Workspace</h4>
+        <div class="ant-tabs ant-tabs-top css-1v5z42l">
+          <div role="tablist" aria-orientation="horizontal" class="ant-tabs-nav">
+            <div class="ant-tabs-nav-wrap">
+              <div class="ant-tabs-nav-list" style="transform: translate(0px, 0px)">
+                <div data-node-key="general" class="ant-tabs-tab ant-tabs-tab-active">
+                  <div
+                    role="tab"
+                    aria-selected="true"
+                    class="ant-tabs-tab-btn"
+                    tabindex="0"
+                    data-tab="general"
+                  >
+                    General
+                  </div>
+                </div>
+                <div data-node-key="members" class="ant-tabs-tab">
+                  <div
+                    role="tab"
+                    aria-selected="false"
+                    class="ant-tabs-tab-btn"
+                    tabindex="-1"
+                    data-tab="members"
+                  >
+                    Members
+                  </div>
+                </div>
+                <div data-node-key="billing" class="ant-tabs-tab">
+                  <div
+                    role="tab"
+                    aria-selected="false"
+                    class="ant-tabs-tab-btn"
+                    tabindex="-1"
+                    data-tab="billing"
+                  >
+                    Billing
+                  </div>
+                </div>
+                <div class="ant-tabs-ink-bar ant-tabs-ink-bar-animated"></div>
+              </div>
+            </div>
+            <div class="ant-tabs-nav-operations ant-tabs-nav-operations-hidden">
+              <button
+                type="button"
+                class="ant-tabs-nav-more"
+                tabindex="-1"
+                aria-hidden="true"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                data-more
+              >
+                …
+              </button>
+            </div>
+          </div>
+          <div class="ant-tabs-content-holder">
+            <div class="ant-tabs-content ant-tabs-content-top">
+              <div
+                role="tabpanel"
+                tabindex="0"
+                aria-hidden="false"
+                class="ant-tabs-tabpane ant-tabs-tabpane-active"
+                data-panel="general"
+              >
+                The workspace's name, URL and logo.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </template>
+    <template data-section="account">
+      <section aria-labelledby="account-title">
+        <h4 class="ant-typography css-1v5z42l" id="account-title">Account</h4>
+        <div class="ant-tabs ant-tabs-top css-1v5z42l">
+          <div role="tablist" aria-orientation="horizontal" class="ant-tabs-nav">
+            <div class="ant-tabs-nav-wrap">
+              <div class="ant-tabs-nav-list" style="transform: translate(0px, 0px)">
+                <div data-node-key="profile" class="ant-tabs-tab ant-tabs-tab-active">
+                  <div
+                    role="tab"
+                    aria-selected="true"
+                    class="ant-tabs-tab-btn"
+                    tabindex="0"
+                    data-tab="profile"
+                  >
+                    Profile
+                  </div>
+                </div>
+                <div data-node-key="billing" class="ant-tabs-tab">
+                  <div
+                    role="tab"
+                    aria-selected="false"
+                    class="ant-tabs-tab-btn"
+                    tabindex="-1"
+                    data-tab="billing"
+                    data-bench-step="billing"
+                  >
+                    Billing
+                  </div>
+                </div>
+                <div data-node-key="security" class="ant-tabs-tab">
+                  <div
+                    role="tab"
+                    aria-selected="false"
+                    class="ant-tabs-tab-btn"
+                    tabindex="-1"
+                    data-tab="security"
+                  >
+                    Security
+                  </div>
+                </div>
+                <div class="ant-tabs-ink-bar ant-tabs-ink-bar-animated"></div>
+              </div>
+            </div>
+            <div class="ant-tabs-nav-operations ant-tabs-nav-operations-hidden">
+              <button
+                type="button"
+                class="ant-tabs-nav-more"
+                tabindex="-1"
+                aria-hidden="true"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                data-more
+              >
+                …
+              </button>
+            </div>
+          </div>
+          <div class="ant-tabs-content-holder">
+            <div class="ant-tabs-content ant-tabs-content-top">
+              <div
+                role="tabpanel"
+                tabindex="0"
+                aria-hidden="false"
+                class="ant-tabs-tabpane ant-tabs-tabpane-active"
+                data-panel="profile"
+              >
+                Your name, email and photo.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </template>
+    <script>
+      // The app's part: draws the sections the release has, in order, and
+      // numbers each tab list as antd's Tabs does, in the order it renders.
+      const release = Number(new URLSearchParams(location.search).get("release") ?? "1");
+      const sections = [
+        ...(release === 2 || release === 3 ? ["workspace"] : []),
+        ...(release === 3 ? [] : ["account"]),
+      ];
+      const main = document.querySelector("main");
+      for (const [index, name] of sections.entries()) {
+        const section = document
+          .querySelector(`template[data-section="${name}"]`)
+          .content.cloneNode(true);
+        if (name === "account" && release >= 4) {
+          section.querySelector("#account-title").textContent = "Your account";
+        }
+        const id = `rc-tabs-${index}`;
+        for (const tab of section.querySelectorAll("[data-tab]")) {
+          tab.id = `${id}-tab-${tab.dataset.tab}`;
+          tab.setAttribute("aria-controls", `${id}-panel-${tab.dataset.tab}`);
+          tab.removeAttribute("data-tab");
+        }
+        for (const panel of section.querySelectorAll("[data-panel]")) {
+          panel.id = `${id}-panel-${panel.dataset.panel}`;
+          panel.setAttribute("aria-labelledby", `${id}-tab-${panel.dataset.panel}`);
+          panel.removeAttribute("data-panel");
+        }
+        for (const more of section.querySelectorAll("[data-more]")) {
+          more.id = `${id}-more`;
+          more.setAttribute("aria-controls", `${id}-more-popup`);
+          more.removeAttribute("data-more");
+        }
+        main.append(section);
+      }
+    </script>
+  </body>
+</html>

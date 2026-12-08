@@ -1,0 +1,40 @@
+{
+  "page": "d7e4c2e0a64f3524f96a91064a27045e7dee409fdc080acdd64ca596954f5d08",
+  "steps": {
+    "save-settings": {
+      "captureVersion": 16,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Save settings",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "Project settings"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "save settings",
+        "classTokens": ["btn", "btn-primary"],
+        "routePattern": "/project-slug/projects/:slug/settings#/*",
+        "recordedSelectors": {
+          "css": "button.btn.btn-primary",
+          "positionalPath": "body > main:nth-child(1) > form:nth-child(1) > button:nth-child(4)",
+          "xpath": "/html/body/main/form/button"
+        }
+      },
+      "lookalikes": [
+        "0be828dd",
+        "7102327f",
+        "c79af84a",
+        "423a423c",
+        "53d0a0b3",
+        "e3b1e648",
+        "f12c9f8c",
+        "87ebe965"
+      ],
+      "locale": "en"
+    }
+  }
+}

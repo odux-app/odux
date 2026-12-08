@@ -1,0 +1,28 @@
+[
+  {
+    "case": "Svelte scopes component styles with a svelte- class hashed from the component's CSS",
+    "source": "svelte@5.57.3 (compile + svelte/server render)",
+    "expect": "generated",
+    "on": "class",
+    "tokens": ["svelte-1ythfu8", "svelte-70yxyu", "svelte-n50w2r", "svelte-4qkugg", "svelte-4m39uf"]
+  },
+  {
+    "case": "The developer's own classes in the same components are left as written",
+    "source": "svelte@5.57.3 (compile + svelte/server render)",
+    "expect": "stable",
+    "on": "class",
+    "tokens": [
+      "btn",
+      "primary",
+      "card",
+      "title",
+      "nav",
+      "link",
+      "active",
+      "label",
+      "input",
+      "backdrop",
+      "modal"
+    ]
+  }
+]

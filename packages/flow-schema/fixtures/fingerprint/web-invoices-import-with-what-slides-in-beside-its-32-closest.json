@@ -1,0 +1,63 @@
+{
+  "captureVersion": 21,
+  "signals": {
+    "role": "button",
+    "accessibleName": "Import invoices",
+    "containerChain": [
+      {
+        "role": "main"
+      }
+    ],
+    "textNormalized": "import invoices",
+    "classTokens": ["btn"],
+    "routePattern": "/invoices/",
+    "row": {
+      "depth": 0,
+      "place": 1
+    },
+    "recordedSelectors": {
+      "css": "button.btn:nth-child(2)",
+      "positionalPath": "body > main:nth-child(2) > div:nth-child(2) > button:nth-child(2)",
+      "xpath": "/html/body/main/div/button[2]"
+    }
+  },
+  "lookalikes": [
+    "e60c2b27",
+    "aeadf5a7",
+    "11e4197d",
+    "e0e5e37f",
+    "b8cfd512",
+    "e45be257",
+    "a002ba4f",
+    "9cc1aa40",
+    "fad8a386",
+    "ea5aa148",
+    "d41f62fd",
+    "4ede7292",
+    "b23d7667",
+    "4b9c6528",
+    "56629928",
+    "a1a6d7be",
+    "80b2a018",
+    "5262a189",
+    "743f048f",
+    "5cbe892e",
+    "3f984fc0",
+    "5d173f21",
+    "6b754223",
+    "343c6138",
+    "1deb419a",
+    "5e248f0b",
+    "e53cca53",
+    "cff9a30b",
+    "343a22a1",
+    "1b8eed1c",
+    "0350d2ae",
+    "cba78113",
+    "c74702de",
+    "43510ad3",
+    "3eabaa83",
+    "aa38d8c6"
+  ],
+  "locale": "en"
+}

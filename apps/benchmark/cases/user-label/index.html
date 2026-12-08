@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Home</title>
+    <!--
+      Case: a control labelled with the signed-in user's data. The account
+      menu in the top bar is a button named after the user, Dana Kim, next
+      to a notifications bell. The step is the account menu, captured
+      signed in as Dana. The another-viewer mutation shows the page to
+      another user, as page.ts declares.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        padding: 8px 24px;
+        border-bottom: 1px solid #e4e7eb;
+      }
+      .brand {
+        flex: 1;
+        font-weight: 600;
+        color: inherit;
+        text-decoration: none;
+      }
+      nav {
+        display: flex;
+        gap: 8px;
+      }
+      .icon-button,
+      .avatar-menu {
+        height: 32px;
+        border: 0;
+        border-radius: 16px;
+        background: #f5f7fa;
+      }
+      .icon-button {
+        width: 32px;
+      }
+      .avatar-menu {
+        padding: 0 12px;
+      }
+      main {
+        padding: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/user-label/">Fernhill</a>
+      <nav aria-label="Account">
+        <button class="icon-button" type="button" aria-label="Notifications">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z" fill="currentColor" />
+          </svg>
+        </button>
+        <button
+          class="avatar-menu"
+          type="button"
+          aria-haspopup="menu"
+          data-bench-step="account-menu"
+        >
+          Dana Kim
+        </button>
+      </nav>
+    </header>
+    <main>
+      <h1>Home</h1>
+      <p>You have 3 tasks due this week.</p>
+    </main>
+  </body>
+</html>

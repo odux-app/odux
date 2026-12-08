@@ -1,0 +1,15 @@
+// The results page on Cloudflare (ODUX-176): a Worker with static assets and
+// no script, so Cloudflare serves dist/site's files itself, free and with no
+// per-request charge. `pnpm --filter @odux/benchmark deploy-site` deploys it.
+// Its address is benchmark.odux.app, a custom domain on the product's domain,
+// which is in the same Cloudflare account, so a deploy creates the DNS record
+// and the certificate itself (ODUX-184). The Worker's workers.dev address
+// stays on, so a link made before the move still opens the page. Turning it
+// off is a launch-day choice.
+{
+  "name": "benchmark",
+  "compatibility_date": "2026-11-24",
+  "assets": { "directory": "./dist/site" },
+  "routes": [{ "pattern": "benchmark.odux.app", "custom_domain": true }],
+  "workers_dev": true,
+}

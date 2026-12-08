@@ -1,0 +1,28 @@
+{
+  "page": "91e4115386fedca642d823ad9ceae6b4a0a4b77c2b6ee7d1222cecab077c9282",
+  "steps": {
+    "notifications": {
+      "captureVersion": 3,
+      "signals": {
+        "role": "button",
+        "containerChain": [
+          {
+            "role": "banner"
+          }
+        ],
+        "ordinal": 1,
+        "routePattern": "/icon-buttons/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.css-1yxmbwk:nth-child(3)",
+          "positionalPath": "body > header:nth-child(1) > button:nth-child(3)"
+        }
+      },
+      "lookalikes": ["32aaa723", "1191027d", "6459a01e", "34c822d4", "c149ecb7"],
+      "locale": "en"
+    }
+  }
+}

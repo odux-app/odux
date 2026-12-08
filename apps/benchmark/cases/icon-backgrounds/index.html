@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Reports</title>
+    <!--
+      Case: icon buttons whose icons a stylesheet draws, as a mask on each
+      button's ::before from an SVG in a data: URI, the way icon sets built
+      for CSS do. The page header's three buttons, search, notifications and
+      settings, share one emotion class and hold nothing, and each has a
+      class of its own that names its icon. The step is notifications.
+    -->
+    <style data-emotion="css">
+      .css-1d3bbye {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 8px 24px;
+        border-bottom: 1px solid #e4e7eb;
+      }
+      .css-k008qs {
+        flex: 1;
+        font-weight: 600;
+      }
+      .css-1yxmbwk {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #52606d;
+      }
+      .css-1yxmbwk::before {
+        content: "";
+        width: 20px;
+        height: 20px;
+        background-color: currentColor;
+        -webkit-mask: var(--icon) center / contain no-repeat;
+        mask: var(--icon) center / contain no-repeat;
+      }
+      .css-9x3k2a {
+        --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10' cy='10' r='6' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M15 15l6 6' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+      }
+      .css-4m7q1z {
+        --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 17V11a6 6 0 0 1 12 0v6l2 2H4z'/%3E%3Ccircle cx='12' cy='21' r='2'/%3E%3C/svg%3E");
+      }
+      .css-2v8w5r {
+        --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='4' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M12 2v4M12 18v4M2 12h4M18 12h4' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+      }
+    </style>
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="css-1d3bbye">
+      <span class="css-k008qs">Reports</span>
+      <button class="css-1yxmbwk css-9x3k2a" type="button"></button>
+      <button class="css-1yxmbwk css-4m7q1z" type="button" data-bench-step="notifications"></button>
+      <button class="css-1yxmbwk css-2v8w5r" type="button"></button>
+    </header>
+    <main>
+      <h1>Monthly revenue</h1>
+      <p>Revenue for October 2026 was €48,210, up 6% on September.</p>
+    </main>
+  </body>
+</html>

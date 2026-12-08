@@ -1,0 +1,250 @@
+// Checks the packages that are published to npm, as a customer gets them.
+// `pnpm check:packages` runs it, CI on every PR and `pnpm release` before it
+// publishes.
+//
+// In the repo every workspace reads these packages from `src` (the `exports`
+// in each package.json), so the tests never touch what npm gets: `dist`,
+// under the `exports` that `publishConfig` swaps in when pnpm packs. A wrong
+// path there, a subpath left out or a file missing from the tarball would
+// pass every other check and break the first `npm install`. So this packs
+// each package as `pnpm publish` would, unpacks the tarballs into an empty
+// project outside the repo, and there:
+//
+// - imports every entry point in plain Node, and compares what it exports
+//   with what the same entry point exports from `src`;
+// - type-checks a file that imports every entry point, with the libraries'
+//   own declarations checked too, so a declaration that fails to resolve is
+//   an error and not a silent `any`.
+//
+// It also holds two lines the release depends on: which workspaces can be
+// published at all, and that one never goes out without a licence.
+import { execFileSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import ts from "typescript";
+
+interface PublishedEntry {
+  types: string;
+  default: string;
+}
+
+interface Manifest {
+  name: string;
+  version: string;
+  private?: boolean;
+  license?: string;
+  exports?: Record<string, string>;
+  publishConfig?: { exports?: Record<string, PublishedEntry> };
+  dependencies?: Record<string, string>;
+}
+
+interface ChangesetConfig {
+  fixed: string[][];
+  ignore: string[];
+}
+
+interface Workspace {
+  name: string;
+  path: string;
+  private?: boolean;
+}
+
+const root = join(import.meta.dirname, "..");
+const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"));
+const run = (command: string, args: string[], cwd: string) =>
+  execFileSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+const problems: string[] = [];
+
+// The packages on npm are the one group .changeset/config.json versions
+// together. Everything else in the workspace is ignored there and private,
+// so a new app or package can't be published by leaving a line out.
+const config = readJson(join(root, ".changeset/config.json")) as ChangesetConfig;
+const published = config.fixed[0] ?? [];
+const ignoreAllButPublished = ["**", ...published.map((name) => `!${name}`)];
+if (!same(config.ignore, ignoreAllButPublished)) {
+  problems.push(
+    `.changeset/config.json: "ignore" must be ${JSON.stringify(ignoreAllButPublished)}, ` +
+      `every workspace but the ones in "fixed". It is ${JSON.stringify(config.ignore)}.`,
+  );
+}
+
+const workspaces = JSON.parse(
+  run("pnpm", ["ls", "-r", "--depth", "-1", "--json"], root),
+) as Workspace[];
+for (const { name, private: isPrivate } of workspaces) {
+  if (!published.includes(name) && !isPrivate) {
+    problems.push(
+      `${name} is not private. Only ${published.join(", ")} are published: ` +
+        `add "private": true to its package.json.`,
+    );
+  }
+}
+
+// An empty project outside the repo, so nothing resolves through the
+// workspace's node_modules.
+const project = realpathSync(mkdtempSync(join(tmpdir(), "check-packages-")));
+const entryPoints: { specifier: string; source: string }[] = [];
+
+try {
+  writeFileSync(join(project, "package.json"), JSON.stringify({ private: true, type: "module" }));
+
+  for (const name of published) {
+    const dir = workspaces.find((workspace) => workspace.name === name)?.path;
+    if (dir === undefined) {
+      problems.push(`.changeset/config.json: "fixed" names ${name}, which is not a workspace.`);
+      continue;
+    }
+    const manifest = readJson(join(dir, "package.json")) as Manifest;
+
+    // The repo reads `exports`, npm gets `publishConfig.exports`. Each entry
+    // point has to be in both, src/x.ts beside dist/x.js and dist/x.d.ts.
+    const sourceEntries = manifest.exports ?? {};
+    const publishedEntries: Record<string, PublishedEntry> = {};
+    for (const [subpath, source] of Object.entries(sourceEntries)) {
+      const file = /^\.\/src\/(.+)\.ts$/.exec(source)?.[1];
+      if (file === undefined) {
+        problems.push(`${name}: export "${subpath}" is ${source}, not a .ts file in ./src.`);
+        continue;
+      }
+      publishedEntries[subpath] = { types: `./dist/${file}.d.ts`, default: `./dist/${file}.js` };
+      entryPoints.push({ specifier: join(name, subpath), source: join(dir, source) });
+    }
+    if (!same(manifest.publishConfig?.exports, publishedEntries)) {
+      problems.push(
+        `${name}: "publishConfig.exports" must be ${JSON.stringify(publishedEntries)}, ` +
+          `one entry for each of "exports". It is ${JSON.stringify(manifest.publishConfig?.exports)}.`,
+      );
+    }
+
+    // `prepack` builds dist first, so this is always a fresh build.
+    const tarball = join(project, `${published.indexOf(name)}.tgz`);
+    run("pnpm", ["pack", "--out", tarball], dir);
+    const files = run("tar", ["-tzf", tarball], project).trim().split("\n");
+
+    const strays = files.filter(
+      (file) =>
+        !/^package\/(package\.json|README\.md|LICENSE|CHANGELOG\.md|dist\/.+)$/.test(file) ||
+        /\.test\./.test(file),
+    );
+    if (strays.length > 0) {
+      problems.push(`${name}: the tarball holds files that aren't the build: ${strays.join(", ")}`);
+    }
+    for (const entry of Object.values(publishedEntries)) {
+      for (const target of [entry.types, entry.default]) {
+        if (!files.includes(join("package", target))) {
+          problems.push(`${name}: the tarball has no ${target}, which its exports name.`);
+        }
+      }
+    }
+
+    // While a package is private, pnpm and Changesets refuse to publish it.
+    // Once that line goes, it needs a licence: without one, nobody may use
+    // what we publish.
+    if (!manifest.private) {
+      if (manifest.license === undefined) {
+        problems.push(`${name}: it is not private and its package.json names no "license".`);
+      }
+      if (!files.includes("package/LICENSE")) {
+        problems.push(`${name}: it is not private and its tarball has no LICENSE file.`);
+      }
+    }
+
+    const installed = join(project, "node_modules", name);
+    mkdirSync(installed, { recursive: true });
+    run("tar", ["-xzf", tarball, "-C", installed, "--strip-components=1"], project);
+
+    // Its dependencies, as npm would install them beside it. One of ours is
+    // the tarball this loop unpacks. pnpm writes the exact version in place
+    // of `workspace:*`, so each release only ever runs with the versions it
+    // was tested with. Any other comes from this package's node_modules.
+    const packed = readJson(join(installed, "package.json")) as Manifest;
+    for (const [dependency, range] of Object.entries(packed.dependencies ?? {})) {
+      if (published.includes(dependency)) {
+        if (range !== manifest.version) {
+          problems.push(
+            `${name}: depends on ${dependency} "${range}", not on exactly ${manifest.version}.`,
+          );
+        }
+        continue;
+      }
+      const link = join(project, "node_modules", dependency);
+      if (existsSync(link)) continue;
+      mkdirSync(dirname(link), { recursive: true });
+      symlinkSync(realpathSync(join(dir, "node_modules", dependency)), link);
+    }
+  }
+
+  // Each entry point, imported in Node from the project, exports the same
+  // names as its source does in the repo.
+  const exportNames = "console.log(JSON.stringify(Object.keys(await import(process.argv[1]))))";
+  for (const { specifier, source } of entryPoints) {
+    const fromSource = Object.keys((await import(source)) as object).sort();
+    let fromTarball: string[];
+    try {
+      const printed = run("node", ["--input-type=module", "-e", exportNames, specifier], project);
+      fromTarball = (JSON.parse(printed) as string[]).sort();
+    } catch (error) {
+      problems.push(`${specifier}: Node can't import it.\n${String(error)}`);
+      continue;
+    }
+    if (!same(fromSource, fromTarball)) {
+      problems.push(
+        `${specifier}: the tarball exports ${JSON.stringify(fromTarball)}, ` +
+          `and its source exports ${JSON.stringify(fromSource)}.`,
+      );
+    }
+  }
+
+  // A customer's TypeScript resolves every entry point and finds no error in
+  // its declarations. The DOM is here because engine-web's types name it.
+  const consumer = join(project, "consumer.ts");
+  writeFileSync(
+    consumer,
+    entryPoints
+      .map(({ specifier }, index) => `export * as entry${index} from "${specifier}";`)
+      .join("\n"),
+  );
+  const program = ts.createProgram([consumer], {
+    module: ts.ModuleKind.NodeNext,
+    target: ts.ScriptTarget.ES2023,
+    lib: ["lib.es2023.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
+    types: [],
+    strict: true,
+    noEmit: true,
+    skipLibCheck: false,
+  });
+  const diagnostics = ts.getPreEmitDiagnostics(program);
+  if (diagnostics.length > 0) {
+    problems.push(
+      "TypeScript finds errors in a project that imports the tarballs:\n" +
+        ts.formatDiagnostics(diagnostics, {
+          getCanonicalFileName: (file) => file,
+          getCurrentDirectory: () => project,
+          getNewLine: () => "\n",
+        }),
+    );
+  }
+} finally {
+  rmSync(project, { recursive: true, force: true });
+}
+
+if (problems.length > 0) {
+  console.error(problems.join("\n\n"));
+  process.exit(1);
+}
+console.log(
+  `${published.join(", ")}: each packs, imports in Node with the exports of its source, ` +
+    `and type-checks from outside the repo (${entryPoints.length} entry points).`,
+);

@@ -1,0 +1,46 @@
+{
+  "page": "91c56338837a6f215c2a063bb32eb63e94e9d1de58302ca7a2cd92f7155bbd14",
+  "steps": {
+    "export": {
+      "captureVersion": 6,
+      "signals": {
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "export",
+        "classTokens": ["tb-item"],
+        "routePattern": "/clickable-div/",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "div.tb-item:nth-child(1)",
+          "positionalPath": "body > main:nth-child(1) > div:nth-child(2) > div:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "9901b4ef",
+        "0d4438ca",
+        "82578b95",
+        "a2c3239d",
+        "61dfae0d",
+        "d62f725a",
+        "5ce764d4",
+        "24c101e5",
+        "7246c53c",
+        "c5cfbc00",
+        "0786bdc7",
+        "d765bf76",
+        "aadfa43b",
+        "8265c3ad",
+        "94a60c3f",
+        "ecbe393a",
+        "d6daa4c5"
+      ],
+      "locale": "en"
+    }
+  }
+}

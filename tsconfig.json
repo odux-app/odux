@@ -1,0 +1,12 @@
+{
+  // Root config files and scripts only. Each workspace has its own. `*` skips
+  // dotfiles, so .size-limit.ts is listed by name.
+  "extends": "@odux/config/tsconfig/base.json",
+  "compilerOptions": {
+    "erasableSyntaxOnly": true,
+    "noEmit": true,
+    // For scripts/, which Node runs.
+    "types": ["node"]
+  },
+  "include": ["*.ts", ".size-limit.ts", "scripts"]
+}

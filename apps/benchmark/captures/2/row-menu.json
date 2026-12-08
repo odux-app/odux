@@ -1,0 +1,51 @@
+{
+  "page": "5ca23a5a45d9bf1da03673319f11e9a23704e8c1e3712af974248fd51c596f8a",
+  "steps": {
+    "row-menu": {
+      "captureVersion": 2,
+      "signals": {
+        "role": "button",
+        "accessibleName": "More actions",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "⋯",
+        "classTokens": ["row-menu"],
+        "ordinal": 0,
+        "routePattern": "/row-menu/",
+        "recordedSelectors": {
+          "css": "tr:nth-child(3) > td:nth-child(4) > button.row-menu",
+          "positionalPath": "body > main:nth-child(1) > table:nth-child(2) > tbody:nth-child(2) > tr:nth-child(3) > td:nth-child(4) > button:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "deff2149",
+        "12f5928d",
+        "0fca9358",
+        "bd93c109",
+        "dbe2416f",
+        "4b9c6528",
+        "56629928",
+        "e1258ab4",
+        "743f048f",
+        "779dc36f",
+        "ce6d6c4d",
+        "343c6138",
+        "6ee68ae8",
+        "28593e90",
+        "343a22a1",
+        "61ae687c",
+        "e10319a0",
+        "f4377f4a",
+        "0a20ce9c",
+        "535b874d",
+        "b434dbf3",
+        "b575a65e",
+        "c242a4fe"
+      ],
+      "locale": "en"
+    }
+  }
+}

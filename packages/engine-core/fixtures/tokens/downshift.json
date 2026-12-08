@@ -1,0 +1,42 @@
+[
+  {
+    "case": "downshift numbers each instance on React 17, so a select added above shifts every id below it",
+    "source": "downshift@9.4.0 on react-dom@17.0.2: useSelect, useCombobox and the Downshift component",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "downshift-0-label",
+      "downshift-0-toggle-button",
+      "downshift-0-menu",
+      "downshift-0-item-0",
+      "downshift-0-item-1",
+      "downshift-1-label",
+      "downshift-1-input",
+      "downshift-1-toggle-button",
+      "downshift-1-menu",
+      "downshift-1-item-0",
+      "downshift-1-item-1",
+      "downshift-2-label",
+      "downshift-2-input",
+      "downshift-2-menu",
+      "downshift-2-item-0",
+      "downshift-2-item-1"
+    ]
+  },
+  {
+    "case": "From React 18 its hooks use useId, but the Downshift component still counts",
+    "source": "downshift@9.4.0 on react-dom@19.3.1: useSelect and the Downshift component",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "downshift-_r_0_-label",
+      "downshift-_r_0_-toggle-button",
+      "downshift-_r_0_-menu",
+      "downshift-_r_0_-item-0",
+      "downshift-_r_0_-item-1",
+      "downshift-0-label",
+      "downshift-0-input",
+      "downshift-0-menu"
+    ]
+  }
+]

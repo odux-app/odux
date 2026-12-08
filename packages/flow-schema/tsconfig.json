@@ -1,0 +1,13 @@
+{
+  "extends": "@odux/config/tsconfig/base.json",
+  "compilerOptions": {
+    // Every workspace uses this package from source, and Node runs it that
+    // way, so imports keep their .ts extension and only erasable syntax is
+    // allowed. tsconfig.build.json builds what npm gets.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["src", "*.ts"]
+}

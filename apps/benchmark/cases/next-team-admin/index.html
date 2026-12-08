@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>People</title>
+    <!--
+      Case: a team named like a fixed folder, in an app built on Next.js
+      16.4's app router. The app serves each team's pages at <team>/<page>
+      from app/[team]/[page]/page.js, and the site's Admin settings at
+      admin/settings from app/admin/settings/page.js. A team may be named
+      admin: its People page is admin/people, which [team]/[page] serves,
+      since the admin folder has no people page. The step, Save, is captured
+      on team Acme's People page, in the form named People. Admin settings
+      has a Save of its own. The another-page mutation opens team admin's
+      People page and team Globex's, where the step's element is, and Admin
+      settings, where it isn't, as page.ts declares.
+
+      The script at the end is the app's part: it draws the page the path
+      names and keeps the route's tree in history.state, as a production
+      build of Next.js 16.4.6 kept it on each of these pages (printed 18 Nov
+      2026). The engine reads the tree when the step is looked for. It names
+      the template that served the page: on team admin's People page,
+      [team]/[page], the step's own, so the step shows there. On Admin
+      settings it names admin/settings, which isn't the step's, so the step
+      isn't looked for there (ODUX-150).
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+
+    <template data-page="people">
+      <form aria-label="People">
+        <label
+          >Default role
+          <select>
+            <option>Member</option>
+            <option>Owner</option>
+          </select>
+        </label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save">Save</button>
+      </form>
+    </template>
+
+    <template data-page="admin-settings">
+      <form aria-label="Admin settings">
+        <label>Site name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </form>
+    </template>
+
+    <script>
+      // The app's part: draws the page the path names, and keeps its
+      // route's tree in history.state, as Next.js's app router does once
+      // it has loaded.
+      const [team, name] = location.pathname.split("/").filter(Boolean).slice(-2);
+      const admin = team === "admin" && name === "settings";
+      const page = document.querySelector(
+        `template[data-page="${admin ? "admin-settings" : "people"}"]`,
+      );
+      document.querySelector("main").replaceChildren(page.content.cloneNode(true));
+      const leaf = (flags) => ({ children: ["__PAGE__", {}, null, null, flags, ""] });
+      const tree = admin
+        ? [
+            "",
+            {
+              children: [
+                "admin",
+                { children: ["settings", leaf(512), null, null, 512] },
+                null,
+                null,
+                512,
+              ],
+            },
+            null,
+            null,
+            528,
+          ]
+        : [
+            "",
+            {
+              children: [
+                ["team", team, "d", ["admin", "projects"]],
+                { children: [["page", name, "d", []], leaf(0), null, null, 0] },
+                null,
+                null,
+                0,
+              ],
+            },
+            null,
+            null,
+            16,
+          ];
+      history.replaceState(
+        { __NA: true, __PRIVATE_NEXTJS_INTERNALS_TREE: { tree, renderedSearch: "" } },
+        "",
+      );
+    </script>
+  </body>
+</html>

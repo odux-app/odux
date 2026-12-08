@@ -1,0 +1,65 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Refuse to install on a Node version outside root package.json "engines".
+engineStrict: true
+
+# Shared tool versions. Workspaces depend on "catalog:" so they cannot drift.
+catalog:
+  # Cypress's selector library, run as a baseline in the benchmark at
+  # Cypress's own default options (apps/benchmark/src/page/baselines).
+  "@cypress/unique-selector": 2.2.0
+  "@eslint/js": 10.0.1
+  # The CSS selector builder that Selenium IDE's recorder imports, at the
+  # version its 4.1.0-beta.3 installs (apps/benchmark/vendor/selenium-ide).
+  "@medv/finder": 4.0.2
+  # Remix 2's router, which engine-web's tests read a route's template from.
+  "@remix-run/router": 1.23.4
+  # TanStack Router, which engine-web's tests read a route's template from.
+  "@tanstack/react-router": 1.170.46
+  "@tanstack/react-virtual": 3.14.21
+  # The core @tanstack/react-virtual pins, so the benchmark virtualizes a list
+  # with the same code as the list in engine-web's tests. Bump them together.
+  "@tanstack/virtual-core": 3.19.6
+  "@types/node": 24.9.2
+  "@types/react": 19.3.0
+  "@types/react-dom": 19.3.0
+  "@vitest/browser-playwright": 5.0.5
+  # Backbone, whose router engine-web's tests read a route in the hash from.
+  backbone: 1.6.1
+  esbuild: 0.28.2
+  eslint: 10.13.0
+  playwright: 1.64.1
+  prettier: 3.9.10
+  react: 19.3.1
+  react-dom: 19.3.1
+  react-router: 8.5.1
+  # React Router 5 and 6 beside 8 under other names: apps on each are in
+  # production, each hands its route to its components in its own shape, and
+  # engine-web's tests read a route's template from all three.
+  react-router5: npm:react-router-dom@5.3.4
+  react-router6: npm:react-router-dom@6.30.1
+  typescript: 6.0.3
+  typescript-eslint: 8.72.1
+  vitest: 5.0.5
+  vue: 3.5.45
+  vue-router: 5.5.0
+  # Vue 2 and the Vue Router made for it, beside Vue 3 under other names: apps
+  # on both are in production, and engine-web's tests read a route's template
+  # from each.
+  vue-router3: npm:vue-router@3.6.5
+  vue2: npm:vue@2.7.16
+  zod: 4.6.7
+
+# Vue Router 3 asks for Vue 2 as "vue", which here is Vue 3. Its router never
+# imports "vue": the test hands it Vue 2 (engine-web's route-template.test.ts).
+peerDependencyRules:
+  allowedVersions:
+    "vue-router@3>vue": "3"
+
+# Install scripts run only for packages listed true. esbuild's checks the
+# platform binary that pnpm already installs as an optional dependency, and
+# size-limit calls esbuild's JS API, which works without it.
+allowBuilds:
+  esbuild: false

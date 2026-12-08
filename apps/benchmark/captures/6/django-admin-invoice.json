@@ -1,0 +1,450 @@
+{
+  "page": "e5c56174196cc81546d1f063fdac2ded6333730d8ee87aefd6edfd88992959b3",
+  "steps": {
+    "history": {
+      "captureVersion": 6,
+      "signals": {
+        "role": "link",
+        "accessibleName": "History",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "history",
+        "classTokens": ["historylink"],
+        "routePattern": "/django-admin-invoice/",
+        "recordedSelectors": {
+          "css": "a.historylink",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(3) > ul:nth-child(1) > li:nth-child(1) > a:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "b3028e0b",
+        "7059c6f7",
+        "c89172f9",
+        "13f0413b",
+        "93bc9224",
+        "bbd60ce7",
+        "c5607415",
+        "8dc78eca",
+        "bfd3cfba",
+        "0956d1d0",
+        "028ac3bb",
+        "9b7fc43e",
+        "e4706e74",
+        "4a469aa2",
+        "113004ac",
+        "d9afdbac",
+        "0d0ecb34",
+        "77c11409",
+        "bc556264",
+        "02dcffc1",
+        "9e85cb8d",
+        "ae460371",
+        "6800ebe5",
+        "2d78f3e1",
+        "8b1403e4",
+        "6485833c",
+        "a1dce047",
+        "ccd30948",
+        "32aaa723",
+        "8b2d61bc",
+        "88721aeb",
+        "e41a372e"
+      ],
+      "locale": "en-us"
+    },
+    "customer": {
+      "captureVersion": 6,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "id_customer"
+          },
+          {
+            "attribute": "name",
+            "value": "customer"
+          }
+        ],
+        "role": "combobox",
+        "accessibleName": "Customer:",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/django-admin-invoice/",
+        "row": {
+          "depth": 4,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "#id_customer",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(3) > form:nth-child(2) > div:nth-child(2) > fieldset:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > select:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "b3028e0b",
+        "7059c6f7",
+        "c89172f9",
+        "13f0413b",
+        "6800ebe5",
+        "2d78f3e1",
+        "8b1403e4",
+        "6485833c",
+        "a1dce047",
+        "32aaa723"
+      ],
+      "locale": "en-us"
+    },
+    "add-customer": {
+      "captureVersion": 6,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "add_id_customer"
+          }
+        ],
+        "role": "link",
+        "accessibleName": "Add another customer",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["related-widget-wrapper-link", "add-related"],
+        "routePattern": "/django-admin-invoice/",
+        "row": {
+          "depth": 4,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "#add_id_customer",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(3) > form:nth-child(2) > div:nth-child(2) > fieldset:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > a:nth-child(3)"
+        }
+      },
+      "lookalikes": [
+        "b3028e0b",
+        "c89172f9",
+        "13f0413b",
+        "ccd30948",
+        "6800ebe5",
+        "2d78f3e1",
+        "8b1403e4",
+        "6485833c",
+        "a1dce047",
+        "32aaa723"
+      ],
+      "locale": "en-us"
+    },
+    "due-date": {
+      "captureVersion": 6,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "id_due_date"
+          },
+          {
+            "attribute": "name",
+            "value": "due_date"
+          }
+        ],
+        "role": "textbox",
+        "accessibleName": "Due date:",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["vDateField"],
+        "routePattern": "/django-admin-invoice/",
+        "row": {
+          "depth": 4,
+          "place": 3
+        },
+        "recordedSelectors": {
+          "css": "#id_due_date",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(3) > form:nth-child(2) > div:nth-child(2) > fieldset:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > p:nth-child(2) > input:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "029e0023",
+        "293a5248",
+        "fdb287dd",
+        "3ee7ec6e",
+        "5d6ed4f4",
+        "852238fc",
+        "93bc9224",
+        "bbd60ce7",
+        "6925d16b"
+      ],
+      "locale": "en-us"
+    },
+    "save": {
+      "captureVersion": 6,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "name",
+            "value": "_save"
+          }
+        ],
+        "role": "button",
+        "accessibleName": "Save",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "classTokens": ["default"],
+        "routePattern": "/django-admin-invoice/",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "input.default",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(3) > form:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(1)"
+        }
+      },
+      "lookalikes": [
+        "e7651517",
+        "16f7f0ec",
+        "d9afdbac",
+        "0d0ecb34",
+        "77c11409",
+        "bc556264",
+        "02dcffc1",
+        "9e85cb8d",
+        "ae460371",
+        "6800ebe5",
+        "2d78f3e1",
+        "8b1403e4",
+        "6485833c",
+        "a1dce047",
+        "ccd30948",
+        "b3028e0b",
+        "32aaa723",
+        "7059c6f7",
+        "c89172f9",
+        "13f0413b",
+        "8b2d61bc",
+        "88721aeb",
+        "e41a372e",
+        "958f9dd5",
+        "5d6ed4f4",
+        "fca9b68c",
+        "852238fc",
+        "93bc9224",
+        "bbd60ce7",
+        "6925d16b",
+        "029e0023",
+        "293a5248"
+      ],
+      "locale": "en-us"
+    },
+    "save-add-another": {
+      "captureVersion": 6,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "name",
+            "value": "_addanother"
+          }
+        ],
+        "role": "button",
+        "accessibleName": "Save and add another",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/django-admin-invoice/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "div.submit-row > input:nth-child(2)",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(3) > form:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(2)"
+        }
+      },
+      "lookalikes": [
+        "16f7f0ec",
+        "9392aa95",
+        "7059c6f7",
+        "d9afdbac",
+        "0d0ecb34",
+        "77c11409",
+        "bc556264",
+        "02dcffc1",
+        "9e85cb8d",
+        "ae460371",
+        "6800ebe5",
+        "2d78f3e1",
+        "8b1403e4",
+        "6485833c",
+        "a1dce047",
+        "ccd30948",
+        "b3028e0b",
+        "32aaa723",
+        "c89172f9",
+        "13f0413b",
+        "8b2d61bc",
+        "88721aeb",
+        "e41a372e",
+        "958f9dd5",
+        "5d6ed4f4",
+        "fca9b68c",
+        "852238fc",
+        "93bc9224",
+        "bbd60ce7",
+        "6925d16b",
+        "029e0023",
+        "293a5248"
+      ],
+      "locale": "en-us"
+    },
+    "save-continue": {
+      "captureVersion": 6,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "name",
+            "value": "_continue"
+          }
+        ],
+        "role": "button",
+        "accessibleName": "Save and continue editing",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/django-admin-invoice/",
+        "row": {
+          "depth": 0,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "input:nth-child(3)",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(3) > form:nth-child(2) > div:nth-child(2) > div:nth-child(2) > input:nth-child(3)"
+        }
+      },
+      "lookalikes": [
+        "e7651517",
+        "9392aa95",
+        "d9afdbac",
+        "0d0ecb34",
+        "77c11409",
+        "bc556264",
+        "02dcffc1",
+        "9e85cb8d",
+        "ae460371",
+        "6800ebe5",
+        "2d78f3e1",
+        "8b1403e4",
+        "6485833c",
+        "a1dce047",
+        "ccd30948",
+        "b3028e0b",
+        "32aaa723",
+        "7059c6f7",
+        "c89172f9",
+        "13f0413b",
+        "8b2d61bc",
+        "88721aeb",
+        "e41a372e",
+        "958f9dd5",
+        "5d6ed4f4",
+        "fca9b68c",
+        "852238fc",
+        "93bc9224",
+        "bbd60ce7",
+        "6925d16b",
+        "029e0023",
+        "293a5248"
+      ],
+      "locale": "en-us"
+    },
+    "delete": {
+      "captureVersion": 6,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Delete",
+        "containerChain": [
+          {
+            "role": "form"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "delete",
+        "classTokens": ["deletelink"],
+        "routePattern": "/django-admin-invoice/",
+        "recordedSelectors": {
+          "css": "a.deletelink",
+          "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(3) > div:nth-child(1) > div:nth-child(3) > form:nth-child(2) > div:nth-child(2) > div:nth-child(2) > a:nth-child(4)"
+        }
+      },
+      "lookalikes": [
+        "c89172f9",
+        "b3028e0b",
+        "7059c6f7",
+        "13f0413b",
+        "93bc9224",
+        "bbd60ce7",
+        "a9114f4d",
+        "39e836ab",
+        "d9afdbac",
+        "0d0ecb34",
+        "77c11409",
+        "bc556264",
+        "02dcffc1",
+        "9e85cb8d",
+        "ae460371",
+        "6800ebe5",
+        "2d78f3e1",
+        "8b1403e4",
+        "6485833c",
+        "a1dce047",
+        "ccd30948",
+        "32aaa723",
+        "8b2d61bc",
+        "88721aeb",
+        "e41a372e",
+        "958f9dd5",
+        "5d6ed4f4",
+        "fca9b68c",
+        "852238fc",
+        "6925d16b",
+        "029e0023",
+        "293a5248"
+      ],
+      "locale": "en-us"
+    }
+  }
+}

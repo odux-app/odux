@@ -1,0 +1,46 @@
+{
+  "page": "eba071707e6cdbbacda134e35366ce26e3bdde53a5ab21cd46aa2b5a4e68a220",
+  "steps": {
+    "save": {
+      "captureVersion": 28,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Save",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "Profile"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "save",
+        "classTokens": ["btn", "btn-primary"],
+        "routePattern": "/relabel/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.btn.btn-primary",
+          "positionalPath": "body > main:nth-child(1) > form:nth-child(1) > div:nth-child(4) > button:nth-child(2)",
+          "xpath": "/html/body/main/form/div/button[2]"
+        }
+      },
+      "lookalikes": [
+        "8b9e69c0",
+        "cbe8bbd9",
+        "16da83d4",
+        "f72d382b",
+        "80923095",
+        "78c3d074",
+        "e6d4081a",
+        "1c4c6616",
+        "97f1eb76",
+        "6aab0a0d"
+      ],
+      "locale": "en"
+    }
+  }
+}

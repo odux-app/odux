@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig/base.json",
+  "compilerOptions": {
+    // Tools load these files straight from source through Node's type
+    // stripping, so there is no build step: imports keep their .ts
+    // extension and only erasable syntax is allowed.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["*.ts"]
+}

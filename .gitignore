@@ -1,0 +1,18 @@
+.claude/settings.local.json
+.DS_Store
+
+node_modules/
+.turbo/
+dist/
+.next/
+coverage/
+# Wrangler's local state and the files it writes as it deploys (apps/benchmark/wrangler.jsonc).
+.wrangler/
+# Benchmark runs. The results page is built from one into apps/benchmark/dist/site,
+# ignored as dist/ above, and published from there.
+apps/benchmark/results/
+*.log
+.env
+.env*.local
+# What a local Usertour was set up with, tokens included (apps/benchmark/products).
+apps/benchmark/products/*/local.json

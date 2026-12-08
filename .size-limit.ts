@@ -1,0 +1,121 @@
+// Bundle budgets, checked in CI by `pnpm size`. Each entry is bundled by
+// esbuild, minified and gzipped, and the build fails over its limit. An entry
+// with no limit is only printed.
+//
+// If a change pushes a bundle over, flag it in the PR. Don't raise the limit
+// without agreeing it first, as the snippet's engine's was on 18 and 19 Nov
+// 2026.
+import type { BuildOptions, Metafile, Plugin } from "esbuild";
+import type { SizeLimitConfig } from "size-limit";
+
+export default [
+  {
+    name: "The engine the snippet loads: anchor, with engine-core bundled in",
+    path: "packages/engine-web/size-limit-snippet-entry.ts",
+    // The engine's share of the runtime's 45 kB, measured on what the end
+    // user's snippet loads: it anchors a stored fingerprint and never
+    // captures one (agreed 15 Nov 2026, ODUX-118). The first limit, 14 kB,
+    // assumed the engine would grow by about 0.15 kB a PR. The twelve engine
+    // PRs from 15 to 18 Nov did, 10.28 to 11.72 kB, but reading the page's
+    // route took more: ODUX-149 and ODUX-150 read Next.js's template when a
+    // step is looked for, and ODUX-151 every other router's, and asked Vue
+    // Router and React Router 5 which of their routes serves a path, which
+    // brought it to 16.29 kB. Raised to 18 kB on 18 Nov 2026, and reached on
+    // 19 Nov, at 17.99 kB, with fourteen engine tickets still open.
+    //
+    // Raised to 26 kB on 19 Nov 2026, with the runtime's budget raised from
+    // 30 to 45 kB: a limit reached within days of
+    // being set holds the next fix for a broken step to a size argument,
+    // where the product is meant to beat every competitor at finding the
+    // element. The 8 kB left is about what the engine grew from 15 to 19
+    // Nov. Usertour 0.8.5 loads 278 kB gzipped on every page, measured the
+    // same day, so 45 kB is still a sixth of it.
+    //
+    // The cost is the rest of the runtime's share: 19 kB for the renderer,
+    // player, flow cache, telemetry and loader. Floating UI with the
+    // middleware a tooltip needs is 7.1 kB (measured 2 Nov 2026), which
+    // would leave them about 12 kB. Two planned parts of the runtime give some of
+    // the engine's share back: a loader of about 1 kB loads the engine only
+    // for a user who has a flow, and the snippet loads only the route reader
+    // of the app's own router, about a fifth of what is measured here.
+    limit: "26 kB",
+    gzip: true,
+    modifyEsbuildConfig: (config: BuildOptions) => ({
+      ...config,
+      plugins: [refuseZod("the snippet's engine")],
+    }),
+  },
+  {
+    name: "The engine's whole API, with capture: engine-web and engine-core",
+    path: "packages/engine-web/size-limit-entry.ts",
+    // No limit. Capture runs in the extension, which has no size budget. Its
+    // size is printed on every run so that it doesn't grow unwatched.
+    gzip: true,
+    modifyEsbuildConfig: (config: BuildOptions) => ({
+      ...config,
+      plugins: [refuseZod("engine-web")],
+    }),
+  },
+] satisfies SizeLimitConfig;
+
+/**
+ * Fails the build by name if any file from Zod is in the bundle. Zod alone is
+ * 93 kB gzipped, twice the runtime's whole budget, so nothing in the
+ * runtime parses with it. The boundary tests in engine-core and engine-web
+ * catch a value import from flow-schema; this catches anything that gets
+ * past them, and says "Zod" instead of only an over-budget number.
+ */
+function refuseZod(bundle: string): Plugin {
+  const isZod = (file: string) => /(^|\/)node_modules\/zod\//.test(file);
+  return {
+    name: "refuse-zod",
+    setup(build) {
+      build.onEnd(({ metafile }) => {
+        if (!metafile) return;
+        // A file Zod's code was tree-shaken out of contributes 0 bytes.
+        const bundled = new Set(
+          Object.values(metafile.outputs).flatMap(({ inputs }) =>
+            Object.keys(inputs).filter((file) => (inputs[file]?.bytesInOutput ?? 0) > 0),
+          ),
+        );
+        const chain = importChain(metafile, (file) => isZod(file) && bundled.has(file));
+        if (!chain) return;
+        // Zod's own files import each other; name the package once.
+        const through = [...chain.slice(0, chain.findIndex(isZod)), "zod"].join(" → ");
+        return {
+          errors: [
+            {
+              text:
+                `Zod is in ${bundle}'s bundle, through ${through}. ` +
+                "Import flow-schema types with `import type`, and values only " +
+                "from @odux/flow-schema/values, which imports nothing.",
+            },
+          ],
+        };
+      });
+    },
+  };
+}
+
+/** The shortest chain of imports from an entry point to a file that matches. */
+function importChain(metafile: Metafile, matches: (file: string) => boolean) {
+  const entries = Object.values(metafile.outputs).flatMap(({ entryPoint }) => entryPoint ?? []);
+  const importedBy = new Map<string, string | undefined>(entries.map((file) => [file, undefined]));
+  // Breadth first: files pushed onto the queue are visited by this same loop.
+  const queue = [...entries];
+  for (const file of queue) {
+    if (matches(file)) {
+      const chain = [file];
+      for (let from = importedBy.get(file); from !== undefined; from = importedBy.get(from)) {
+        chain.unshift(from);
+      }
+      return chain;
+    }
+    for (const { path, external } of metafile.inputs[file]?.imports ?? []) {
+      if (external || importedBy.has(path)) continue;
+      importedBy.set(path, file);
+      queue.push(path);
+    }
+  }
+  return undefined;
+}

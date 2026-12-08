@@ -1,0 +1,30 @@
+{
+  "page": "eba071707e6cdbbacda134e35366ce26e3bdde53a5ab21cd46aa2b5a4e68a220",
+  "steps": {
+    "save": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Save",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "Profile"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "save",
+        "classTokens": ["btn", "btn-primary"],
+        "ordinal": 1,
+        "routePattern": "/relabel/",
+        "recordedSelectors": {
+          "css": "button.btn.btn-primary",
+          "positionalPath": "body > main:nth-child(1) > form:nth-child(1) > div:nth-child(4) > button:nth-child(2)"
+        }
+      },
+      "locale": "en"
+    }
+  }
+}

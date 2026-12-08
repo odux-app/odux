@@ -1,0 +1,100 @@
+{
+  "page": "ee97d4a8d8cd093a550a37b5db4283f653c0c4368ffe0436333c2b5ec534537e",
+  "steps": {
+    "account-menu": {
+      "captureVersion": 27,
+      "signals": {
+        "role": "button",
+        "accessibleName": "DK",
+        "textNormalized": "dk",
+        "classTokens": [
+          "inline-flex",
+          "shrink-0",
+          "items-center",
+          "justify-center",
+          "gap-2",
+          "text-sm",
+          "font-medium",
+          "whitespace-nowrap",
+          "transition-all",
+          "outline-none",
+          "focus-visible:border-ring",
+          "focus-visible:ring-[3px]",
+          "focus-visible:ring-ring/50",
+          "disabled:pointer-events-none",
+          "disabled:opacity-50",
+          "aria-invalid:border-destructive",
+          "aria-invalid:ring-destructive/20",
+          "dark:aria-invalid:ring-destructive/40",
+          "[&_svg]:pointer-events-none",
+          "[&_svg]:shrink-0",
+          "[&_svg:not([class*='size-'])]:size-4",
+          "hover:bg-accent",
+          "hover:text-accent-foreground",
+          "dark:hover:bg-accent/50",
+          "px-4",
+          "py-2",
+          "has-[>svg]:px-3",
+          "relative",
+          "h-8",
+          "w-8",
+          "rounded-full"
+        ],
+        "routePattern": "/user-label-records/",
+        "row": {
+          "depth": 1,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.inline-flex.shrink-0.items-center.justify-center.gap-2.text-sm.font-medium.whitespace-nowrap.transition-all.outline-none.focus-visible\\:border-ring.focus-visible\\:ring-\\[3px\\].focus-visible\\:ring-ring\\/50.disabled\\:pointer-events-none.disabled\\:opacity-50.aria-invalid\\:border-destructive.aria-invalid\\:ring-destructive\\/20.dark\\:aria-invalid\\:ring-destructive\\/40.\\[\\&_svg\\]\\:pointer-events-none.\\[\\&_svg\\]\\:shrink-0.\\[\\&_svg\\:not\\(\\[class\\*\\=\\'size-\\'\\]\\)\\]\\:size-4.hover\\:bg-accent.hover\\:text-accent-foreground.dark\\:hover\\:bg-accent\\/50.px-4.py-2.has-\\[\\>svg\\]\\:px-3.relative.h-8.w-8.rounded-full",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(2) > button:nth-child(1)",
+          "xpath": "/html/body/div/div[2]/button"
+        }
+      },
+      "lookalikes": [
+        "77012d51",
+        "01bb759f",
+        "b52c1520",
+        "4441c6ad",
+        "8ca52ed2",
+        "41854a4b",
+        "2a6e8a30",
+        "ad60374c",
+        "4e367dfd",
+        "0e172096",
+        "0057ea9d",
+        "c8cde0b2",
+        "90d94775",
+        "e9da9980",
+        "220b9a24",
+        "af7337b9",
+        "2700500b",
+        "ce9f1132",
+        "b82a92ea",
+        "3956cda7",
+        "d9d0d4a3",
+        "6ca47fb2",
+        "7a4489d1"
+      ],
+      "userData": {
+        "accessibleName": [
+          {
+            "attribute": "name",
+            "start": 0,
+            "end": 2,
+            "initials": true
+          }
+        ],
+        "textNormalized": [
+          {
+            "attribute": "name",
+            "start": 0,
+            "end": 2,
+            "initials": true
+          }
+        ]
+      },
+      "locale": "en"
+    }
+  }
+}

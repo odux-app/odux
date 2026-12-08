@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Project</title>
+    <!--
+      Case: a fixed route beside a parameter. The app serves a project's page
+      at projects/<slug> and a New project form at projects/new, as page.ts
+      declares, and its router sends projects/new to the form, since a fixed
+      route wins over a parameter. The step, Save, is captured on
+      acme-website's page, in the form named Project. The form named New
+      project has a Save of its own. The another-page mutation opens the
+      form, where the step's element isn't, so the right answer is nothing,
+      and globex-portal's page, where it is.
+
+      The app is built on Next.js's pages router. The script at the end is
+      the server's part: it draws the page the path names and writes the
+      route of that page into the data block, as a build of Next.js 16.4.6
+      wrote it for pages/projects/[slug].js and pages/projects/new.js. Capture
+      reads the template from it, so the step's route pattern holds :slug
+      where the path holds acme-website, and that pattern matches
+      projects/new too.
+
+      The build manifest after it is what the same build wrote into
+      _buildManifest.js, which every page loads: each page of the app, in
+      the order its router tries them. It is a page's file, inline here so
+      the page reads in one file, and it runs nothing but the assignment.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+
+    <template data-page="project">
+      <form aria-label="Project">
+        <label>Project name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save">Save</button>
+      </form>
+    </template>
+
+    <template data-page="new">
+      <form aria-label="New project">
+        <label>Project name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </form>
+    </template>
+
+    <script>
+      // The server's part: draws the page the path names, and writes its
+      // route into the data block, as Next.js does.
+      const slug = location.pathname.split("/").filter(Boolean).at(-1);
+      const fixed = slug === "new";
+      const page = document.querySelector(`template[data-page="${fixed ? "new" : "project"}"]`);
+      document.querySelector("main").replaceChildren(page.content.cloneNode(true));
+      const data = document.createElement("script");
+      data.id = "__NEXT_DATA__";
+      data.type = "application/json";
+      data.textContent = JSON.stringify(
+        fixed
+          ? {
+              props: { pageProps: {} },
+              page: "/projects/new",
+              query: {},
+              buildId: "JiZ2WQOyodTsCG-QoWA1S",
+              nextExport: true,
+              autoExport: true,
+              isFallback: false,
+              scriptLoader: [],
+            }
+          : {
+              props: { pageProps: {}, __N_SSP: true },
+              page: "/projects/[slug]",
+              query: { slug },
+              buildId: "JiZ2WQOyodTsCG-QoWA1S",
+              isFallback: false,
+              isExperimentalCompile: false,
+              gssp: true,
+              scriptLoader: [],
+            },
+      );
+      document.body.append(data);
+    </script>
+    <script>
+      self.__BUILD_MANIFEST = {
+        "/": ["static/chunks/0n3jd3ntf4r5r.js"],
+        "/_error": ["static/chunks/2ubjc99ud1z26.js"],
+        "/projects/[slug]": ["static/chunks/3n1f26o3-agbl.js"],
+        "/projects/new": ["static/chunks/1ihkwd7wihozh.js"],
+        __rewrites: { afterFiles: [], beforeFiles: [], fallback: [] },
+        sortedPages: ["/", "/_app", "/_error", "/projects/new", "/projects/[slug]"],
+      };
+    </script>
+  </body>
+</html>

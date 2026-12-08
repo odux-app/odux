@@ -1,0 +1,46 @@
+[
+  {
+    "case": "Reach UI joins an id's parts with -- and numbers each component from one counter, so the second tab list's ids depend on the first",
+    "source": "@reach/tabs@0.13.2 on react-dom@17.0.2",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "tabs--1--tab--0",
+      "tabs--1--tab--1",
+      "tabs--1--panel--0",
+      "tabs--1--panel--1",
+      "tabs--2--tab--0",
+      "tabs--2--tab--1",
+      "tabs--2--panel--0",
+      "tabs--2--panel--1"
+    ]
+  },
+  {
+    "case": "Menu buttons, accordions and listboxes number themselves from the same counter",
+    "source": "@reach/menu-button, @reach/accordion and @reach/listbox @0.18.0 on react-dom@17.0.2",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "menu-button--menu--1",
+      "button--2--0",
+      "panel--2--0",
+      "button--2--1",
+      "panel--2--1",
+      "listbox-input--3",
+      "button--listbox-input--3",
+      "menu--1",
+      "option-0--menu--1",
+      "option-1--menu--1",
+      "listbox--listbox-input--3",
+      "option-rome--listbox-input--3",
+      "option-paris--listbox-input--3"
+    ]
+  },
+  {
+    "case": "Tabs from 0.16 drop the number, so a tab's id is only its position and repeats on every tab list",
+    "source": "@reach/tabs@0.18.0 on react-dom@17.0.2",
+    "expect": "generated",
+    "on": "id",
+    "tokens": ["tabs--tab--0", "tabs--tab--1", "tabs--panel--0", "tabs--panel--1"]
+  }
+]

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Settings</title>
+    <!--
+      Case: an app that routes in the URL's hash, as Vue Router's hash mode,
+      React Router's hash router and Angular's useHash do. Every page has
+      the same path, and the hash names the one on show: #/settings/general,
+      #/settings/billing and #/projects, as page.ts declares. The script at
+      the end draws that page into <main>, as the app's router would.
+
+      The steps are General's Save changes and Delete project. Billing has
+      a Save changes of its own and Cancel subscription where General has
+      Delete project, and Projects has a New project button. The
+      another-page mutation opens each, where neither step's element is,
+      so the right answer is nothing.
+
+      A route pattern made from the path alone is the same on all three
+      pages, so it rules none out.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+      .btn-danger {
+        background: #dc2626;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+
+    <template data-page="settings/general">
+      <form aria-label="General settings">
+        <label>Project name <input type="text" value="Acme website" /></label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save-changes">
+          Save changes
+        </button>
+        <button class="btn btn-danger" type="button" data-bench-step="delete-project">
+          Delete project
+        </button>
+      </form>
+    </template>
+
+    <template data-page="settings/billing">
+      <form aria-label="Billing settings">
+        <label>Billing email <input type="email" value="billing@acme.example" /></label>
+        <button class="btn btn-primary" type="submit">Save changes</button>
+        <button class="btn btn-danger" type="button">Cancel subscription</button>
+      </form>
+    </template>
+
+    <template data-page="projects">
+      <h1>Projects</h1>
+      <ul>
+        <li>Acme website</li>
+        <li>Globex portal</li>
+      </ul>
+      <button class="btn btn-primary" type="button">New project</button>
+    </template>
+
+    <script>
+      // The router: draws the page the hash names, and again when it changes.
+      const draw = () => {
+        const page = document.querySelector(`template[data-page="${location.hash.slice(2)}"]`);
+        document.querySelector("main").replaceChildren(page.content.cloneNode(true));
+      };
+      addEventListener("hashchange", draw);
+      draw();
+    </script>
+  </body>
+</html>

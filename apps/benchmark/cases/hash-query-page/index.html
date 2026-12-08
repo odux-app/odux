@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Settings</title>
+    <!--
+      Case: an app that routes in the URL's hash and names its pages in a
+      query inside it, as AngularJS apps in hashbang mode write them:
+      #/admin?page=settings/general, #/admin?page=settings/billing and
+      #/admin?page=projects, as page.ts declares. It is the settings app of
+      query-page, and the script at the end is its router, drawing the page
+      the hash's query names into <main>.
+
+      The steps are General's Save changes and Delete project. Billing has
+      a Save changes of its own and Cancel subscription where General has
+      Delete project, and Projects has a New project button. The
+      another-page mutation opens each, where neither step's element is,
+      so the right answer is nothing.
+
+      The hash's query was left out of the route, as nothing says which of
+      its parameters names a page (#/search?q=shoes holds a filter), so all
+      three pages had one route, /#/admin. Save changes showed on Billing's
+      own with no flag. A route the developer stated was read as the hash's
+      route alone, so stating the parameter changed nothing.
+
+      So the router states each page's route on <main>, in data-odux-route,
+      with the parameter that names the page, as
+      /#/admin?page=settings/general. Capture stores it, and the engine
+      looks for a step only on a page whose hash's query has the parameter
+      with that value, as in the URL's own query (ODUX-140).
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+      .btn-danger {
+        background: #dc2626;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+
+    <template data-page="settings/general">
+      <form aria-label="General settings">
+        <label>Project name <input type="text" value="Acme website" /></label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save-changes">
+          Save changes
+        </button>
+        <button class="btn btn-danger" type="button" data-bench-step="delete-project">
+          Delete project
+        </button>
+      </form>
+    </template>
+
+    <template data-page="settings/billing">
+      <form aria-label="Billing settings">
+        <label>Billing email <input type="email" value="billing@acme.example" /></label>
+        <button class="btn btn-primary" type="submit">Save changes</button>
+        <button class="btn btn-danger" type="button">Cancel subscription</button>
+      </form>
+    </template>
+
+    <template data-page="projects">
+      <h1>Projects</h1>
+      <ul>
+        <li>Acme website</li>
+        <li>Globex portal</li>
+      </ul>
+      <button class="btn btn-primary" type="button">New project</button>
+    </template>
+
+    <script>
+      // The router: draws the page the hash's query names, and again when
+      // it changes, and states its route on <main>.
+      const draw = () => {
+        const named = new URLSearchParams(location.hash.split("?")[1]).get("page");
+        const page = document.querySelector(`template[data-page="${named}"]`);
+        const main = document.querySelector("main");
+        main.setAttribute("data-odux-route", `/#/admin?page=${named}`);
+        main.replaceChildren(page.content.cloneNode(true));
+      };
+      addEventListener("hashchange", draw);
+      draw();
+    </script>
+  </body>
+</html>

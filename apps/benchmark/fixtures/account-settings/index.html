@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Profile · Settings · Acme</title>
+    <!--
+      An account settings page from a React app, written by hand to the
+      class formats real builds produce. The app's own components are styled
+      with CSS Modules, as Create React App names them, in main.css. Its form
+      controls come from a component library that styles through emotion:
+      css- and a hash, with the component's name after it where the styles
+      carry a label. Emotion's rules sit in a style tag in the head, where
+      it puts them.
+
+      Its seven steps cover a nav link, an icon button whose only classes
+      are emotion's, a text field with an id, two switches that differ only
+      by their label, and two buttons that share a CSS-module class.
+    -->
+    <link rel="stylesheet" href="/account-settings/main.css" />
+    <style data-emotion="css">
+      .css-1o7q8o6 {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #52606d;
+      }
+      .css-1o7q8o6:hover {
+        background: #e4e7eb;
+      }
+      .css-19ulasa-FormField {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .css-dtg2nl {
+        font-weight: 500;
+      }
+      .css-1yc1k0h-Input,
+      .css-35ezg3 {
+        padding: 7px 10px;
+        border: 1px solid #cbd2d9;
+        border-radius: 6px;
+        font: inherit;
+      }
+      .css-s16q1a-Hint {
+        color: #7b8794;
+        font-size: 12px;
+      }
+      .css-tokvmb {
+        position: relative;
+        width: 36px;
+        height: 20px;
+        border: 0;
+        border-radius: 10px;
+        background: #cbd2d9;
+      }
+      .css-tokvmb[aria-checked="true"] {
+        background: #2563eb;
+      }
+      .css-tokvmb::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+      }
+      .css-tokvmb[aria-checked="true"]::after {
+        left: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="theme-light">
+      <div class="Layout_root__a8Ue2">
+        <aside class="Sidebar_root__Zp4mQ">
+          <a class="Sidebar_brand__q1vX7" href="/account-settings/">Acme</a>
+          <nav class="Sidebar_nav__6TbWz" aria-label="Settings">
+            <a
+              class="Sidebar_link__k3+p9 Sidebar_active__yR2nB"
+              href="/account-settings/"
+              aria-current="page"
+              >Profile</a
+            >
+            <a class="Sidebar_link__k3+p9" href="/account-settings/notifications">Notifications</a>
+            <a
+              class="Sidebar_link__k3+p9"
+              href="/account-settings/billing"
+              data-bench-step="billing"
+              >Billing</a
+            >
+            <a class="Sidebar_link__k3+p9" href="/account-settings/team">Team</a>
+          </nav>
+        </aside>
+        <main class="Layout_main__Hq7sL">
+          <header class="PageHeader_root__3vKdN">
+            <h1 class="PageHeader_title__Wm9cE">Profile</h1>
+            <button
+              class="css-1o7q8o6"
+              type="button"
+              aria-label="Close settings"
+              data-bench-step="close"
+            >
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2" />
+              </svg>
+            </button>
+          </header>
+          <form class="ProfileForm_form__Lr4tY" aria-label="Profile">
+            <section class="Card_root__xK2pV" aria-labelledby="personal-details">
+              <h2 id="personal-details" class="Card_title__8nQeR">Personal details</h2>
+              <div class="Card_body__Tg/5c">
+                <div class="css-19ulasa-FormField">
+                  <label class="css-dtg2nl" for="display-name">Display name</label>
+                  <input
+                    id="display-name"
+                    class="css-1yc1k0h-Input"
+                    type="text"
+                    value="Dana Kim"
+                    data-bench-step="display-name"
+                  />
+                  <span class="css-s16q1a-Hint">Shown to your teammates.</span>
+                </div>
+                <div class="css-19ulasa-FormField">
+                  <label class="css-dtg2nl" for="email">Email</label>
+                  <input id="email" class="css-1yc1k0h-Input" type="email" value="dana@acme.test" />
+                </div>
+                <div class="css-19ulasa-FormField">
+                  <label class="css-dtg2nl" for="time-zone">Time zone</label>
+                  <select id="time-zone" class="css-35ezg3">
+                    <option>UTC</option>
+                    <option>Europe/Istanbul</option>
+                    <option>America/New_York</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+            <section class="Card_root__xK2pV" aria-labelledby="email-notifications">
+              <h2 id="email-notifications" class="Card_title__8nQeR">Email notifications</h2>
+              <div class="Card_body__Tg/5c">
+                <div class="Toggle_row__pL4sD">
+                  <span id="weekly-digest-label">Weekly digest</span>
+                  <button
+                    class="css-tokvmb"
+                    type="button"
+                    role="switch"
+                    aria-checked="true"
+                    aria-labelledby="weekly-digest-label"
+                    data-bench-step="weekly-digest"
+                  ></button>
+                </div>
+                <div class="Toggle_row__pL4sD">
+                  <span id="product-updates-label">Product updates</span>
+                  <button
+                    class="css-tokvmb"
+                    type="button"
+                    role="switch"
+                    aria-checked="false"
+                    aria-labelledby="product-updates-label"
+                    data-bench-step="product-updates"
+                  ></button>
+                </div>
+              </div>
+            </section>
+            <div class="Actions_bar__q+7Rd">
+              <button class="Button_root__D8Gty" type="button" data-bench-step="cancel">
+                Cancel
+              </button>
+              <button
+                class="Button_root__D8Gty Button_primary__VIPCG"
+                type="submit"
+                data-bench-step="save"
+              >
+                Save changes
+              </button>
+            </div>
+          </form>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

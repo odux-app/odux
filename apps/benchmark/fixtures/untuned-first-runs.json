@@ -1,0 +1,1970 @@
+{
+  "antd-members": {
+    "groups": [
+      {
+        "group": "everyone",
+        "total": {
+          "onPage": {
+            "looks": 1260,
+            "tally": {
+              "fingerprint": {
+                "right": 1258,
+                "wrong": 2,
+                "nothing": 0,
+                "by": {
+                  "right": {
+                    "score": 1050,
+                    "record": 170,
+                    "place": 0,
+                    "followed_css": 37,
+                    "followed_positionalPath": 1,
+                    "followed_xpath": 0
+                  },
+                  "wrong": {
+                    "score": 0,
+                    "record": 2,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  }
+                },
+                "oneClick": 0
+              },
+              "css-selector": {
+                "right": 1169,
+                "wrong": 2,
+                "nothing": 89
+              },
+              "absolute-xpath": {
+                "right": 1085,
+                "wrong": 9,
+                "nothing": 166
+              },
+              "nth-child-path": {
+                "right": 1086,
+                "wrong": 3,
+                "nothing": 171
+              },
+              "playwright": {
+                "right": 1222,
+                "wrong": 0,
+                "nothing": 38
+              },
+              "selenium-ide": {
+                "right": 1188,
+                "wrong": 0,
+                "nothing": 72
+              },
+              "cypress": {
+                "right": 1169,
+                "wrong": 0,
+                "nothing": 91
+              }
+            }
+          },
+          "gone": {
+            "looks": 14,
+            "tally": {
+              "fingerprint": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 14,
+                "by": {
+                  "right": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  },
+                  "wrong": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  }
+                },
+                "oneClick": 0
+              },
+              "css-selector": {
+                "right": 0,
+                "wrong": 3,
+                "nothing": 11
+              },
+              "absolute-xpath": {
+                "right": 0,
+                "wrong": 3,
+                "nothing": 11
+              },
+              "nth-child-path": {
+                "right": 0,
+                "wrong": 3,
+                "nothing": 11
+              },
+              "playwright": {
+                "right": 0,
+                "wrong": 1,
+                "nothing": 13
+              },
+              "selenium-ide": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 14
+              },
+              "cypress": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 14
+              }
+            }
+          },
+          "against": {
+            "css-selector": {
+              "theirsFinds": 1169,
+              "oursToo": {
+                "score": 980,
+                "record": 155,
+                "place": 0,
+                "followed_css": 34,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 91,
+              "oursFinds": {
+                "score": 70,
+                "record": 15,
+                "place": 0,
+                "followed_css": 3,
+                "followed_positionalPath": 1,
+                "followed_xpath": 0
+              }
+            },
+            "absolute-xpath": {
+              "theirsFinds": 1085,
+              "oursToo": {
+                "score": 902,
+                "record": 151,
+                "place": 0,
+                "followed_css": 31,
+                "followed_positionalPath": 1,
+                "followed_xpath": 0
+              },
+              "theirsFails": 175,
+              "oursFinds": {
+                "score": 148,
+                "record": 19,
+                "place": 0,
+                "followed_css": 6,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "nth-child-path": {
+              "theirsFinds": 1086,
+              "oursToo": {
+                "score": 901,
+                "record": 153,
+                "place": 0,
+                "followed_css": 31,
+                "followed_positionalPath": 1,
+                "followed_xpath": 0
+              },
+              "theirsFails": 174,
+              "oursFinds": {
+                "score": 149,
+                "record": 17,
+                "place": 0,
+                "followed_css": 6,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "playwright": {
+              "theirsFinds": 1222,
+              "oursToo": {
+                "score": 1050,
+                "record": 168,
+                "place": 0,
+                "followed_css": 2,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 38,
+              "oursFinds": {
+                "score": 0,
+                "record": 2,
+                "place": 0,
+                "followed_css": 35,
+                "followed_positionalPath": 1,
+                "followed_xpath": 0
+              }
+            },
+            "selenium-ide": {
+              "theirsFinds": 1188,
+              "oursToo": {
+                "score": 995,
+                "record": 160,
+                "place": 0,
+                "followed_css": 32,
+                "followed_positionalPath": 1,
+                "followed_xpath": 0
+              },
+              "theirsFails": 72,
+              "oursFinds": {
+                "score": 55,
+                "record": 10,
+                "place": 0,
+                "followed_css": 5,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "cypress": {
+              "theirsFinds": 1169,
+              "oursToo": {
+                "score": 978,
+                "record": 157,
+                "place": 0,
+                "followed_css": 33,
+                "followed_positionalPath": 1,
+                "followed_xpath": 0
+              },
+              "theirsFails": 91,
+              "oursFinds": {
+                "score": 72,
+                "record": 13,
+                "place": 0,
+                "followed_css": 4,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "group": "another_customer",
+        "total": {
+          "onPage": {
+            "looks": 84,
+            "tally": {
+              "fingerprint": {
+                "right": 84,
+                "wrong": 0,
+                "nothing": 0,
+                "by": {
+                  "right": {
+                    "score": 60,
+                    "record": 0,
+                    "place": 12,
+                    "followed_css": 12,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  },
+                  "wrong": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  }
+                },
+                "oneClick": 0
+              },
+              "css-selector": {
+                "right": 84,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "absolute-xpath": {
+                "right": 84,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "nth-child-path": {
+                "right": 84,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "playwright": {
+                "right": 66,
+                "wrong": 0,
+                "nothing": 18
+              },
+              "selenium-ide": {
+                "right": 72,
+                "wrong": 0,
+                "nothing": 12
+              },
+              "cypress": {
+                "right": 60,
+                "wrong": 0,
+                "nothing": 24
+              }
+            }
+          },
+          "gone": {
+            "looks": 0,
+            "tally": {
+              "fingerprint": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 0,
+                "by": {
+                  "right": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  },
+                  "wrong": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  }
+                },
+                "oneClick": 0
+              },
+              "css-selector": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "absolute-xpath": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "nth-child-path": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "playwright": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "selenium-ide": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "cypress": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 0
+              }
+            }
+          },
+          "against": {
+            "css-selector": {
+              "theirsFinds": 84,
+              "oursToo": {
+                "score": 60,
+                "record": 0,
+                "place": 12,
+                "followed_css": 12,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 0,
+              "oursFinds": {
+                "score": 0,
+                "record": 0,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "absolute-xpath": {
+              "theirsFinds": 84,
+              "oursToo": {
+                "score": 60,
+                "record": 0,
+                "place": 12,
+                "followed_css": 12,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 0,
+              "oursFinds": {
+                "score": 0,
+                "record": 0,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "nth-child-path": {
+              "theirsFinds": 84,
+              "oursToo": {
+                "score": 60,
+                "record": 0,
+                "place": 12,
+                "followed_css": 12,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 0,
+              "oursFinds": {
+                "score": 0,
+                "record": 0,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "playwright": {
+              "theirsFinds": 66,
+              "oursToo": {
+                "score": 60,
+                "record": 0,
+                "place": 6,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 18,
+              "oursFinds": {
+                "score": 0,
+                "record": 0,
+                "place": 6,
+                "followed_css": 12,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "selenium-ide": {
+              "theirsFinds": 72,
+              "oursToo": {
+                "score": 60,
+                "record": 0,
+                "place": 12,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 12,
+              "oursFinds": {
+                "score": 0,
+                "record": 0,
+                "place": 0,
+                "followed_css": 12,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "cypress": {
+              "theirsFinds": 60,
+              "oursToo": {
+                "score": 60,
+                "record": 0,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 24,
+              "oursFinds": {
+                "score": 0,
+                "record": 0,
+                "place": 12,
+                "followed_css": 12,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "group": "own_records",
+        "total": {
+          "onPage": {
+            "looks": 430,
+            "tally": {
+              "fingerprint": {
+                "right": 428,
+                "wrong": 0,
+                "nothing": 2,
+                "by": {
+                  "right": {
+                    "score": 370,
+                    "record": 56,
+                    "place": 0,
+                    "followed_css": 2,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  },
+                  "wrong": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  }
+                },
+                "oneClick": 0
+              },
+              "css-selector": {
+                "right": 362,
+                "wrong": 68,
+                "nothing": 0
+              },
+              "absolute-xpath": {
+                "right": 362,
+                "wrong": 68,
+                "nothing": 0
+              },
+              "nth-child-path": {
+                "right": 362,
+                "wrong": 68,
+                "nothing": 0
+              },
+              "playwright": {
+                "right": 409,
+                "wrong": 17,
+                "nothing": 4
+              },
+              "selenium-ide": {
+                "right": 392,
+                "wrong": 34,
+                "nothing": 4
+              },
+              "cypress": {
+                "right": 430,
+                "wrong": 0,
+                "nothing": 0
+              }
+            }
+          },
+          "gone": {
+            "looks": 18,
+            "tally": {
+              "fingerprint": {
+                "right": 0,
+                "wrong": 5,
+                "nothing": 13,
+                "by": {
+                  "right": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  },
+                  "wrong": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 5,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  }
+                },
+                "oneClick": 0
+              },
+              "css-selector": {
+                "right": 0,
+                "wrong": 17,
+                "nothing": 1
+              },
+              "absolute-xpath": {
+                "right": 0,
+                "wrong": 17,
+                "nothing": 1
+              },
+              "nth-child-path": {
+                "right": 0,
+                "wrong": 17,
+                "nothing": 1
+              },
+              "playwright": {
+                "right": 0,
+                "wrong": 5,
+                "nothing": 13
+              },
+              "selenium-ide": {
+                "right": 0,
+                "wrong": 9,
+                "nothing": 9
+              },
+              "cypress": {
+                "right": 0,
+                "wrong": 1,
+                "nothing": 17
+              }
+            }
+          },
+          "against": {
+            "css-selector": {
+              "theirsFinds": 362,
+              "oursToo": {
+                "score": 338,
+                "record": 22,
+                "place": 0,
+                "followed_css": 2,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 68,
+              "oursFinds": {
+                "score": 32,
+                "record": 34,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "absolute-xpath": {
+              "theirsFinds": 362,
+              "oursToo": {
+                "score": 338,
+                "record": 22,
+                "place": 0,
+                "followed_css": 2,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 68,
+              "oursFinds": {
+                "score": 32,
+                "record": 34,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "nth-child-path": {
+              "theirsFinds": 362,
+              "oursToo": {
+                "score": 338,
+                "record": 22,
+                "place": 0,
+                "followed_css": 2,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 68,
+              "oursFinds": {
+                "score": 32,
+                "record": 34,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "playwright": {
+              "theirsFinds": 409,
+              "oursToo": {
+                "score": 370,
+                "record": 39,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 21,
+              "oursFinds": {
+                "score": 0,
+                "record": 17,
+                "place": 0,
+                "followed_css": 2,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "selenium-ide": {
+              "theirsFinds": 392,
+              "oursToo": {
+                "score": 370,
+                "record": 22,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 38,
+              "oursFinds": {
+                "score": 0,
+                "record": 34,
+                "place": 0,
+                "followed_css": 2,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "cypress": {
+              "theirsFinds": 430,
+              "oursToo": {
+                "score": 370,
+                "record": 56,
+                "place": 0,
+                "followed_css": 2,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 0,
+              "oursFinds": {
+                "score": 0,
+                "record": 0,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            }
+          }
+        }
+      }
+    ],
+    "wrongBeforeAnyChange": {
+      "steps": [],
+      "after": {
+        "onPage": {
+          "looks": 0,
+          "tally": {
+            "fingerprint": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0,
+              "by": {
+                "right": {
+                  "score": 0,
+                  "record": 0,
+                  "place": 0,
+                  "followed_css": 0,
+                  "followed_positionalPath": 0,
+                  "followed_xpath": 0
+                },
+                "wrong": {
+                  "score": 0,
+                  "record": 0,
+                  "place": 0,
+                  "followed_css": 0,
+                  "followed_positionalPath": 0,
+                  "followed_xpath": 0
+                }
+              },
+              "oneClick": 0
+            },
+            "css-selector": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "absolute-xpath": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "nth-child-path": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "playwright": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "selenium-ide": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "cypress": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            }
+          }
+        },
+        "gone": {
+          "looks": 0,
+          "tally": {
+            "fingerprint": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0,
+              "by": {
+                "right": {
+                  "score": 0,
+                  "record": 0,
+                  "place": 0,
+                  "followed_css": 0,
+                  "followed_positionalPath": 0,
+                  "followed_xpath": 0
+                },
+                "wrong": {
+                  "score": 0,
+                  "record": 0,
+                  "place": 0,
+                  "followed_css": 0,
+                  "followed_positionalPath": 0,
+                  "followed_xpath": 0
+                }
+              },
+              "oneClick": 0
+            },
+            "css-selector": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "absolute-xpath": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "nth-child-path": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "playwright": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "selenium-ide": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "cypress": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            }
+          }
+        },
+        "against": {
+          "css-selector": {
+            "theirsFinds": 0,
+            "oursToo": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            },
+            "theirsFails": 0,
+            "oursFinds": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            }
+          },
+          "absolute-xpath": {
+            "theirsFinds": 0,
+            "oursToo": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            },
+            "theirsFails": 0,
+            "oursFinds": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            }
+          },
+          "nth-child-path": {
+            "theirsFinds": 0,
+            "oursToo": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            },
+            "theirsFails": 0,
+            "oursFinds": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            }
+          },
+          "playwright": {
+            "theirsFinds": 0,
+            "oursToo": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            },
+            "theirsFails": 0,
+            "oursFinds": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            }
+          },
+          "selenium-ide": {
+            "theirsFinds": 0,
+            "oursToo": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            },
+            "theirsFails": 0,
+            "oursFinds": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            }
+          },
+          "cypress": {
+            "theirsFinds": 0,
+            "oursToo": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            },
+            "theirsFails": 0,
+            "oursFinds": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "angular-material-users": {
+    "groups": [
+      {
+        "group": "everyone",
+        "total": {
+          "onPage": {
+            "looks": 1078,
+            "tally": {
+              "fingerprint": {
+                "right": 1078,
+                "wrong": 0,
+                "nothing": 0,
+                "by": {
+                  "right": {
+                    "score": 951,
+                    "record": 93,
+                    "place": 0,
+                    "followed_css": 32,
+                    "followed_positionalPath": 2,
+                    "followed_xpath": 0
+                  },
+                  "wrong": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  }
+                },
+                "oneClick": 0
+              },
+              "css-selector": {
+                "right": 1016,
+                "wrong": 5,
+                "nothing": 57
+              },
+              "absolute-xpath": {
+                "right": 945,
+                "wrong": 14,
+                "nothing": 119
+              },
+              "nth-child-path": {
+                "right": 951,
+                "wrong": 9,
+                "nothing": 118
+              },
+              "playwright": {
+                "right": 1045,
+                "wrong": 0,
+                "nothing": 33
+              },
+              "selenium-ide": {
+                "right": 1029,
+                "wrong": 0,
+                "nothing": 49
+              },
+              "cypress": {
+                "right": 995,
+                "wrong": 28,
+                "nothing": 55
+              }
+            }
+          },
+          "gone": {
+            "looks": 11,
+            "tally": {
+              "fingerprint": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 11,
+                "by": {
+                  "right": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  },
+                  "wrong": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  }
+                },
+                "oneClick": 0
+              },
+              "css-selector": {
+                "right": 0,
+                "wrong": 2,
+                "nothing": 9
+              },
+              "absolute-xpath": {
+                "right": 0,
+                "wrong": 2,
+                "nothing": 9
+              },
+              "nth-child-path": {
+                "right": 0,
+                "wrong": 2,
+                "nothing": 9
+              },
+              "playwright": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 11
+              },
+              "selenium-ide": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 11
+              },
+              "cypress": {
+                "right": 0,
+                "wrong": 2,
+                "nothing": 9
+              }
+            }
+          },
+          "against": {
+            "css-selector": {
+              "theirsFinds": 1016,
+              "oursToo": {
+                "score": 901,
+                "record": 88,
+                "place": 0,
+                "followed_css": 27,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 62,
+              "oursFinds": {
+                "score": 50,
+                "record": 5,
+                "place": 0,
+                "followed_css": 5,
+                "followed_positionalPath": 2,
+                "followed_xpath": 0
+              }
+            },
+            "absolute-xpath": {
+              "theirsFinds": 945,
+              "oursToo": {
+                "score": 832,
+                "record": 88,
+                "place": 0,
+                "followed_css": 23,
+                "followed_positionalPath": 2,
+                "followed_xpath": 0
+              },
+              "theirsFails": 133,
+              "oursFinds": {
+                "score": 119,
+                "record": 5,
+                "place": 0,
+                "followed_css": 9,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "nth-child-path": {
+              "theirsFinds": 951,
+              "oursToo": {
+                "score": 838,
+                "record": 88,
+                "place": 0,
+                "followed_css": 23,
+                "followed_positionalPath": 2,
+                "followed_xpath": 0
+              },
+              "theirsFails": 127,
+              "oursFinds": {
+                "score": 113,
+                "record": 5,
+                "place": 0,
+                "followed_css": 9,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "playwright": {
+              "theirsFinds": 1045,
+              "oursToo": {
+                "score": 947,
+                "record": 89,
+                "place": 0,
+                "followed_css": 8,
+                "followed_positionalPath": 1,
+                "followed_xpath": 0
+              },
+              "theirsFails": 33,
+              "oursFinds": {
+                "score": 4,
+                "record": 4,
+                "place": 0,
+                "followed_css": 24,
+                "followed_positionalPath": 1,
+                "followed_xpath": 0
+              }
+            },
+            "selenium-ide": {
+              "theirsFinds": 1029,
+              "oursToo": {
+                "score": 918,
+                "record": 89,
+                "place": 0,
+                "followed_css": 20,
+                "followed_positionalPath": 2,
+                "followed_xpath": 0
+              },
+              "theirsFails": 49,
+              "oursFinds": {
+                "score": 33,
+                "record": 4,
+                "place": 0,
+                "followed_css": 12,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "cypress": {
+              "theirsFinds": 995,
+              "oursToo": {
+                "score": 879,
+                "record": 88,
+                "place": 0,
+                "followed_css": 26,
+                "followed_positionalPath": 2,
+                "followed_xpath": 0
+              },
+              "theirsFails": 83,
+              "oursFinds": {
+                "score": 72,
+                "record": 5,
+                "place": 0,
+                "followed_css": 6,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "group": "another_customer",
+        "total": {
+          "onPage": {
+            "looks": 33,
+            "tally": {
+              "fingerprint": {
+                "right": 33,
+                "wrong": 0,
+                "nothing": 0,
+                "by": {
+                  "right": {
+                    "score": 30,
+                    "record": 0,
+                    "place": 3,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  },
+                  "wrong": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  }
+                },
+                "oneClick": 0
+              },
+              "css-selector": {
+                "right": 33,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "absolute-xpath": {
+                "right": 33,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "nth-child-path": {
+                "right": 33,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "playwright": {
+                "right": 30,
+                "wrong": 0,
+                "nothing": 3
+              },
+              "selenium-ide": {
+                "right": 33,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "cypress": {
+                "right": 33,
+                "wrong": 0,
+                "nothing": 0
+              }
+            }
+          },
+          "gone": {
+            "looks": 0,
+            "tally": {
+              "fingerprint": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 0,
+                "by": {
+                  "right": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  },
+                  "wrong": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  }
+                },
+                "oneClick": 0
+              },
+              "css-selector": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "absolute-xpath": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "nth-child-path": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "playwright": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "selenium-ide": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 0
+              },
+              "cypress": {
+                "right": 0,
+                "wrong": 0,
+                "nothing": 0
+              }
+            }
+          },
+          "against": {
+            "css-selector": {
+              "theirsFinds": 33,
+              "oursToo": {
+                "score": 30,
+                "record": 0,
+                "place": 3,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 0,
+              "oursFinds": {
+                "score": 0,
+                "record": 0,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "absolute-xpath": {
+              "theirsFinds": 33,
+              "oursToo": {
+                "score": 30,
+                "record": 0,
+                "place": 3,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 0,
+              "oursFinds": {
+                "score": 0,
+                "record": 0,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "nth-child-path": {
+              "theirsFinds": 33,
+              "oursToo": {
+                "score": 30,
+                "record": 0,
+                "place": 3,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 0,
+              "oursFinds": {
+                "score": 0,
+                "record": 0,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "playwright": {
+              "theirsFinds": 30,
+              "oursToo": {
+                "score": 30,
+                "record": 0,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 3,
+              "oursFinds": {
+                "score": 0,
+                "record": 0,
+                "place": 3,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "selenium-ide": {
+              "theirsFinds": 33,
+              "oursToo": {
+                "score": 30,
+                "record": 0,
+                "place": 3,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 0,
+              "oursFinds": {
+                "score": 0,
+                "record": 0,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "cypress": {
+              "theirsFinds": 33,
+              "oursToo": {
+                "score": 30,
+                "record": 0,
+                "place": 3,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 0,
+              "oursFinds": {
+                "score": 0,
+                "record": 0,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "group": "own_records",
+        "total": {
+          "onPage": {
+            "looks": 150,
+            "tally": {
+              "fingerprint": {
+                "right": 150,
+                "wrong": 0,
+                "nothing": 0,
+                "by": {
+                  "right": {
+                    "score": 138,
+                    "record": 12,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  },
+                  "wrong": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  }
+                },
+                "oneClick": 0
+              },
+              "css-selector": {
+                "right": 143,
+                "wrong": 7,
+                "nothing": 0
+              },
+              "absolute-xpath": {
+                "right": 136,
+                "wrong": 14,
+                "nothing": 0
+              },
+              "nth-child-path": {
+                "right": 136,
+                "wrong": 14,
+                "nothing": 0
+              },
+              "playwright": {
+                "right": 148,
+                "wrong": 0,
+                "nothing": 2
+              },
+              "selenium-ide": {
+                "right": 143,
+                "wrong": 7,
+                "nothing": 0
+              },
+              "cypress": {
+                "right": 143,
+                "wrong": 7,
+                "nothing": 0
+              }
+            }
+          },
+          "gone": {
+            "looks": 4,
+            "tally": {
+              "fingerprint": {
+                "right": 0,
+                "wrong": 2,
+                "nothing": 2,
+                "by": {
+                  "right": {
+                    "score": 0,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 0,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  },
+                  "wrong": {
+                    "score": 1,
+                    "record": 0,
+                    "place": 0,
+                    "followed_css": 1,
+                    "followed_positionalPath": 0,
+                    "followed_xpath": 0
+                  }
+                },
+                "oneClick": 0
+              },
+              "css-selector": {
+                "right": 0,
+                "wrong": 2,
+                "nothing": 2
+              },
+              "absolute-xpath": {
+                "right": 0,
+                "wrong": 4,
+                "nothing": 0
+              },
+              "nth-child-path": {
+                "right": 0,
+                "wrong": 4,
+                "nothing": 0
+              },
+              "playwright": {
+                "right": 0,
+                "wrong": 1,
+                "nothing": 3
+              },
+              "selenium-ide": {
+                "right": 0,
+                "wrong": 2,
+                "nothing": 2
+              },
+              "cypress": {
+                "right": 0,
+                "wrong": 2,
+                "nothing": 2
+              }
+            }
+          },
+          "against": {
+            "css-selector": {
+              "theirsFinds": 143,
+              "oursToo": {
+                "score": 138,
+                "record": 5,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 7,
+              "oursFinds": {
+                "score": 0,
+                "record": 7,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "absolute-xpath": {
+              "theirsFinds": 136,
+              "oursToo": {
+                "score": 131,
+                "record": 5,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 14,
+              "oursFinds": {
+                "score": 7,
+                "record": 7,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "nth-child-path": {
+              "theirsFinds": 136,
+              "oursToo": {
+                "score": 131,
+                "record": 5,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 14,
+              "oursFinds": {
+                "score": 7,
+                "record": 7,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "playwright": {
+              "theirsFinds": 148,
+              "oursToo": {
+                "score": 138,
+                "record": 10,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 2,
+              "oursFinds": {
+                "score": 0,
+                "record": 2,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "selenium-ide": {
+              "theirsFinds": 143,
+              "oursToo": {
+                "score": 138,
+                "record": 5,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 7,
+              "oursFinds": {
+                "score": 0,
+                "record": 7,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            },
+            "cypress": {
+              "theirsFinds": 143,
+              "oursToo": {
+                "score": 138,
+                "record": 5,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              },
+              "theirsFails": 7,
+              "oursFinds": {
+                "score": 0,
+                "record": 7,
+                "place": 0,
+                "followed_css": 0,
+                "followed_positionalPath": 0,
+                "followed_xpath": 0
+              }
+            }
+          }
+        }
+      }
+    ],
+    "wrongBeforeAnyChange": {
+      "steps": [],
+      "after": {
+        "onPage": {
+          "looks": 0,
+          "tally": {
+            "fingerprint": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0,
+              "by": {
+                "right": {
+                  "score": 0,
+                  "record": 0,
+                  "place": 0,
+                  "followed_css": 0,
+                  "followed_positionalPath": 0,
+                  "followed_xpath": 0
+                },
+                "wrong": {
+                  "score": 0,
+                  "record": 0,
+                  "place": 0,
+                  "followed_css": 0,
+                  "followed_positionalPath": 0,
+                  "followed_xpath": 0
+                }
+              },
+              "oneClick": 0
+            },
+            "css-selector": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "absolute-xpath": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "nth-child-path": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "playwright": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "selenium-ide": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "cypress": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            }
+          }
+        },
+        "gone": {
+          "looks": 0,
+          "tally": {
+            "fingerprint": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0,
+              "by": {
+                "right": {
+                  "score": 0,
+                  "record": 0,
+                  "place": 0,
+                  "followed_css": 0,
+                  "followed_positionalPath": 0,
+                  "followed_xpath": 0
+                },
+                "wrong": {
+                  "score": 0,
+                  "record": 0,
+                  "place": 0,
+                  "followed_css": 0,
+                  "followed_positionalPath": 0,
+                  "followed_xpath": 0
+                }
+              },
+              "oneClick": 0
+            },
+            "css-selector": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "absolute-xpath": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "nth-child-path": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "playwright": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "selenium-ide": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            },
+            "cypress": {
+              "right": 0,
+              "wrong": 0,
+              "nothing": 0
+            }
+          }
+        },
+        "against": {
+          "css-selector": {
+            "theirsFinds": 0,
+            "oursToo": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            },
+            "theirsFails": 0,
+            "oursFinds": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            }
+          },
+          "absolute-xpath": {
+            "theirsFinds": 0,
+            "oursToo": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            },
+            "theirsFails": 0,
+            "oursFinds": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            }
+          },
+          "nth-child-path": {
+            "theirsFinds": 0,
+            "oursToo": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            },
+            "theirsFails": 0,
+            "oursFinds": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            }
+          },
+          "playwright": {
+            "theirsFinds": 0,
+            "oursToo": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            },
+            "theirsFails": 0,
+            "oursFinds": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            }
+          },
+          "selenium-ide": {
+            "theirsFinds": 0,
+            "oursToo": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            },
+            "theirsFails": 0,
+            "oursFinds": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            }
+          },
+          "cypress": {
+            "theirsFinds": 0,
+            "oursToo": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            },
+            "theirsFails": 0,
+            "oursFinds": {
+              "score": 0,
+              "record": 0,
+              "place": 0,
+              "followed_css": 0,
+              "followed_positionalPath": 0,
+              "followed_xpath": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

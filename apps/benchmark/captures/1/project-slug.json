@@ -1,0 +1,30 @@
+{
+  "page": "22991f4ef349108a9240d2dedd74b0bbcf4fc6e1db12f15d2bc93f7deb1a25c1",
+  "steps": {
+    "save-settings": {
+      "captureVersion": 1,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Save settings",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "Project settings"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "save settings",
+        "classTokens": ["btn", "btn-primary"],
+        "ordinal": 0,
+        "routePattern": "/project-slug/projects/acme-website/settings",
+        "recordedSelectors": {
+          "css": "button.btn.btn-primary",
+          "positionalPath": "body > main:nth-child(1) > form:nth-child(1) > button:nth-child(4)"
+        }
+      },
+      "locale": "en"
+    }
+  }
+}

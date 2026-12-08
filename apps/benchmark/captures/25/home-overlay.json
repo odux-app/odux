@@ -1,0 +1,40 @@
+{
+  "page": "da1817b4fb3ac0a714b72176f49c0e1cec1e4f255b94da585d74a10c51092d36",
+  "steps": {
+    "upload-photo": {
+      "captureVersion": 25,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Upload photo",
+        "containerChain": [
+          {
+            "role": "banner"
+          }
+        ],
+        "textNormalized": "upload photo",
+        "classTokens": ["btn", "btn-primary"],
+        "routePattern": "/home-overlay/#/*",
+        "routeTemplate": "/",
+        "recordedSelectors": {
+          "css": "button.btn.btn-primary",
+          "positionalPath": "body > div:nth-child(1) > header:nth-child(1) > button:nth-child(2)",
+          "xpath": "/html/body/div/header/button"
+        }
+      },
+      "lookalikes": [
+        "90e3febd",
+        "9418f37c",
+        "02349a37",
+        "0927491d",
+        "79392ba0",
+        "080f8ed8",
+        "c0514c59",
+        "22dfdf57",
+        "f3ff2cc2",
+        "7e55fac2",
+        "60b258fd"
+      ],
+      "locale": "en"
+    }
+  }
+}

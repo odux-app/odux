@@ -1,0 +1,32 @@
+{
+  "page": "ffd1ea9230a3c1d93483be0479d1fca5e59a4f16aa4be2c0149f4ab7a65264b4",
+  "steps": {
+    "save": {
+      "captureVersion": 26,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Save",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "People"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "save",
+        "classTokens": ["btn", "btn-primary"],
+        "routePattern": "/next-team-admin/:team/:page#/*",
+        "routeTemplate": "/[team]/[page]",
+        "recordedSelectors": {
+          "css": "button.btn.btn-primary",
+          "positionalPath": "body > main:nth-child(1) > form:nth-child(1) > button:nth-child(2)",
+          "xpath": "/html/body/main/form/button"
+        }
+      },
+      "lookalikes": ["29d2d33e", "833e6a21", "6ed772bc", "e066021f", "34413dcc"],
+      "locale": "en"
+    }
+  }
+}

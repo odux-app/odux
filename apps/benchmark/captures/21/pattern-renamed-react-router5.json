@@ -1,0 +1,33 @@
+{
+  "page": "fac3540ffa328ebbfd6faec7b1b0165712723d92dc59b5b73f2bc86216e6a905",
+  "steps": {
+    "save": {
+      "captureVersion": 21,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Save",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "Project"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "save",
+        "classTokens": ["btn", "btn-primary"],
+        "routePattern": "/pattern-renamed-react-router5/projects/:id#/*",
+        "routeTemplate": "/projects/:id",
+        "routeSample": "/projects/1",
+        "recordedSelectors": {
+          "css": "button.btn.btn-primary",
+          "positionalPath": "body > main:nth-child(1) > form:nth-child(1) > button:nth-child(2)",
+          "xpath": "/html/body/main/form/button"
+        }
+      },
+      "lookalikes": ["23187eb3", "2cd8f5e5", "8cd75206", "c1b7f708", "6b385973"],
+      "locale": "en"
+    }
+  }
+}

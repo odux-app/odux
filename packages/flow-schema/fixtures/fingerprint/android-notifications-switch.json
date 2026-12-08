@@ -1,0 +1,20 @@
+{
+  "signals": {
+    "stableIds": [
+      {
+        "attribute": "testTag",
+        "value": "settings_notifications_switch"
+      }
+    ],
+    "role": "switch",
+    "accessibleName": "Notifications",
+    "containerChain": [
+      {
+        "role": "list",
+        "name": "General"
+      }
+    ],
+    "routePattern": "SettingsScreen"
+  },
+  "locale": "de-DE"
+}

@@ -1,0 +1,97 @@
+{
+  "captureVersion": 21,
+  "signals": {
+    "role": "button",
+    "accessibleName": "Edit user",
+    "containerChain": [
+      {
+        "role": "main"
+      }
+    ],
+    "textNormalized": "edit user",
+    "classTokens": [
+      "inline-flex",
+      "items-center",
+      "px-3",
+      "py-2",
+      "text-sm",
+      "font-medium",
+      "text-center",
+      "text-white",
+      "rounded-lg",
+      "bg-primary-700",
+      "hover:bg-primary-800",
+      "focus:ring-4",
+      "focus:ring-primary-300",
+      "dark:bg-primary-600",
+      "dark:hover:bg-primary-700",
+      "dark:focus:ring-primary-800"
+    ],
+    "routePattern": "/tailwind-users/",
+    "row": {
+      "depth": 2,
+      "place": 2
+    },
+    "recordedSelectors": {
+      "css": "tr.hover\\:bg-gray-100.dark\\:hover\\:bg-gray-700:nth-child(3) > td.p-4.space-x-2.whitespace-nowrap > button.inline-flex.items-center.px-3.py-2.text-sm.font-medium.text-center.text-white.rounded-lg.bg-primary-700.hover\\:bg-primary-800.focus\\:ring-4.focus\\:ring-primary-300.dark\\:bg-primary-600.dark\\:hover\\:bg-primary-700.dark\\:focus\\:ring-primary-800",
+      "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > table:nth-child(1) > tbody:nth-child(2) > tr:nth-child(3) > td:nth-child(7) > button:nth-child(1)",
+      "xpath": "/html/body/div/div[2]/main/div[2]/div/div/div/table/tbody/tr[3]/td[7]/button[1]"
+    }
+  },
+  "lookalikes": [
+    "ea41d8b7",
+    "23d413cc",
+    "0404ed5b",
+    "66cc456e",
+    "e96138cf",
+    "0f82fd05",
+    "a91a7345",
+    "5deda036",
+    "35f1468e",
+    "8f353c96",
+    "37df1bd0",
+    "67b7717a",
+    "f0569575",
+    "6f64c8a6",
+    "2cfe35c0",
+    "e1c787a6",
+    "9db59a48",
+    "5c30f50a",
+    "21eafaa2",
+    "5c74202a",
+    "5879f7ef",
+    "691c30ae",
+    "97dfbdcf",
+    "b1621516",
+    "91968dff",
+    "0c83ffd6",
+    "37b1930e",
+    "f1e35985",
+    "694cfec4",
+    "13bf1152",
+    "d4db78c7",
+    "7b0beb48",
+    "ec84fc34",
+    "51242572"
+  ],
+  "twins": 19,
+  "twinRows": [
+    "13c214ea",
+    "7f5483cd",
+    "0fb09d5b",
+    "aed565b7",
+    "c9f4c11e",
+    "9c5e1b4d",
+    "607f9d03",
+    "967093db",
+    "3bad7981"
+  ],
+  "alikeTwins": {
+    "before": 0,
+    "count": 2,
+    "rowContent": "d83bd02c",
+    "rowParts": ["938fd760", "fccdb773", "f6f3098e", "3d9a53c7"]
+  },
+  "locale": "en",
+  "labelledIcon": "4003508a"
+}

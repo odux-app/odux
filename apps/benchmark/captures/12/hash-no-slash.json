@@ -1,0 +1,65 @@
+{
+  "page": "47731e68a7c340b394e61d96ff7ca4aa05bde3038ccc61c75b875384621e43a4",
+  "steps": {
+    "save-changes": {
+      "captureVersion": 12,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Save changes",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "General settings"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "save changes",
+        "classTokens": ["btn", "btn-primary"],
+        "routePattern": "/hash-no-slash/",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "button.btn.btn-primary",
+          "positionalPath": "body > main:nth-child(1) > form:nth-child(1) > button:nth-child(2)",
+          "xpath": "/html/body/main/form/button[1]"
+        }
+      },
+      "lookalikes": ["488bdd79", "23187eb3", "2cd8f5e5", "d2a21576", "2e4c6485", "a5de36c0"],
+      "locale": "en"
+    },
+    "delete-project": {
+      "captureVersion": 12,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Delete project",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "General settings"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "delete project",
+        "classTokens": ["btn", "btn-danger"],
+        "routePattern": "/hash-no-slash/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.btn.btn-danger",
+          "positionalPath": "body > main:nth-child(1) > form:nth-child(1) > button:nth-child(3)",
+          "xpath": "/html/body/main/form/button[2]"
+        }
+      },
+      "lookalikes": ["7e64c806", "2cd8f5e5", "23187eb3", "d2a21576", "2e4c6485", "a5de36c0"],
+      "locale": "en"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "page": "3b41168edcfe1ace1c9b32cb67b940f3c5be4a0dfd9d34adf4e2fb0c51f2d62a",
+  "steps": {
+    "save": {
+      "captureVersion": 27,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Save",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "Project"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "save",
+        "classTokens": ["btn", "btn-primary"],
+        "routePattern": "/added-page-backbone/#projects/:1",
+        "routeTemplate": "projects/:1",
+        "recordedSelectors": {
+          "css": "button.btn.btn-primary",
+          "positionalPath": "body > main:nth-child(1) > form:nth-child(1) > button:nth-child(2)",
+          "xpath": "/html/body/main/form/button"
+        }
+      },
+      "lookalikes": ["23187eb3", "2cd8f5e5", "8cd75206", "c1b7f708", "6b385973"],
+      "locale": "en"
+    }
+  }
+}

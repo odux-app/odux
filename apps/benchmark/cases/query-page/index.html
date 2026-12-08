@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Settings</title>
+    <!--
+      Case: an app that names its pages in the URL's query, as the pages of
+      WordPress's admin are: admin.php?page=settings/general,
+      admin.php?page=settings/billing and admin.php?page=projects, as
+      page.ts declares. Every page has the same path. Such an app's server
+      renders each page, and here the script at the end stands in for it,
+      drawing the page the query names into <main>.
+
+      The steps are General's Save changes and Delete project. Billing has
+      a Save changes of its own and Cancel subscription where General has
+      Delete project, and Projects has a New project button. The
+      another-page mutation opens each, where neither step's element is,
+      so the right answer is nothing.
+
+      A route pattern made from the path alone is the same on all three
+      pages, so it rules none out. Nothing in the URL says that page names
+      the page where another parameter would hold a filter, and with no
+      more than the URL to go by, Save changes showed on Billing's own with
+      no flag.
+
+      So the app's developer states it: the server writes each page's
+      route on <main>, in data-odux-route, with the parameter that names the
+      page, as /admin.php?page=settings/general. Capture stores it, and
+      the engine looks for a step only on a page that has the parameter
+      with that value (ODUX-124).
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+      .btn-danger {
+        background: #dc2626;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+
+    <template data-page="settings/general">
+      <form aria-label="General settings">
+        <label>Project name <input type="text" value="Acme website" /></label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save-changes">
+          Save changes
+        </button>
+        <button class="btn btn-danger" type="button" data-bench-step="delete-project">
+          Delete project
+        </button>
+      </form>
+    </template>
+
+    <template data-page="settings/billing">
+      <form aria-label="Billing settings">
+        <label>Billing email <input type="email" value="billing@acme.example" /></label>
+        <button class="btn btn-primary" type="submit">Save changes</button>
+        <button class="btn btn-danger" type="button">Cancel subscription</button>
+      </form>
+    </template>
+
+    <template data-page="projects">
+      <h1>Projects</h1>
+      <ul>
+        <li>Acme website</li>
+        <li>Globex portal</li>
+      </ul>
+      <button class="btn btn-primary" type="button">New project</button>
+    </template>
+
+    <script>
+      // The server's part: draws the page the query names, and states its
+      // route on <main>.
+      const named = new URLSearchParams(location.search).get("page");
+      const page = document.querySelector(`template[data-page="${named}"]`);
+      const main = document.querySelector("main");
+      main.setAttribute("data-odux-route", `/admin.php?page=${named}`);
+      main.replaceChildren(page.content.cloneNode(true));
+    </script>
+  </body>
+</html>

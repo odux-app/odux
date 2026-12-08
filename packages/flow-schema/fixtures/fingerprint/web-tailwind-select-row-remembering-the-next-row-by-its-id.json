@@ -1,0 +1,76 @@
+{
+  "captureVersion": 20,
+  "signals": {
+    "stableIds": [
+      {
+        "attribute": "id",
+        "value": "checkbox-3"
+      }
+    ],
+    "role": "checkbox",
+    "accessibleName": "checkbox",
+    "containerChain": [
+      {
+        "role": "main"
+      }
+    ],
+    "classTokens": [
+      "w-4",
+      "h-4",
+      "border-gray-300",
+      "rounded",
+      "bg-gray-50",
+      "focus:ring-3",
+      "focus:ring-primary-300",
+      "dark:focus:ring-primary-600",
+      "dark:ring-offset-gray-800",
+      "dark:bg-gray-700",
+      "dark:border-gray-600"
+    ],
+    "routePattern": "/tailwind-users/",
+    "row": {
+      "depth": 3,
+      "place": 2
+    },
+    "recordedSelectors": {
+      "css": "#checkbox-3",
+      "positionalPath": "body > div:nth-child(2) > div:nth-child(3) > main:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > table:nth-child(1) > tbody:nth-child(2) > tr:nth-child(3) > td:nth-child(1) > div:nth-child(1) > input:nth-child(1)",
+      "xpath": "/html/body/div/div[2]/main/div[2]/div/div/div/table/tbody/tr[3]/td[1]/div/input"
+    }
+  },
+  "lookalikes": [
+    "318629d2",
+    "f991d7e7",
+    "f791d4c1",
+    "8336f75a",
+    "fa91d97a",
+    "f691d32e",
+    "f591d19b",
+    "f491d008",
+    "f391ce75",
+    "f291cce2",
+    "bd990f7e",
+    "be991111",
+    "bb990c58",
+    "bc990deb",
+    "c19915ca",
+    "c299175d",
+    "bf9912a4",
+    "c0991437",
+    "b59902e6",
+    "b6990479",
+    "b796c775",
+    "9e8cfc72",
+    "056d72c8",
+    "994c2c95",
+    "7bca7b88",
+    "6d82f7b0",
+    "e96138cf",
+    "f1e35985",
+    "c11dd2e9",
+    "5deda036",
+    "919e7ac9",
+    "35f1468e"
+  ],
+  "locale": "en"
+}

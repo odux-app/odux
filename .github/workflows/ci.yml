@@ -1,0 +1,70 @@
+# Format, lint, typecheck, size-check, test and build every PR, and master
+# after each merge. Turbo's cache folder is kept in the GitHub Actions cache,
+# so tasks whose inputs haven't changed replay from cache instead of running
+# again.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+# A new push to a PR cancels its run in progress; master runs always finish.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Format, lint, typecheck, size, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # All of it: the changeset check compares the PR with its base.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      # A PR that changes what npm gets from a published package says so in a
+      # changeset (.changeset/README.md). A release PR has none to show: it
+      # deletes the changesets it writes into the changelogs, so it is let
+      # through.
+      - if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          if [ -z "$(git diff --name-only --diff-filter=D "$BASE...HEAD" -- .changeset)" ]; then
+            pnpm changeset status --since="$BASE"
+          fi
+      # Cache entries can't be updated, so each run saves a new one keyed by
+      # commit and restores the newest earlier one: from this PR first, then
+      # from master.
+      - uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      # Bundle budgets and the Zod check, from .size-limit.ts. Bundles from
+      # source, so it needs no build first.
+      - run: pnpm size
+      # Packs each published package and uses it from outside the repo, as a
+      # customer would. Builds them itself.
+      - run: pnpm check:packages
+      # engine-web's tests run in real Chromium, WebKit and Firefox through
+      # Vitest's browser mode. Headless Chromium only needs the headless shell.
+      # Not cached: Playwright's docs measure restoring the browsers as no
+      # faster than downloading them, and the system libraries WebKit and
+      # Firefox need come from apt either way.
+      - run: pnpm --filter @odux/engine-web exec playwright install --with-deps --only-shell chromium webkit firefox
+      # One package at a time. The runner has two cores, and some tests time
+      # the CPU: engine-web's anchoring takes about a tenth of the main thread,
+      # and both boundary tests run the TypeScript compiler within Vitest's 5
+      # seconds. Run beside another package's browsers, they fail on load
+      # alone, as each did on PR #46.
+      - run: pnpm test --concurrency=1
+      - run: pnpm build

@@ -1,0 +1,14 @@
+{
+  "extends": "@odux/config/tsconfig/base.json",
+  "compilerOptions": {
+    // Node drives the browser, and src/page runs inside it, so both.
+    "lib": ["es2023", "dom", "dom.iterable"],
+    // Run by Node straight from source, which strips the types, so imports
+    // keep their .ts extension and only erasable syntax is allowed.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": ["src", "cases", "fixtures/*/page.ts", "*.ts"]
+}

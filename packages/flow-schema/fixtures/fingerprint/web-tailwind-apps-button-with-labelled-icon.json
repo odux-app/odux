@@ -1,0 +1,65 @@
+{
+  "captureVersion": 20,
+  "signals": {
+    "role": "button",
+    "accessibleName": "View notifications",
+    "containerChain": [
+      {
+        "role": "navigation"
+      }
+    ],
+    "textNormalized": "view notifications",
+    "classTokens": [
+      "p-2",
+      "text-gray-500",
+      "rounded-lg",
+      "sm:flex",
+      "hover:text-gray-900",
+      "hover:bg-gray-100",
+      "dark:text-gray-400",
+      "dark:hover:text-white",
+      "dark:hover:bg-gray-700"
+    ],
+    "routePattern": "/tailwind-users/",
+    "row": {
+      "depth": 0,
+      "place": 2
+    },
+    "recordedSelectors": {
+      "css": "button.hidden.p-2.text-gray-500.rounded-lg.sm\\:flex.hover\\:text-gray-900.hover\\:bg-gray-100.dark\\:text-gray-400.dark\\:hover\\:text-white.dark\\:hover\\:bg-gray-700",
+      "positionalPath": "body > nav:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > button:nth-child(5)",
+      "xpath": "/html/body/nav/div/div/div[2]/button[3]"
+    }
+  },
+  "lookalikes": [
+    "1fd4b42f",
+    "68d29b49",
+    "f1cca664",
+    "35b83726",
+    "cd02de72",
+    "7a6ec152",
+    "fefa7529",
+    "e6c9fc75",
+    "b9644b44",
+    "332f0db3",
+    "efcb2f84",
+    "5fca70fb",
+    "19ff59f5",
+    "c414e8cf",
+    "a0e2ca80",
+    "32aaa723",
+    "36b51820",
+    "2065f991",
+    "92c3f775",
+    "582039b9",
+    "3bbd42b9",
+    "6c3b1ccf",
+    "72f80173",
+    "eda286fb",
+    "163bc02d",
+    "2baa7374",
+    "7418c765"
+  ],
+  "locale": "en",
+  "labelledIcon": "62611fdb"
+}

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ticket 4821 · Helpdesk</title>
+    <!--
+      Case: a step inside a same-origin iframe. A help desk's ticket page
+      shows a support widget in an iframe written with srcdoc, as embedded
+      widgets and rich-text editors are. The widget's Send and the page's
+      Save are both Bootstrap's primary button, so the selector a recorder
+      saves for either is button.btn.btn-primary, and each was recorded in
+      its own document. Looked up in the page, Send's finds Save.
+
+      Two steps, both inside the widget. Send is reworded by the relabel
+      mutation, as page.ts declares, so the engine follows its recorded
+      selector. Expand is the second of the three icon buttons in the
+      widget's header, which share one class and draw their icons with SVG
+      images. Until the engine read an image's icon (ODUX-123), it was told
+      from the other two by its number among them, and shown with no flag
+      only where a recorded selector found the same button. Now it is told
+      by its icon.
+
+      The widget's markup is in the srcdoc attribute, so its quotes are
+      single ones.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+      .btn {
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-secondary {
+        background: #e4e7eb;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+      .support-widget {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        width: 320px;
+        height: 300px;
+        border: 1px solid #cbd2d9;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <form aria-labelledby="ticket-heading">
+        <h1 id="ticket-heading">Ticket 4821</h1>
+        <label>Subject <input type="text" value="Printer on floor 3 is offline" /></label>
+        <label>Assignee <input type="text" value="Dana Kim" /></label>
+        <div class="actions">
+          <button class="btn btn-secondary" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save</button>
+        </div>
+      </form>
+    </main>
+    <iframe
+      class="support-widget"
+      title="Support"
+      srcdoc="
+        <!doctype html>
+        <html lang='en'>
+          <head>
+            <meta charset='utf-8' />
+            <title>Support</title>
+            <style>
+              body {
+                margin: 0;
+                font: 14px/1.5 system-ui, sans-serif;
+                color: #1f2933;
+              }
+              .widget-header {
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                padding: 8px 12px;
+                border-bottom: 1px solid #e4e7eb;
+              }
+              .widget-title {
+                flex: 1;
+                font-weight: 600;
+              }
+              .icon-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 32px;
+                height: 32px;
+                border: 0;
+                border-radius: 50%;
+                background: transparent;
+              }
+              form {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                padding: 12px;
+              }
+              label {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+              }
+              textarea {
+                height: 96px;
+                font: inherit;
+              }
+              .btn {
+                align-self: flex-end;
+                padding: 6px 12px;
+                border: 0;
+                border-radius: 4px;
+              }
+              .btn-primary {
+                background: #2563eb;
+                color: #fff;
+              }
+            </style>
+          </head>
+          <body>
+            <header class='widget-header'>
+              <span class='widget-title'>Support</span>
+              <button class='icon-btn' type='button'>
+                <img
+                  src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M5 18h14%22 stroke=%22%2352606d%22 stroke-width=%222%22/%3E%3C/svg%3E'
+                  width='18'
+                  height='18'
+                  alt=''
+                />
+              </button>
+              <button class='icon-btn' type='button' data-bench-step='expand'>
+                <img
+                  src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M4 10V4h6M20 14v6h-6%22 fill=%22none%22 stroke=%22%2352606d%22 stroke-width=%222%22/%3E%3C/svg%3E'
+                  width='18'
+                  height='18'
+                  alt=''
+                />
+              </button>
+              <button class='icon-btn' type='button'>
+                <img
+                  src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M6 6l12 12M18 6L6 18%22 stroke=%22%2352606d%22 stroke-width=%222%22/%3E%3C/svg%3E'
+                  width='18'
+                  height='18'
+                  alt=''
+                />
+              </button>
+            </header>
+            <form aria-label='Message support'>
+              <label>Your message <textarea></textarea></label>
+              <button class='btn btn-primary' type='submit' data-bench-step='send'>Send</button>
+            </form>
+          </body>
+        </html>
+      "
+    ></iframe>
+  </body>
+</html>

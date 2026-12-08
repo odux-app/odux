@@ -1,0 +1,57 @@
+{
+  "name": "@odux/engine-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The DOM side of element resolution: reads signals from the page for engine-core to score.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "pnpm run build",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@odux/engine-core": "workspace:*",
+    "@odux/flow-schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@odux/config": "workspace:*",
+    "@remix-run/router": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-virtual": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "backbone": "catalog:",
+    "eslint": "catalog:",
+    "playwright": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-router": "catalog:",
+    "react-router5": "catalog:",
+    "react-router6": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:",
+    "vue-router3": "catalog:",
+    "vue2": "catalog:"
+  }
+}

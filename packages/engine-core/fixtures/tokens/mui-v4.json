@@ -1,0 +1,73 @@
+[
+  {
+    "case": "MUI v4 production builds name makeStyles classes jss1, jss2, … in the order the style sheets attach",
+    "source": "@material-ui/core@4.12.4 makeStyles (NODE_ENV=production)",
+    "expect": "generated",
+    "on": "class",
+    "tokens": ["jss1", "jss2", "jss4", "jss5", "jss3", "jss6", "jss9", "jss10", "jss12"]
+  },
+  {
+    "case": "MUI v4 development builds name them sheet-rule-counter; the counter shifts when a sheet is added",
+    "source": "@material-ui/core@4.12.4 makeStyles (NODE_ENV=development)",
+    "expect": "generated",
+    "on": "class",
+    "tokens": [
+      "makeStyles-root-1",
+      "makeStyles-title-2",
+      "Checkout-form-4",
+      "Checkout-submit-5",
+      "makeStyles-actions-3",
+      "PrivateSwitchBase-root-6",
+      "PrivateSwitchBase-input-9",
+      "PrivateTabIndicator-root-10",
+      "PrivateTabIndicator-colorSecondary-12"
+    ]
+  },
+  {
+    "case": "MUI v4's global class names are stable in both builds",
+    "source": "@material-ui/core@4.12.4 makeStyles (NODE_ENV=production)",
+    "expect": "stable",
+    "on": "class",
+    "tokens": [
+      "MuiFormControl-root",
+      "MuiTextField-root",
+      "MuiFormLabel-root",
+      "MuiInputLabel-root",
+      "MuiInputLabel-formControl",
+      "MuiInputLabel-animated",
+      "MuiInputBase-root",
+      "MuiInput-root",
+      "MuiInput-underline",
+      "MuiInputBase-formControl",
+      "MuiInput-formControl",
+      "MuiInputBase-input",
+      "MuiInput-input",
+      "MuiButtonBase-root",
+      "MuiButton-root",
+      "MuiButton-contained",
+      "MuiButton-containedPrimary",
+      "MuiButton-label",
+      "MuiIconButton-root",
+      "MuiCheckbox-root",
+      "MuiCheckbox-colorSecondary",
+      "MuiIconButton-colorSecondary",
+      "MuiIconButton-label",
+      "MuiSvgIcon-root",
+      "MuiSwitch-root",
+      "MuiSwitch-switchBase",
+      "MuiSwitch-colorSecondary",
+      "MuiSwitch-input",
+      "MuiSwitch-thumb",
+      "MuiSwitch-track",
+      "MuiTabs-root",
+      "MuiTabs-scroller",
+      "MuiTabs-fixed",
+      "MuiTabs-flexContainer",
+      "MuiTab-root",
+      "MuiTab-textColorInherit",
+      "Mui-selected",
+      "MuiTab-wrapper",
+      "MuiTabs-indicator"
+    ]
+  }
+]

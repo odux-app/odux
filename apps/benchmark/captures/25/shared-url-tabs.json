@@ -1,0 +1,60 @@
+{
+  "page": "611d298783e05f4ba5f816060b2ad011e22aca9b807a8b55707e80a14705b031",
+  "steps": {
+    "save-changes": {
+      "captureVersion": 25,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Save changes",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "General settings"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "save changes",
+        "classTokens": [
+          "inline-flex",
+          "items-center",
+          "justify-center",
+          "rounded-md",
+          "text-sm",
+          "font-medium",
+          "bg-primary",
+          "text-primary-foreground",
+          "shadow",
+          "h-9",
+          "px-4",
+          "py-2"
+        ],
+        "routePattern": "/shared-url-tabs/settings",
+        "row": {
+          "depth": 2,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.inline-flex.items-center.justify-center.rounded-md.text-sm.font-medium.bg-primary.text-primary-foreground.shadow.h-9.px-4.py-2",
+          "positionalPath": "body > main:nth-child(1) > div:nth-child(2) > div:nth-child(2) > form:nth-child(1) > button:nth-child(3)",
+          "xpath": "/html/body/main/div/div[2]/form/button"
+        }
+      },
+      "lookalikes": [
+        "7bf7cee0",
+        "a0078b1f",
+        "847a02d8",
+        "3d921afb",
+        "1dd93a56",
+        "d6684938",
+        "020f8195",
+        "4f0e5a54",
+        "b81d4537",
+        "5532ebbc",
+        "5607aa21"
+      ],
+      "locale": "en"
+    }
+  }
+}

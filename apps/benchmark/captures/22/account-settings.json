@@ -1,0 +1,431 @@
+{
+  "page": "ef5dc915aa5affb25dec3f1446c4682d61dbc1e35c6f24f896295343e9f33a32",
+  "steps": {
+    "billing": {
+      "captureVersion": 22,
+      "signals": {
+        "role": "link",
+        "accessibleName": "Billing",
+        "containerChain": [
+          {
+            "role": "navigation",
+            "name": "Settings"
+          },
+          {
+            "role": "complementary"
+          }
+        ],
+        "textNormalized": "billing",
+        "classTokens": ["link"],
+        "routePattern": "/account-settings/",
+        "row": {
+          "depth": 0,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "a.Sidebar_link__k3\\+p9:nth-child(3)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > aside:nth-child(1) > nav:nth-child(2) > a:nth-child(3)",
+          "xpath": "/html/body/div/div/aside/nav/a[3]"
+        }
+      },
+      "lookalikes": [
+        "1192a56f",
+        "f6ac6ef4",
+        "2d3010fe",
+        "67ee29b0",
+        "b16d90ea",
+        "41e5217b",
+        "4c4b5a6c",
+        "b8c34921",
+        "a27be463",
+        "61c35d8e",
+        "83fd2788",
+        "c3f700e2",
+        "544bcbc8",
+        "32aaa723",
+        "dbb2e0a0",
+        "723697ad",
+        "665071b9",
+        "3a060e77",
+        "1e5ea3c8",
+        "32796350",
+        "f4d36a7e",
+        "32d3447d",
+        "e462eb5f",
+        "94b299a1",
+        "e1834748",
+        "2cdfb40d",
+        "f3a6f6d3",
+        "d4ca8bff",
+        "584347d3",
+        "655ac158",
+        "26459abc",
+        "59114fd0",
+        "d17e400c",
+        "b8f75a88",
+        "bfbddeac"
+      ],
+      "locale": "en"
+    },
+    "close": {
+      "captureVersion": 22,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Close settings",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/account-settings/",
+        "recordedSelectors": {
+          "css": "button.css-1o7q8o6",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > header:nth-child(1) > button:nth-child(2)",
+          "xpath": "/html/body/div/div/main/header/button"
+        }
+      },
+      "lookalikes": [
+        "c3f700e2",
+        "f3a6f6d3",
+        "c0e7d285",
+        "1453988d",
+        "83fd2788",
+        "32aaa723",
+        "dbb2e0a0",
+        "41e5217b",
+        "723697ad",
+        "2d3010fe",
+        "665071b9",
+        "3a060e77",
+        "1e5ea3c8",
+        "32796350",
+        "f4d36a7e",
+        "32d3447d",
+        "e462eb5f",
+        "94b299a1",
+        "e1834748",
+        "2cdfb40d",
+        "d4ca8bff",
+        "584347d3",
+        "655ac158",
+        "26459abc",
+        "59114fd0",
+        "d17e400c",
+        "b8f75a88",
+        "bfbddeac",
+        "b8c34921",
+        "a27be463",
+        "4c4b5a6c",
+        "b16d90ea",
+        "67ee29b0",
+        "1192a56f"
+      ],
+      "locale": "en",
+      "labelledIcon": "51939631"
+    },
+    "display-name": {
+      "captureVersion": 22,
+      "signals": {
+        "stableIds": [
+          {
+            "attribute": "id",
+            "value": "display-name"
+          }
+        ],
+        "role": "textbox",
+        "accessibleName": "Display name",
+        "containerChain": [
+          {
+            "role": "region",
+            "name": "Personal details"
+          },
+          {
+            "role": "form",
+            "name": "Profile"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/account-settings/",
+        "row": {
+          "depth": 1,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "#display-name",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > form:nth-child(2) > section:nth-child(1) > div:nth-child(2) > div:nth-child(1) > input:nth-child(2)",
+          "xpath": "/html/body/div/div/main/form/section[1]/div/div[1]/input"
+        }
+      },
+      "lookalikes": [
+        "32796350",
+        "32d3447d",
+        "94b299a1",
+        "59114fd0",
+        "665071b9",
+        "3a060e77",
+        "1e5ea3c8",
+        "e462eb5f",
+        "e1834748",
+        "2cdfb40d",
+        "723697ad",
+        "f3a6f6d3",
+        "2d3010fe",
+        "c0e7d285",
+        "1453988d",
+        "d4ca8bff",
+        "584347d3",
+        "655ac158",
+        "26459abc",
+        "d17e400c",
+        "b8f75a88",
+        "bfbddeac",
+        "dbb2e0a0"
+      ],
+      "locale": "en"
+    },
+    "weekly-digest": {
+      "captureVersion": 22,
+      "signals": {
+        "role": "switch",
+        "accessibleName": "Weekly digest",
+        "containerChain": [
+          {
+            "role": "region",
+            "name": "Email notifications"
+          },
+          {
+            "role": "form",
+            "name": "Profile"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/account-settings/",
+        "row": {
+          "depth": 1,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "button.css-tokvmb",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > form:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(1) > button:nth-child(2)",
+          "xpath": "/html/body/div/div/main/form/section[2]/div/div[1]/button"
+        }
+      },
+      "lookalikes": [
+        "26459abc",
+        "bfbddeac",
+        "f4d36a7e",
+        "d4ca8bff",
+        "584347d3",
+        "655ac158",
+        "d17e400c",
+        "b8f75a88",
+        "723697ad",
+        "f3a6f6d3",
+        "2d3010fe",
+        "c0e7d285",
+        "1453988d",
+        "665071b9",
+        "3a060e77",
+        "1e5ea3c8",
+        "32796350",
+        "32d3447d",
+        "e462eb5f",
+        "94b299a1",
+        "e1834748",
+        "2cdfb40d",
+        "dbb2e0a0"
+      ],
+      "locale": "en"
+    },
+    "product-updates": {
+      "captureVersion": 22,
+      "signals": {
+        "role": "switch",
+        "accessibleName": "Product updates",
+        "containerChain": [
+          {
+            "role": "region",
+            "name": "Email notifications"
+          },
+          {
+            "role": "form",
+            "name": "Profile"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/account-settings/",
+        "row": {
+          "depth": 1,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "div.Toggle_row__pL4sD:nth-child(2) > button.css-tokvmb",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > form:nth-child(2) > section:nth-child(2) > div:nth-child(2) > div:nth-child(2) > button:nth-child(2)",
+          "xpath": "/html/body/div/div/main/form/section[2]/div/div[2]/button"
+        }
+      },
+      "lookalikes": [
+        "b8f75a88",
+        "59114fd0",
+        "94b299a1",
+        "d4ca8bff",
+        "584347d3",
+        "655ac158",
+        "26459abc",
+        "d17e400c",
+        "723697ad",
+        "f3a6f6d3",
+        "2d3010fe",
+        "c0e7d285",
+        "1453988d",
+        "665071b9",
+        "3a060e77",
+        "1e5ea3c8",
+        "32796350",
+        "f4d36a7e",
+        "32d3447d",
+        "e462eb5f",
+        "e1834748",
+        "2cdfb40d",
+        "dbb2e0a0"
+      ],
+      "locale": "en"
+    },
+    "cancel": {
+      "captureVersion": 22,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Cancel",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "Profile"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "cancel",
+        "classTokens": ["root"],
+        "routePattern": "/account-settings/",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "button.Button_root__D8Gty:nth-child(1)",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > form:nth-child(2) > div:nth-child(3) > button:nth-child(1)",
+          "xpath": "/html/body/div/div/main/form/div/button[1]"
+        }
+      },
+      "lookalikes": [
+        "1453988d",
+        "d4ca8bff",
+        "544bcbc8",
+        "723697ad",
+        "f3a6f6d3",
+        "2d3010fe",
+        "83fd2788",
+        "665071b9",
+        "3a060e77",
+        "1e5ea3c8",
+        "32796350",
+        "f4d36a7e",
+        "32d3447d",
+        "e462eb5f",
+        "94b299a1",
+        "e1834748",
+        "2cdfb40d",
+        "584347d3",
+        "655ac158",
+        "26459abc",
+        "59114fd0",
+        "d17e400c",
+        "b8f75a88",
+        "bfbddeac",
+        "dbb2e0a0",
+        "c3f700e2",
+        "32aaa723",
+        "a27be463",
+        "4c4b5a6c",
+        "61c35d8e",
+        "b16d90ea",
+        "41e5217b",
+        "67ee29b0",
+        "1192a56f"
+      ],
+      "locale": "en"
+    },
+    "save": {
+      "captureVersion": 22,
+      "signals": {
+        "role": "button",
+        "accessibleName": "Save changes",
+        "containerChain": [
+          {
+            "role": "form",
+            "name": "Profile"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "save changes",
+        "classTokens": ["root", "primary"],
+        "routePattern": "/account-settings/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "button.Button_root__D8Gty.Button_primary__VIPCG",
+          "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > main:nth-child(2) > form:nth-child(2) > div:nth-child(3) > button:nth-child(2)",
+          "xpath": "/html/body/div/div/main/form/div/button[2]"
+        }
+      },
+      "lookalikes": [
+        "c0e7d285",
+        "584347d3",
+        "544bcbc8",
+        "2d3010fe",
+        "723697ad",
+        "f3a6f6d3",
+        "83fd2788",
+        "665071b9",
+        "3a060e77",
+        "1e5ea3c8",
+        "32796350",
+        "f4d36a7e",
+        "32d3447d",
+        "e462eb5f",
+        "94b299a1",
+        "e1834748",
+        "2cdfb40d",
+        "d4ca8bff",
+        "655ac158",
+        "26459abc",
+        "59114fd0",
+        "d17e400c",
+        "b8f75a88",
+        "bfbddeac",
+        "dbb2e0a0",
+        "c3f700e2",
+        "32aaa723",
+        "a27be463",
+        "4c4b5a6c",
+        "61c35d8e",
+        "b16d90ea",
+        "41e5217b",
+        "67ee29b0",
+        "1192a56f"
+      ],
+      "locale": "en"
+    }
+  }
+}

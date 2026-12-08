@@ -1,0 +1,18 @@
+[
+  {
+    "case": "Random UUIDs, as apps assign to list items and drafts",
+    "source": "crypto.randomUUID() in Node 24",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "a5adc8d7-9bfd-4590-9bfb-390b9734bcc1",
+      "d36ca221-1e87-4232-aa17-520071167f70",
+      "ac9c4506-39cd-481f-ab8e-d37d2d2bc9ca",
+      "d837cae6-f952-4529-a1b6-b5f390ab83e0",
+      "0cc3cf61-3e1a-4882-acca-01fb31918b79",
+      "9cf0d58c-0e22-4fdb-98fe-00d3dd9fa39c",
+      "473a3370-cba6-4576-8d76-b710ed415d58",
+      "2b90e8a1-3da9-4738-b8c8-9c45cfcc29e9"
+    ]
+  }
+]

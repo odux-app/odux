@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Project</title>
+    <!--
+      Case: a fixed route beside a parameter, in an app whose developer
+      states each page's route, as on project-slug-no-router. The server
+      sends projects/<slug> to a project's page and projects/new to a New
+      project form, as page.ts declares, and writes the route of each on
+      its <main>, in data-odux-route: /projects/:slug on a project's page,
+      /projects/new on the form. The step, Save, is captured on
+      acme-website's page, in the form named Project. The form named New
+      project has a Save of its own. The another-page mutation opens the
+      form, where the step's element isn't, so the right answer is nothing,
+      and globex-portal's page, where it is. The script at the end stands
+      in for the server.
+
+      Capture made the step's route pattern from the stated route, and
+      /projects/:slug matches projects/new too. Nothing lists the routes
+      the server tries first, so the step showed on the form's Save, on its
+      own score and with no flag.
+
+      So capture keeps the stated route beside the pattern, and the engine
+      reads the route stated around each element when the step is looked
+      for. The form states /projects/new, which isn't the step's, so the
+      step isn't looked for there (ODUX-149).
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main></main>
+
+    <template data-page="project">
+      <form aria-label="Project">
+        <label>Project name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save">Save</button>
+      </form>
+    </template>
+
+    <template data-page="new">
+      <form aria-label="New project">
+        <label>Project name <input type="text" /></label>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </form>
+    </template>
+
+    <script>
+      // The server's part: draws the page the path names, and states its
+      // route on <main>.
+      const fixed = location.pathname.split("/").filter(Boolean).at(-1) === "new";
+      const page = document.querySelector(`template[data-page="${fixed ? "new" : "project"}"]`);
+      const main = document.querySelector("main");
+      main.setAttribute("data-odux-route", fixed ? "/projects/new" : "/projects/:slug");
+      main.replaceChildren(page.content.cloneNode(true));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,69 @@
+[
+  {
+    "case": "Headless UI v1 for Vue numbers its ids from its own counter on Vue before 3.5, so a menu added above the account menu takes its id",
+    "source": "@headlessui/vue@1.7.23 on vue@3.4.38, client-rendered",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "headlessui-menu-button-1",
+      "headlessui-menu-items-2",
+      "headlessui-menu-item-15",
+      "headlessui-menu-item-16",
+      "headlessui-menu-button-3",
+      "headlessui-listbox-button-5",
+      "headlessui-label-7",
+      "headlessui-switch-8",
+      "headlessui-tabs-tab-9",
+      "headlessui-tabs-tab-10",
+      "headlessui-tabs-panel-11",
+      "headlessui-tabs-panel-12",
+      "headlessui-disclosure-button-13"
+    ]
+  },
+  {
+    "case": "On Vue 3.5 it builds them from Vue's useId instead, which counts in render order too",
+    "source": "@headlessui/vue@1.7.23 on vue@3.5.45, client-rendered",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "headlessui-menu-button-v-0",
+      "headlessui-menu-items-v-1",
+      "headlessui-menu-item-v-14",
+      "headlessui-menu-item-v-15",
+      "headlessui-menu-button-v-2",
+      "headlessui-listbox-button-v-4",
+      "headlessui-label-v-6",
+      "headlessui-switch-v-7",
+      "headlessui-tabs-tab-v-8",
+      "headlessui-tabs-tab-v-9",
+      "headlessui-tabs-panel-v-10",
+      "headlessui-tabs-panel-v-11",
+      "headlessui-disclosure-button-v-12"
+    ]
+  },
+  {
+    "case": "Headless UI v1 for React counts the same way on React 17, which has no useId",
+    "source": "@headlessui/react@1.7.19 on react-dom@17.0.2",
+    "expect": "generated",
+    "on": "id",
+    "tokens": [
+      "headlessui-menu-button-1",
+      "headlessui-menu-items-4",
+      "headlessui-menu-item-2",
+      "headlessui-menu-item-3",
+      "headlessui-menu-button-5",
+      "headlessui-listbox-button-6",
+      "headlessui-listbox-options-9",
+      "headlessui-listbox-option-7",
+      "headlessui-listbox-option-8",
+      "headlessui-label-10",
+      "headlessui-switch-11",
+      "headlessui-tabs-tab-12",
+      "headlessui-tabs-tab-13",
+      "headlessui-tabs-panel-14",
+      "headlessui-tabs-panel-15",
+      "headlessui-disclosure-button-16",
+      "headlessui-disclosure-panel-17"
+    ]
+  }
+]

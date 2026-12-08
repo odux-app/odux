@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Project settings</title>
+    <!--
+      Case: a step on a page whose path names the project by a slug. The
+      app serves this page at projects/<slug>/settings, as page.ts declares,
+      and the step, Save settings, is captured on acme-website's. The
+      another-project mutation loads the same page under globex-portal. The
+      page shows nothing of the project, so only the URL differs.
+
+      The app is built on Next.js's pages router, which writes the page's
+      route into the data block at the end of the body: this one is what a
+      build of Next.js 16.4.6 wrote for pages/projects/[slug]/settings.js on
+      acme-website. It is data, and nothing runs it. Capture reads the
+      route's template from it, so the step's route pattern holds :slug
+      where the path holds acme-website.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      main {
+        padding: 24px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-width: 360px;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .btn {
+        align-self: flex-start;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <form aria-labelledby="settings-heading">
+        <h1 id="settings-heading">Project settings</h1>
+        <label>Default branch <input type="text" value="main" /></label>
+        <label
+          >Visibility
+          <select>
+            <option>Private</option>
+            <option>Internal</option>
+          </select>
+        </label>
+        <button class="btn btn-primary" type="submit" data-bench-step="save-settings">
+          Save settings
+        </button>
+      </form>
+    </main>
+    <script id="__NEXT_DATA__" type="application/json">
+      {
+        "props": { "pageProps": {}, "__N_SSP": true },
+        "page": "/projects/[slug]/settings",
+        "query": { "slug": "acme-website" },
+        "buildId": "ihVjwM7dQRujReTG1taAc",
+        "isFallback": false,
+        "isExperimentalCompile": false,
+        "gssp": true,
+        "scriptLoader": []
+      }
+    </script>
+  </body>
+</html>

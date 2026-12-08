@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gallery</title>
+    <!--
+      Case: a page that routes by path and opens an overlay under a hash
+      that reads like a route. Each photo of the gallery opens in a dialog
+      at #/photo/<number>, so the browser's back button closes it. The
+      script at the end shows the dialog for the photo the hash names.
+
+      The step is Upload photo, captured with no photo open. The
+      another-page mutation opens the page at #/photo/3, as page.ts
+      declares. The step's element is still on the page there, beside the
+      dialog, so it is the right answer.
+
+      A hash that starts #/ is a route to the engine, as it is in an app
+      that routes in the hash, so with a photo open the page was on another
+      route than the step's, and the step showed nothing.
+
+      So the app's developer states the page's route on <main>, in
+      data-odux-route: /gallery. A route that is the page's path says the
+      hash names no page, and the step's pattern ends #/* (ODUX-127). An app
+      on a router capture reads needs no attribute: the router's template
+      says the same.
+    -->
+    <style>
+      body {
+        margin: 0;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        color: #1f2933;
+      }
+      header,
+      main {
+        padding: 24px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      ul {
+        display: flex;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .btn {
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 4px;
+      }
+      .btn-primary {
+        background: #2563eb;
+        color: #fff;
+      }
+      dialog {
+        top: 96px;
+        padding: 24px;
+        border: 1px solid #cbd2d9;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Gallery</h1>
+      <button class="btn btn-primary" type="button" data-bench-step="upload-photo">
+        Upload photo
+      </button>
+    </header>
+    <main data-odux-route="/gallery">
+      <ul>
+        <li><a href="#/photo/1">Harbour at dawn</a></li>
+        <li><a href="#/photo/2">Market stalls</a></li>
+        <li><a href="#/photo/3">Tram in the rain</a></li>
+      </ul>
+    </main>
+    <dialog aria-labelledby="photo-title">
+      <h2 id="photo-title"></h2>
+      <a href="#">Close</a>
+    </dialog>
+
+    <script>
+      // Shows the photo the hash names in the dialog, and closes it otherwise.
+      const draw = () => {
+        const photo = document.querySelector(`a[href="${location.hash}"]`);
+        document.querySelector("dialog").open = location.hash.startsWith("#/photo/");
+        document.querySelector("#photo-title").textContent = photo?.textContent ?? "";
+      };
+      addEventListener("hashchange", draw);
+      draw();
+    </script>
+  </body>
+</html>

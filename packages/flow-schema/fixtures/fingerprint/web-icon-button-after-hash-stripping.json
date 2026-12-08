@@ -1,0 +1,6 @@
+{
+  "signals": {
+    "role": "button",
+    "routePattern": "/projects/:id"
+  }
+}

@@ -6,6 +6,7 @@
   "exports": {
     "./eslint": "./eslint.ts",
     "./prettier": "./prettier.ts",
+    "./tailwind/theme.css": "./tailwind/theme.css",
     "./tsconfig/base.json": "./tsconfig/base.json"
   },
   "scripts": {

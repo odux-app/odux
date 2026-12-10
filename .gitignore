@@ -5,6 +5,11 @@ node_modules/
 .turbo/
 dist/
 .next/
+# What Next writes: the declarations it generates, and apps/web's static export.
+next-env.d.ts
+apps/web/out/
+# TypeScript's cache of an incremental check, which Next turns on.
+*.tsbuildinfo
 coverage/
 # Wrangler's local state and the files it writes as it deploys (apps/benchmark/wrangler.jsonc).
 .wrangler/

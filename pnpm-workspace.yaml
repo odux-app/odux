@@ -7,6 +7,10 @@ engineStrict: true
 
 # Shared tool versions. Workspaces depend on "catalog:" so they cannot drift.
 catalog:
+  # DM Sans, the design system's typeface, served from the landing page's
+  # own address rather than Google Fonts, so a visit sends nothing to Google
+  # (apps/web). OFL-1.1.
+  "@fontsource-variable/dm-sans": 5.3.0
   # Cypress's selector library, run as a baseline in the benchmark at
   # Cypress's own default options (apps/benchmark/src/page/baselines).
   "@cypress/unique-selector": 2.2.0
@@ -14,8 +18,13 @@ catalog:
   # The CSS selector builder that Selenium IDE's recorder imports, at the
   # version its 4.1.0-beta.3 installs (apps/benchmark/vendor/selenium-ide).
   "@medv/finder": 4.0.2
+  # Next.js's lint rules, at the version of next below. Bump them together.
+  "@next/eslint-plugin-next": 16.5.1
   # Remix 2's router, which engine-web's tests read a route's template from.
   "@remix-run/router": 1.23.4
+  # Tailwind runs as a PostCSS plugin in the apps that render (apps/web), at
+  # the version of tailwindcss below. Bump them together.
+  "@tailwindcss/postcss": 4.3.5
   # TanStack Router, which engine-web's tests read a route's template from.
   "@tanstack/react-router": 1.170.46
   "@tanstack/react-virtual": 3.14.21
@@ -30,7 +39,12 @@ catalog:
   backbone: 1.6.1
   esbuild: 0.28.2
   eslint: 10.13.0
+  next: 16.5.1
   playwright: 1.64.1
+  # PostHog's browser library, for the landing page's click counts
+  # (apps/web). It releases almost daily: take one at least a few days old,
+  # which pnpm's minimum release age lets through without an exception.
+  posthog-js: 1.457.11
   prettier: 3.9.10
   react: 19.3.1
   react-dom: 19.3.1
@@ -40,6 +54,7 @@ catalog:
   # engine-web's tests read a route's template from all three.
   react-router5: npm:react-router-dom@5.3.4
   react-router6: npm:react-router-dom@6.30.1
+  tailwindcss: 4.3.5
   typescript: 6.0.3
   typescript-eslint: 8.72.1
   vitest: 5.0.5
@@ -62,4 +77,6 @@ peerDependencyRules:
 # platform binary that pnpm already installs as an optional dependency, and
 # size-limit calls esbuild's JS API, which works without it.
 allowBuilds:
+  # posthog-js's polyfills. Its script only prints a request for funding.
+  core-js: false
   esbuild: false

@@ -2,8 +2,10 @@
 // `pnpm --filter @odux/benchmark site` wrote to dist/site from Cloudflare, as a
 // Worker with static assets and no script (wrangler.jsonc, ODUX-176), and
 // prints its address. It refuses a page that can't go live, saying why
-// (site/deployable.ts). CI never deploys: the copy that goes live comes from a
-// `pnpm bench` run on a commit anyone can check out.
+// (site/deployable.ts). It runs in CI after each merge to master that can
+// change the page (.github/workflows/deploy-benchmark.yml), and never by hand
+// (decided by Fatih on 9 Dec 2026): CI runs `pnpm bench` on the merged
+// commit, which anyone can check out, and the page is written from that run.
 //
 // Wrangler runs at the exact version below, through `pnpm dlx`, and isn't a
 // dependency: as one, every `pnpm install` would fetch it and the Workers
@@ -17,17 +19,13 @@
 // installs as an optional dependency, so Wrangler works without them, but
 // dlx's only answer that doesn't ask is to allow them, so they are allowed.
 //
-// No credential is in the repo. Options:
-//   --login   signs this machine in to Cloudflare, in a browser, and deploys
-//             nothing. A CLOUDFLARE_API_TOKEN in the environment works too.
+// No credential is in the repo: CI passes a CLOUDFLARE_API_TOKEN and a
+// CLOUDFLARE_ACCOUNT_ID from the repository's secret and variable.
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { parseArgs } from "node:util";
 import { whyNotDeployable } from "./site/deployable.ts";
 
 const wrangler = "wrangler@4.168.0";
-
-const { values } = parseArgs({ options: { login: { type: "boolean", default: false } } });
 
 /** apps/benchmark, where wrangler.jsonc is. */
 const app = fileURLToPath(new URL("..", import.meta.url));
@@ -49,10 +47,6 @@ function run(...args: string[]): Promise<{ code: number; output: string }> {
     child.on("error", reject);
     child.on("close", (code) => resolve({ code: code ?? 1, output }));
   });
-}
-
-if (values.login) {
-  process.exit((await run("login")).code);
 }
 
 const problem = await whyNotDeployable(fileURLToPath(new URL("../dist/site", import.meta.url)));

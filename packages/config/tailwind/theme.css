@@ -1,0 +1,121 @@
+/*
+ * odux's design system as Tailwind tokens, shared by every workspace that
+ * renders: apps/web now, the dashboard and the extension once they are built
+ * (ODUX-16). The values are the design system's (its tokens.json, 8 Dec 2026),
+ * so a change starts there and is copied here.
+ *
+ * Tailwind v4 reads its tokens from CSS, not from a JavaScript preset, so a
+ * workspace imports this file right after Tailwind itself:
+ *
+ *   @import "tailwindcss";
+ *   @import "@odux/config/tailwind/theme.css";
+ *
+ * Each token becomes utilities of its own: --color-accent gives bg-accent,
+ * text-accent and border-accent, and --text-h2 gives text-h2 with its line
+ * height and weight. Tailwind's own colours, corners and shadows are removed,
+ * so a component can only take a token, and the dark theme reaches every one.
+ *
+ * The design system's rules for using them, in short:
+ * - Screens are built from neutrals: bg for the page, surface for cards and
+ *   panels, ink for text, ink-muted for secondary text.
+ * - accent is a fill, spent sparingly: one primary action per view, selected
+ *   states, the point of focus. Text on it is on-accent. Violet text and links
+ *   are accent-text, since accent doesn't hold 4.5:1 as small text.
+ * - border is decorative; controls take border-strong.
+ * - success, warning and danger never carry meaning alone: each sits beside an
+ *   icon or a word.
+ * - display appears at most once per screen, on marketing pages.
+ */
+@theme {
+  --font-sans:
+    "DM Sans Variable", "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Colours, light theme. The dark theme is below. */
+  --color-*: initial;
+  --color-bg: #ffffff;
+  --color-surface: #f3f4f6;
+  --color-border: #d9dce3;
+  --color-border-strong: #7a8194;
+  --color-ink: #0b0f1a;
+  --color-ink-muted: #4b5563;
+  --color-accent: #7c4dff;
+  --color-accent-hover: #6a3df0;
+  --color-accent-text: #6a3df0;
+  --color-accent-soft: #efeaff;
+  --color-on-accent: #ffffff;
+  --color-focus: #7c4dff;
+  --color-success: #0b7a75;
+  --color-warning: #a15c00;
+  --color-danger: #b42318;
+
+  /* Type: page titles h1, sections h2, cards and dialogs h3. */
+  --text-display: 48px;
+  --text-display--line-height: 56px;
+  --text-display--font-weight: 700;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: 32px;
+  --text-h1--line-height: 40px;
+  --text-h1--font-weight: 700;
+  --text-h1--letter-spacing: -0.01em;
+  --text-h2: 24px;
+  --text-h2--line-height: 32px;
+  --text-h2--font-weight: 600;
+  --text-h3: 18px;
+  --text-h3--line-height: 26px;
+  --text-h3--font-weight: 600;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 500;
+  --text-code: 14px;
+  --text-code--line-height: 20px;
+
+  /*
+   * Spacing is Tailwind's own 4px step (--spacing: 0.25rem), which is the
+   * design system's scale: its space-3, 12px, is p-3.
+   */
+
+  /* Corners, rounded like the logo's strokes. rounded-full is Tailwind's. */
+  --radius-*: initial;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* Depth is quiet: these two and no others. */
+  --shadow-*: initial;
+  --shadow-sm: 0 1px 2px rgba(11, 15, 26, 0.08);
+  --shadow-md: 0 8px 24px rgba(11, 15, 26, 0.14);
+}
+
+/* The dark theme mirrors the light one token for token. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-bg: #0b0f1a;
+    --color-surface: #131826;
+    --color-border: #262d3d;
+    --color-border-strong: #6f778b;
+    --color-ink: #f5f6f8;
+    --color-ink-muted: #a6adbb;
+    --color-accent-text: #a78bfa;
+    --color-accent-soft: #231a4d;
+    --color-focus: #a78bfa;
+    --color-success: #2dd4bf;
+    --color-warning: #fbbf24;
+    --color-danger: #f87171;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* A focus ring on every interactive element: 2px solid, 2px off its edge. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}

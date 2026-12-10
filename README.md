@@ -1,4 +1,4 @@
-# Odux
+# odux
 
 An element-finding engine for product tours, and a benchmark that measures it against the selectors other tools record.
 
@@ -153,7 +153,7 @@ This repository is a read-only copy of the public parts of our own, which CI wri
 
 ## Licence
 
-The packages and the benchmark are source-available under the Business Source License 1.1. You may read, change and run them for anything but production: rerunning the benchmark, or trying the engine in development, staging or a test. Using them in an app that real users use needs a commercial licence, which comes with an Odux subscription. Each version becomes Apache-2.0 four years after its release. The licence is in `LICENSE`. Code by others in the repository, such as the files in each `vendor` folder, keeps its own licence, which sits beside it.
+The packages and the benchmark are source-available under the Business Source License 1.1. You may read, change and run them for anything but production: rerunning the benchmark, or trying the engine in development, staging or a test. Using them in an app that real users use needs a commercial licence, which comes with an odux subscription. Each version becomes Apache-2.0 four years after its release. The licence is in `LICENSE`. Code by others in the repository, such as the files in each `vendor` folder, keeps its own licence, which sits beside it.
 
 [page]: https://benchmark.odux.app/
 [everyone]: https://benchmark.odux.app/#everyone

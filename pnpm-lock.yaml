@@ -179,6 +179,9 @@ catalogs:
     '@next/eslint-plugin-next':
       specifier: 16.5.1
       version: 16.5.1
+    '@playwright/test':
+      specifier: 1.64.1
+      version: 1.64.1
     '@remix-run/router':
       specifier: 1.23.4
       version: 1.23.4
@@ -286,9 +289,6 @@ importers:
       '@commitlint/types':
         specifier: 21.2.3
         version: 21.2.3
-      '@odux/config':
-        specifier: workspace:*
-        version: link:packages/config
       '@size-limit/esbuild':
         specifier: 14.3.0
         version: 14.3.0(size-limit@14.3.0)
@@ -319,6 +319,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.5(@types/node@24.9.2)(@vitest/browser-playwright@5.0.5)(@vitest/ui@5.0.5)(vite@8.3.5(@types/node@24.9.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   apps/benchmark:
     dependencies:
@@ -373,7 +376,7 @@ importers:
         version: link:../../packages/config
       next:
         specifier: 'catalog:'
-        version: 16.5.1(@types/node@24.9.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.1(@playwright/test@1.64.1)(@types/node@24.9.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       posthog-js:
         specifier: 'catalog:'
         version: 1.457.11(@types/react@19.3.0)(react@19.3.1)
@@ -387,6 +390,9 @@ importers:
       '@next/eslint-plugin-next':
         specifier: 'catalog:'
         version: 16.5.1(eslint@10.13.0(jiti@2.7.0))
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.64.1
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.5
@@ -1333,6 +1339,11 @@ packages:
 
   '@oxc-project/types@0.155.0':
     resolution: {integrity: sha512-SeE8JPwW1xs1tHeNycjUtUBdhorRa8o4jlvjwk49R7/Z291i+4DQa7JJIgOm/TaYQZx+QrPQbVJ/9c8dMIZN8Q==}
+
+  '@playwright/test@1.64.1':
+    resolution: {integrity: sha512-IaYGml/nSOiZWROfPtuIL7neuu9qDOZ3TNvNljUIrhDMxiGTgPjzj/g9p9RxpS2tSepPDRY+UwAaEeiKtUvIAg==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@pnpm/deps.graph-sequencer@1100.0.1':
     resolution: {integrity: sha512-pOr5+q1fLYKwFN3LAJuGZEnfXDcQ73zqgDHMtGy+K+uIoUqyY+6MeDCWFwfu+4EFuq76I5EPFofoNAI+Bmmq4A==}
@@ -3750,6 +3761,10 @@ snapshots:
 
   '@oxc-project/types@0.155.0': {}
 
+  '@playwright/test@1.64.1':
+    dependencies:
+      playwright: 1.64.1
+
   '@pnpm/deps.graph-sequencer@1100.0.1': {}
 
   '@polka/url@1.0.0-next.29': {}
@@ -4796,7 +4811,7 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  next@16.5.1(@types/node@24.9.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@16.5.1(@playwright/test@1.64.1)(@types/node@24.9.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 16.5.1
       '@next/safe-image-optimization': 0.0.5
@@ -4816,6 +4831,7 @@ snapshots:
       '@next/swc-linux-x64-musl': 16.5.1
       '@next/swc-win32-arm64-msvc': 16.5.1
       '@next/swc-win32-x64-msvc': 16.5.1
+      '@playwright/test': 1.64.1
       sharp: 0.35.6(@types/node@24.9.2)
     transitivePeerDependencies:
       - '@babel/core'

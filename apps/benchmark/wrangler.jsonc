@@ -1,7 +1,7 @@
 // The results page on Cloudflare (ODUX-176): a Worker with static assets and
 // no script, so Cloudflare serves dist/site's files itself, free and with no
-// per-request charge. CI deploys it after each merge that can change it
-// (.github/workflows/deploy-benchmark.yml).
+// per-request charge. CI deploys it once CI has passed on a merge that can
+// change it (.github/workflows/deploy-benchmark.yml).
 // Its address is benchmark.odux.app, a custom domain on the product's domain,
 // which is in the same Cloudflare account, so a deploy creates the DNS record
 // and the certificate itself (ODUX-184). The Worker's workers.dev address

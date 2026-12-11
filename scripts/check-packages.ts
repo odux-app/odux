@@ -1,5 +1,6 @@
 // Checks the packages that are published to npm, as a customer gets them.
-// `pnpm check:packages` runs it, CI on every PR and `pnpm release` before it
+// `pnpm check:packages` runs it, CI on every PR that changes what it reads
+// (turbo.json) and on master after each merge, and `pnpm release` before it
 // publishes.
 //
 // In the repo every workspace reads these packages from `src` (the `exports`

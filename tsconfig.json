@@ -1,8 +1,16 @@
 {
   // Root config files and scripts only. Each workspace has its own. `*` skips
   // dotfiles, so .size-limit.ts is listed by name.
-  "extends": "@odux/config/tsconfig/base.json",
+  //
+  // It extends the shared base by path, not as @odux/config: the root doesn't
+  // depend on that package, because Turborepo counts a change to a package
+  // the root depends on as a change to every workspace, theme included
+  // (packages/config/turbo.json).
+  "extends": "./packages/config/tsconfig/base.json",
   "compilerOptions": {
+    // Node runs these straight from source, stripping the types, so imports
+    // keep their .ts extension and only erasable syntax is allowed.
+    "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "noEmit": true,
     // For scripts/, which Node runs.

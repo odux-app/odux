@@ -20,6 +20,10 @@ catalog:
   "@medv/finder": 4.0.2
   # Next.js's lint rules, at the version of next below. Bump them together.
   "@next/eslint-plugin-next": 16.5.1
+  # Playwright's test runner, for the landing page's tests (apps/web), at the
+  # version of playwright below, so both use the browsers CI installs once.
+  # Bump them together.
+  "@playwright/test": 1.64.1
   # Remix 2's router, which engine-web's tests read a route's template from.
   "@remix-run/router": 1.23.4
   # Tailwind runs as a PostCSS plugin in the apps that render (apps/web), at

@@ -1,32 +1,108 @@
-# Format, lint, typecheck, size-check, test and build every PR, and master
-# after each merge. Turbo's cache folder is kept in the GitHub Actions cache,
-# so tasks whose inputs haven't changed replay from cache instead of running
-# again.
+# Checks every PR, master after each merge, and master once a week with
+# nothing from the cache.
+#
+# On a PR, only the checks the change could make fail run (ODUX-210).
+# scripts/ci-plan.ts asks Turborepo which ones those are, from the map in
+# turbo.json of what each check reads. Prettier, the root's type-check, the
+# changeset check and the map's own test always run: they are cheap. Every
+# check runs instead whenever that can't be shown: on master after a merge,
+# as the backstop for anything the map misses, in a run started by hand, and
+# when the PR changes the lockfile, the workflows, the setup, turbo.json or
+# what decides (ci-plan.ts says why each). Each run's summary lists what ran
+# and why.
+#
+# Once a week every check runs again with Turborepo's cache left out
+# (agreed by Fatih on 11 Dec 2026). A check that reads a file the map doesn't
+# declare would be skipped on the PR that changes the file, and master would
+# then replay its old result from the cache, so neither run catches it. The
+# weekly run catches it within a week, at about 24 minutes a week. It skips
+# itself when master hasn't changed since the last weekly run that passed. A
+# failure shows as a red run and GitHub emails whoever last changed the
+# schedule below.
+#
+# The deploys start once this has passed on master
+# (.github/workflows/deploy-web.yml and deploy-benchmark.yml), so nothing
+# broken goes live.
+#
+# Turbo's cache folder is kept in the GitHub Actions cache, so a task whose
+# inputs haven't changed replays from it instead of running again. It is
+# saved from every run, a cancelled one included.
 name: CI
 
 on:
   pull_request:
   push:
     branches: [master]
+  # Every check, on the branch picked. A run on master that passes deploys
+  # what it changed, as a merge's run does.
+  workflow_dispatch:
+  # Every check on master with nothing from the cache, at 05:00 UTC every
+  # Monday. It deploys nothing: the deploys follow a merge or a run by hand.
+  schedule:
+    - cron: "0 5 * * 1"
 
 # A new push to a PR cancels its run in progress; master runs always finish.
+# The weekly run has a group of its own, so it never waits on a merge's run
+# or takes the place of one waiting.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'schedule' && 'weekly' || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
+  # The weekly run only: whether master changed since the last weekly run that
+  # passed. If it didn't, that run's answer still holds and nothing runs.
+  weekly:
+    name: Has master changed since the last weekly run?
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      changed: ${{ steps.last.outputs.changed }}
+    steps:
+      - id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=schedule&status=success&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // ""')
+          if [ "$last" = "$SHA" ]; then
+            echo "The last weekly run that passed checked $SHA already: nothing to run."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
   check:
     name: Format, lint, typecheck, size, test, build
+    needs: weekly
+    # Every run but a weekly one with nothing new. The weekly job is skipped
+    # on every other run, which a plain `needs` would skip this for too.
+    if: ${{ !cancelled() && (needs.weekly.result == 'skipped' || needs.weekly.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          # All of it: the changeset check compares the PR with its base.
+          # All of it: the plan and the changeset check compare the PR with
+          # its base.
           fetch-depth: 0
       - uses: ./.github/actions/setup
+      # What this run checks, and why: the run's summary shows it. The event's
+      # values reach the script through the environment, never pasted into
+      # it.
+      - name: Plan which checks this change could affect
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/ci-plan.ts
+      # The map's own test: each kind of change against what it must run.
+      - name: Check the map of what each check reads
+        run: pnpm exec vitest run --dir scripts
       # A PR that changes what npm gets from a published package says so in a
       # changeset (.changeset/README.md). A release PR has none to show: it
       # deletes the changesets it writes into the changelogs, so it is let
@@ -38,33 +114,78 @@ jobs:
           if [ -z "$(git diff --name-only --diff-filter=D "$BASE...HEAD" -- .changeset)" ]; then
             pnpm changeset status --since="$BASE"
           fi
-      # Cache entries can't be updated, so each run saves a new one keyed by
-      # commit and restores the newest earlier one: from this PR first, then
-      # from master.
-      - uses: actions/cache@v6
+      # Cache entries can't be updated, so each run saves a new one, keyed by
+      # commit and attempt, and restores the newest earlier one: from this PR
+      # first, then from master. The weekly run restores nothing, so every task
+      # runs.
+      - uses: actions/cache/restore@v6
+        id: cache
+        if: github.event_name != 'schedule'
         with:
           path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ github.sha }}
+          key: turbo-${{ runner.os }}-${{ github.sha }}-${{ github.run_attempt }}
           restore-keys: turbo-${{ runner.os }}-
       - run: pnpm format:check
-      - run: pnpm lint
-      - run: pnpm typecheck
+      # Root config files and scripts, outside every workspace.
+      - name: Typecheck the root's scripts
+        run: pnpm exec tsc
+      # Each Turborepo step runs the plan's tasks for it, or every task when
+      # everything runs, and is skipped when the change affects none. Lint and
+      # typecheck go on past a failure, so a broken shared config shows in
+      # every workspace it breaks at once.
+      - name: Lint
+        if: steps.plan.outputs.lint != ''
+        env:
+          TASKS: ${{ steps.plan.outputs.lint }}
+        run: pnpm exec turbo run $TASKS --continue
+      - name: Typecheck
+        if: steps.plan.outputs.typecheck != ''
+        env:
+          TASKS: ${{ steps.plan.outputs.typecheck }}
+        run: pnpm exec turbo run $TASKS --continue
       # Bundle budgets and the Zod check, from .size-limit.ts. Bundles from
       # source, so it needs no build first.
-      - run: pnpm size
+      - name: Size
+        if: steps.plan.outputs.size == 'true'
+        run: pnpm size
       # Packs each published package and uses it from outside the repo, as a
       # customer would. Builds them itself.
-      - run: pnpm check:packages
-      # engine-web's tests run in real Chromium, WebKit and Firefox through
-      # Vitest's browser mode. Headless Chromium only needs the headless shell.
-      # Not cached: Playwright's docs measure restoring the browsers as no
-      # faster than downloading them, and the system libraries WebKit and
-      # Firefox need come from apt either way.
-      - run: pnpm --filter @odux/engine-web exec playwright install --with-deps --only-shell chromium webkit firefox
+      - name: Check the published packages
+        if: steps.plan.outputs.check-packages == 'true'
+        run: pnpm check:packages
+      # Only the browsers the tests to run need (browsersFor in ci-plan.ts):
+      # engine-web's run in real Chromium, WebKit and Firefox through Vitest's
+      # browser mode, the benchmark's and the landing page's in Chromium.
+      # Headless Chromium only needs the headless shell. Not cached:
+      # Playwright's docs measure restoring the browsers as no faster than
+      # downloading them, and the system libraries WebKit and Firefox need
+      # come from apt either way.
+      - name: Install the browsers the tests need
+        if: steps.plan.outputs.browsers != ''
+        env:
+          BROWSERS: ${{ steps.plan.outputs.browsers }}
+        run: pnpm --filter @odux/engine-web exec playwright install --with-deps --only-shell $BROWSERS
       # One package at a time. The runner has two cores, and some tests time
       # the CPU: engine-web's anchoring takes about a tenth of the main thread,
       # and both boundary tests run the TypeScript compiler within Vitest's 5
       # seconds. Run beside another package's browsers, they fail on load
       # alone, as each did on PR #46.
-      - run: pnpm test --concurrency=1
-      - run: pnpm build
+      - name: Test
+        if: steps.plan.outputs.test != ''
+        env:
+          TASKS: ${{ steps.plan.outputs.test }}
+        run: pnpm exec turbo run $TASKS --concurrency=1
+      - name: Build
+        if: steps.plan.outputs.build != ''
+        env:
+          TASKS: ${{ steps.plan.outputs.build }}
+        run: pnpm exec turbo run $TASKS
+      # Saved whether the run passed, failed or was cancelled by a newer push,
+      # so the tasks that finished replay in the next run instead of running
+      # again. Turborepo writes each task's entry whole or not at all.
+      - name: Save Turborepo's cache
+        if: always() && steps.cache.outcome != 'failure' && hashFiles('.turbo/cache/**') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}-${{ github.run_attempt }}

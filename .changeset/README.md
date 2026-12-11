@@ -34,7 +34,7 @@ The cost: a fix to one package publishes all three, two of them with nothing new
 
 ## What npm gets
 
-In the repo every workspace reads the packages from `src`. npm gets `dist`, which `tsconfig.build.json` builds in each package, under the `exports` that `publishConfig` swaps in when pnpm packs. `pnpm check:packages` packs each one, unpacks it into an empty project outside the repo, imports every entry point in Node and type-checks against it. CI runs it on every PR.
+In the repo every workspace reads the packages from `src`. npm gets `dist`, which `tsconfig.build.json` builds in each package, under the `exports` that `publishConfig` swaps in when pnpm packs. `pnpm check:packages` packs each one, unpacks it into an empty project outside the repo, imports every entry point in Node and type-checks against it. CI runs it on every PR that changes one of them or what the check reads, and on `master` after each merge.
 
 Always publish with pnpm, through `pnpm release`. `npm publish` would leave `workspace:*`, `catalog:` and the `src` exports in the published package.
 

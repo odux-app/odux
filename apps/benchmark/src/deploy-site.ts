@@ -2,9 +2,9 @@
 // `pnpm --filter @odux/benchmark site` wrote to dist/site from Cloudflare, as a
 // Worker with static assets and no script (wrangler.jsonc, ODUX-176), and
 // prints its address. It refuses a page that can't go live, saying why
-// (site/deployable.ts). It runs in CI after each merge to master that can
-// change the page (.github/workflows/deploy-benchmark.yml), and never by hand
-// (decided by Fatih on 9 Dec 2026): CI runs `pnpm bench` on the merged
+// (site/deployable.ts). It runs in CI once CI has passed on a merge to master
+// that can change the page (.github/workflows/deploy-benchmark.yml), and never
+// by hand (decided by Fatih on 9 Dec 2026): CI runs `pnpm bench` on that
 // commit, which anyone can check out, and the page is written from that run.
 //
 // Wrangler runs at the exact version below, through `pnpm dlx`, and isn't a

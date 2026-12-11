@@ -1,0 +1,24 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  // The Tailwind theme is read only by the apps that render, and each of
+  // those declares it in its own turbo.json (apps/web's does). So a change to
+  // the theme runs their checks and not every workspace's, which a change to
+  // anything else here does: every workspace lints, type-checks and builds
+  // with this package's configs. Neither check here reads the theme: ESLint
+  // lints no CSS and tsc includes only *.ts.
+  //
+  // A new workspace that imports @odux/config/tailwind/ has to declare the
+  // theme as apps/web does. ci-plan.test.ts fails until it does.
+  "tasks": {
+    "transit": {
+      "inputs": ["$TURBO_EXTENDS$", "!tailwind/**"]
+    },
+    "lint": {
+      "inputs": ["$TURBO_EXTENDS$", "!tailwind/**"]
+    },
+    "typecheck": {
+      "inputs": ["$TURBO_EXTENDS$", "!tailwind/**"]
+    }
+  }
+}

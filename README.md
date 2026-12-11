@@ -66,7 +66,7 @@ The first run downloads Chromium for Playwright. A run takes a few minutes and p
 
 To see why the engine showed a step, showed it flagged or showed nothing, `pnpm bench:explain <fixture> [step]` prints the points each signal gave the closest candidates, and how far the best one was from the evidence floor and the margin. `--mutation "remove (export)"` explains it after a change, named as `pnpm bench` names it.
 
-CI runs every change on every page for each commit, and fails on any look our engine gets wrong that `apps/benchmark/src/known-breaks.ts` doesn't list. Those lists only shrink.
+CI runs every change on every page for each commit that can change a result, and after each merge, and fails on any look our engine gets wrong that `apps/benchmark/src/known-breaks.ts` doesn't list. Those lists only shrink.
 
 The code, those lists and the results page name tickets, such as ODUX-174. They are ids in our own tracker, which isn't public.
 

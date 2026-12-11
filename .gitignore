@@ -8,6 +8,8 @@ dist/
 # What Next writes: the declarations it generates, and apps/web's static export.
 next-env.d.ts
 apps/web/out/
+# What a failed Playwright test of apps/web leaves: its trace and screenshot.
+apps/web/test-results/
 # TypeScript's cache of an incremental check, which Next turns on.
 *.tsbuildinfo
 coverage/

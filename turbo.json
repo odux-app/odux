@@ -1,21 +1,96 @@
 {
   "$schema": "https://turborepo.com/schema.json",
+  // This file is the map of what each check reads, and CI runs a check on a
+  // PR only when the PR changes something the map says it reads
+  // (scripts/ci-plan.ts). So a file a check reads that isn't declared here
+  // is a check CI may skip when that file changes: declare it before relying
+  // on it. scripts/ci-plan.test.ts holds the map to a table of real changes
+  // and what each must run, and fails on any difference.
+  //
+  // How a check finds what it reads:
+  // - its own workspace's files, by `inputs`;
+  // - every file of each workspace it depends on, transitively, through
+  //   `transit` below. Lint is type-aware and type-checking reads its
+  //   dependencies' source, since every workspace imports the others from
+  //   src, so a change anywhere in a dependency reaches them all. That covers
+  //   a file a test reads straight from a dependency's folder too: the
+  //   benchmark's hashed-classes test reads engine-core's fixtures/tokens.
+  // - files outside any workspace that every check reads, by
+  //   `globalDependencies`.
+  //
+  // Markdown is left out everywhere, so a README change runs nothing but
+  // Prettier. No check reads a Markdown file. One that starts to has to take
+  // "!**/*.md" out of its inputs, or it replays stale from the cache and CI
+  // skips it.
+  "futureFlags": {
+    // `turbo query affected` matches a change against each task's own inputs,
+    // rather than marking every task of a changed workspace, and spreads it
+    // only along `dependsOn`. That is what lets a README skip the tests, and
+    // why every dependency a check has must be in its `dependsOn`.
+    "affectedUsingTaskInputs": true
+  },
+  // What every check reads from outside the workspaces: the Node version, the
+  // catalog and pnpm's settings, the root's dependencies and pnpm's version,
+  // and how CI installs them. A change to one changes every task's hash, so
+  // nothing replays from the cache.
+  "globalDependencies": [".nvmrc", "pnpm-workspace.yaml", "package.json", ".github/actions/**"],
   "tasks": {
+    // Every file of a workspace but Markdown, for the workspaces that depend
+    // on it. No workspace has a script by this name, so nothing runs: it only
+    // carries a change from a workspace to its dependents. packages/config
+    // leaves its Tailwind theme out, which only the apps that render read
+    // (apps/web/turbo.json).
+    "transit": {
+      "dependsOn": ["^transit"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md"]
+    },
+    // Nothing in the repo reads a workspace's build: each imports the others
+    // from src, and check:packages builds what it packs itself. So a build
+    // needs its dependencies' files, not their builds.
     "build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^transit"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "out/**"]
     },
     "typecheck": {
-      "dependsOn": ["^build"]
-    },
-    "lint": {},
-    "test": {
-      "dependsOn": ["^build"],
-      // Every file in the package but Markdown, so a change only to a README
-      // replays the tests from cache: in apps/benchmark they take most of
-      // CI's run. No test reads a Markdown file. One that starts to has to
-      // take "!**/*.md" out of here, or its result replays stale.
+      "dependsOn": ["^transit"],
       "inputs": ["$TURBO_DEFAULT$", "!**/*.md"]
+    },
+    "lint": {
+      "dependsOn": ["^transit"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md"]
+    },
+    "test": {
+      "dependsOn": ["^transit"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md"]
+    },
+    // The bundle budgets (.size-limit.ts): what the snippet loads, bundled from
+    // engine-web's source with engine-core and flow-schema inside it. CI runs
+    // `pnpm size` itself when this is affected. Never cached, as before.
+    "//#size": {
+      "dependsOn": ["@odux/engine-web#transit"],
+      "inputs": [".size-limit.ts"],
+      "cache": false
+    },
+    // Packs each published package and uses it as a customer would
+    // (scripts/check-packages.ts). It reads every workspace's package.json,
+    // to refuse one that could be published by mistake, and
+    // .changeset/config.json, which names the published packages: those are
+    // the ones in `dependsOn`, and ci-plan.test.ts fails when the two lists
+    // differ. CI runs `pnpm check:packages` itself when this is affected.
+    "//#check:packages": {
+      "dependsOn": [
+        "@odux/flow-schema#transit",
+        "@odux/engine-core#transit",
+        "@odux/engine-web#transit"
+      ],
+      "inputs": [
+        "scripts/check-packages.ts",
+        ".changeset/config.json",
+        "apps/*/package.json",
+        "packages/*/package.json"
+      ],
+      "cache": false
     },
     "bench": {
       "dependsOn": ["build"],

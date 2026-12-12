@@ -7,6 +7,17 @@
 # directives. default-src doesn't cover the other three, and the page uses
 # none of them: no page may frame it, a <base> can't move its links, and it
 # has no form. headers.test.ts checks this policy.
+#
+# Strict-Transport-Security tells a browser to ask for this site over https
+# only, for a year: a page loaded over http can be read and changed by anyone
+# on the reader's network. Browsers ignore the header over http, so it
+# protects a reader from the second visit on, and the first is covered by
+# Cloudflare's Always Use HTTPS, a setting of the odux.app zone that sends
+# every http address to https. It has no `includeSubDomains`, which would
+# force https on every subdomain, including any that another service hosts
+# for us, so each site sends the header itself. And it has no `preload`:
+# leaving the browsers' preload list takes months.
 /*
   Content-Security-Policy: default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000

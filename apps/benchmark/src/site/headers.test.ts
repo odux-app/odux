@@ -20,7 +20,7 @@ async function rules(): Promise<Map<string, Map<string, string>>> {
 }
 
 describe("the results page's response headers on Cloudflare", () => {
-  it("hold the policy ODUX-62 checked the page under, on every path", async () => {
+  it("hold the policy ODUX-62 checked the page under, and https only, on every path", async () => {
     const all = await rules();
     expect([...all.keys()]).toEqual(["/*"]);
     expect(Object.fromEntries(all.get("/*") ?? [])).toEqual({
@@ -28,6 +28,10 @@ describe("the results page's response headers on Cloudflare", () => {
       "Content-Security-Policy":
         "default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
       "X-Content-Type-Options": "nosniff",
+      // A year, for this site alone: no includeSubDomains, which would reach
+      // subdomains another service hosts for us, and no preload, which takes
+      // months to leave (ODUX-225).
+      "Strict-Transport-Security": "max-age=31536000",
     });
   });
 });

@@ -4,13 +4,22 @@
 // change it (.github/workflows/deploy-benchmark.yml).
 // Its address is benchmark.odux.app, a custom domain on the product's domain,
 // which is in the same Cloudflare account, so a deploy creates the DNS record
-// and the certificate itself (ODUX-184). The Worker's workers.dev address
-// stays on, so a link made before the move still opens the page. Turning it
-// off is a launch-day choice.
+// and the certificate itself (ODUX-184).
+//
+// That is its only address. The Worker has no workers.dev address, and no
+// version addresses there, which `preview_urls` turns off (ODUX-225, decided
+// by Fatih on 12 Dec 2026). Cloudflare answers a workers.dev address over
+// plain http as well as https, and it is outside the odux.app zone, so the
+// zone's Always Use HTTPS can't send it to https: the page's first address,
+// on workers.dev, still answered http with the page after every odux.app
+// address had stopped. It was kept on at first for links made before the
+// move, which now find nothing there. Both keys are written out because
+// Wrangler leaves a `preview_urls` that isn't stated as it finds it.
 {
   "name": "benchmark",
   "compatibility_date": "2026-11-24",
   "assets": { "directory": "./dist/site" },
   "routes": [{ "pattern": "benchmark.odux.app", "custom_domain": true }],
-  "workers_dev": true,
+  "workers_dev": false,
+  "preview_urls": false,
 }

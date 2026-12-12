@@ -56,15 +56,12 @@ if (problem !== null) {
 }
 const { code, output } = await run("deploy");
 if (code !== 0) process.exit(code);
-// Wrangler lists every address the Worker answers at: the workers.dev one,
-// then each custom domain as "<host> (custom domain)". The custom domain is
-// the page's address (wrangler.jsonc); workers.dev is only kept on for links
-// made before it.
+// Wrangler lists each address the Worker answers at, a custom domain as
+// "<host> (custom domain)". The page has one, and no workers.dev address
+// (wrangler.jsonc).
 const customDomain = /^\s*(\S+) \(custom domain\)/m.exec(output)?.[1];
-const workersDev = /https:\/\/\S+\.workers\.dev/.exec(output)?.[0];
-const address = customDomain === undefined ? workersDev : `https://${customDomain}`;
 console.log(
-  address === undefined
+  customDomain === undefined
     ? "Deployed. Wrangler printed no address for the page."
-    : `Results page live at ${address}/`,
+    : `Results page live at https://${customDomain}/`,
 );

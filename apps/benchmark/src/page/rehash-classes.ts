@@ -19,7 +19,8 @@ import { everyElement, fromAnotherOrigin, roots } from "./dom.ts";
  * inline and constructed stylesheets are all covered. A `<style>` element's
  * text keeps the old names; nothing reads it, the engine included.
  *
- * Returns false, having changed nothing, when the page has no such class.
+ * Returns false, having changed nothing, when no element on the page has
+ * such a class.
  */
 export function rehashClasses(seed: number): boolean {
   const found = new Map<string, HashedClass>();
@@ -29,6 +30,15 @@ export function rehashClasses(seed: number): boolean {
     if (parsed) found.set(name, parsed);
   }
   if (found.size === 0) return false;
+  // A stylesheet can hold a name shaped like a hashed class that no build
+  // hashed: Element Plus's `el-image-viewer__actions__inner` reads as
+  // css-loader's `[file]_[local]__[hash]`. Where no element has such a
+  // class, a rebuild changes nothing a selector or the engine reads, and a
+  // run would only repeat the unchanged page's rows under this name.
+  const onAnElement = Array.from(everyElement()).some((element) =>
+    Array.from(element.classList).some((name) => found.has(name)),
+  );
+  if (!onAnElement) return false;
 
   const renames = newNames(found, seededRandom(seed));
   for (const element of everyElement()) {

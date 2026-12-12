@@ -18,8 +18,9 @@ import type { ShownList } from "./shown.ts";
  * list: a break that isn't here, and one that is here but no longer breaks.
  * So a change to the engine can only shrink it, and the PR that fixes a
  * break takes it off. A new fixture or mutation that turns up a break adds
- * it here with the ticket that will fix it, opened at High priority, since
- * a parity break is never left without a fix.
+ * it here with the ticket that will fix it, placed above every ticket that
+ * changes none of the main goal's three counts, since a parity break is
+ * never left without a fix.
  *
  * Keys are `fixture · mutation · step`, as `pnpm bench` prints them. Under
  * a mutation that changes one step at a time, the change follows the
@@ -60,22 +61,76 @@ export type Ticket = `ODUX-${number}`;
 
 export const knownBreaks: KnownBreaks = {
   findsNothing: {
-    // None. The 17 that were here were each a label reworded and the step
+    // The 17 that were here first were each a label reworded and the step
     // wrapped in one release (wrap-relabel, ODUX-51), and show, flagged, since
     // the CSS selector is read through the wrapper (ODUX-165). The 2 after
     // them were Ant Design's member name, once its record is edited and the
     // list moves it to the end, where Cypress's selector starts from the
     // row's key. They show, flagged, since the CSS selector is read from the
     // row with the step's record key (ODUX-173).
+    //
+    // These 9 are from the first run of Shoelace's article editor, a page
+    // of web components the engine was never tuned on (ODUX-215, 12 Dec
+    // 2026). Each card there has a Settings icon button and a Preview
+    // button. A web component draws its real <button> inside its shadow
+    // root, so its own element, the step, has no role, and the icon
+    // button's name is an attribute of Shoelace's own, `label`. Capture
+    // reads nothing of Settings but the side column it sits in, and takes
+    // the <div> around Preview, which reads Preview too, for its twin.
+    // Once a release moves part of the card into a shadow root, Settings
+    // is too weak to show and its selectors no longer reach it, and
+    // Preview is one of several that read the same. Playwright's locator
+    // finds each by its card's title.
+    "shoelace-articles · shadow-dom (save: in a shadow root, and each like it) · card-preview": [
+      "ODUX-229",
+    ],
+    "shoelace-articles · shadow-dom (save: in a shadow root with its siblings, and each like it) · card-preview":
+      ["ODUX-229"],
+    "shoelace-articles · shadow-dom (card-settings: in a shadow root, and each like it) · card-settings":
+      ["ODUX-229"],
+    "shoelace-articles · shadow-dom (card-settings: an ancestor 2 up in a shadow root, and each like it) · card-settings":
+      ["ODUX-229"],
+    "shoelace-articles · shadow-dom (card-settings: an ancestor 2 up in a shadow root, and each like it) · card-preview":
+      ["ODUX-229"],
+    "shoelace-articles · shadow-dom (card-preview: in a shadow root, and each like it) · card-preview":
+      ["ODUX-229"],
+    "shoelace-articles · shadow-dom (card-preview: an ancestor 3 up in a shadow root, and each like it) · card-settings":
+      ["ODUX-229"],
+    "shoelace-articles · shadow-dom (card-preview: an ancestor 3 up in a shadow root, and each like it) · card-preview":
+      ["ODUX-229"],
+    "shoelace-articles · shadow-dom (card-preview: in a shadow root with its siblings, and each like it) · card-preview":
+      ["ODUX-229"],
   },
   pointsElsewhere: {
-    // None. The 2 that were here were Ant Design's Delete on every row, a
+    // The 2 that were here first were Ant Design's Delete on every row, a
     // link with no href or name, once a release wraps a level above it on
     // every row, or moves one into a shadow root. The engine showed the
     // Space item around the link, which reads Delete too, taken for a twin
     // by its record, with no flag, where Playwright's locator found the
     // link. A remembered lookalike is no twin since ODUX-174, so they show
     // the link.
+    //
+    // These 7 are the Settings icon button on Shoelace's cards (above),
+    // once its card moves. Its score is too weak to show it, so the engine
+    // follows the recorded CSS selector, which names the card by its place,
+    // to another card's Settings, flagged. Playwright's locator names the
+    // card by its title and finds the step's own.
+    "shoelace-articles · change-record (card-settings: the record above removed) · card-settings": [
+      "ODUX-229",
+    ],
+    "shoelace-articles · change-record (card-settings: a new record at the top) · card-settings": [
+      "ODUX-229",
+    ],
+    "shoelace-articles · change-record (card-settings: the record moved to the end) · card-settings":
+      ["ODUX-229"],
+    "shoelace-articles · change-record (card-settings: the record moved to the top) · card-settings":
+      ["ODUX-229"],
+    "shoelace-articles · change-record (card-settings: the record swapped with the one below) · card-settings":
+      ["ODUX-229"],
+    "shoelace-articles · change-record (card-settings: the first record moved to the end) · card-settings":
+      ["ODUX-229"],
+    "shoelace-articles · change-record (card-settings: the record edited and moved to the end) · card-settings":
+      ["ODUX-229"],
   },
 };
 
@@ -140,7 +195,7 @@ export const knownProductBreaks: KnownProductBreaks = {
  * parity.test.ts fails CI on a miss that isn't here, on one listed under
  * another outcome, and on one here that no longer misses (miss.ts). A new
  * fixture or mutation that turns up a miss adds it here with the ticket
- * that will fix it, opened at High priority.
+ * that will fix it, placed as a parity break's is.
  *
  * Keys are `fixture · mutation · step`, as for the breaks.
  */
@@ -171,18 +226,44 @@ export const knownMisses: KnownMisses = {
   // twice; the fixture now gives the second ten other names, since no real
   // list shows a person twice (ODUX-158).
   findsNothing: {
-    // None. The 11 that were here were each a label reworded to new words
+    // The 11 that were here first were each a label reworded to new words
     // and the step wrapped in one release (wrap-relabel, ODUX-51), which no
     // tool found either. Read through the wrapper, the engine's own CSS
     // selector finds each, and it shows, flagged (ODUX-165).
+    //
+    // This one is the same release on Shoelace's article editor (ODUX-215,
+    // 12 Dec 2026). A web component's own element has no class, so Save's
+    // recorded CSS selector is its tag and its place alone,
+    // `sl-button:nth-child(2)`, which four buttons on the page match. Save
+    // was the first of them. Once it is reworded and wrapped, the selector
+    // finds the first card's Preview, and read through the wrapper it finds
+    // the toolbar's Redo, alone in its tooltip, before Save. The engine
+    // rightly takes neither.
+    "shoelace-articles · wrap-relabel (save: Save changes → Save article, wrapped) · save": [
+      "ODUX-228",
+    ],
   },
   pointsElsewhereFlagged: {
-    // None. The eight that were here were the same two steps after their
+    // The eight that were here first were the same two steps after their
     // row was carried past its double, moved to the end or with the list
     // reversed (ODUX-158, as above).
+    //
+    // These 2 are the Preview button on Shoelace's cards, once a card is
+    // removed above its own or added on top (the parity list above has the
+    // page). The <div> around the button reads Preview too and counts as
+    // its twin, so the button is its own record, the same on every card,
+    // and the recorded place decides. With a card fewer or a card more, the
+    // engine's margin check fails (ambiguous), so it follows the recorded
+    // CSS selector to another card's button, flagged.
+    "shoelace-articles · change-record (card-settings: the record above removed) · card-preview": [
+      "ODUX-229",
+    ],
+    "shoelace-articles · change-record (card-settings: a new record at the top) · card-preview": [
+      "ODUX-229",
+    ],
   },
   pointsElsewhereSilently: {
-    // None. The twelve that were here were three buttons whose icons are
+    // The twelve that were here first were three buttons whose icons are
     // images, which the engine didn't read, on header-twins, on
     // iframe-widget, and on a case page since removed. They were twins, so
     // a step carried past another of them was taken where each baseline's
@@ -190,6 +271,20 @@ export const knownMisses: KnownMisses = {
     // fourth added before them, were followed to the button in the bell's
     // slot, flagged. The images are read now, so the three are told apart
     // by their icons (ODUX-123).
+    //
+    // These 5 are the same Preview button once its card moves among the
+    // three: told from its twins by its recorded place, it shows on the
+    // card now in that place, and nothing tells the author.
+    "shoelace-articles · change-record (card-settings: the record moved to the end) · card-preview":
+      ["ODUX-229"],
+    "shoelace-articles · change-record (card-settings: the record moved to the top) · card-preview":
+      ["ODUX-229"],
+    "shoelace-articles · change-record (card-settings: the record swapped with the one below) · card-preview":
+      ["ODUX-229"],
+    "shoelace-articles · change-record (card-settings: the first record moved to the end) · card-preview":
+      ["ODUX-229"],
+    "shoelace-articles · change-record (card-settings: the record edited and moved to the end) · card-preview":
+      ["ODUX-229"],
   },
 };
 
@@ -210,10 +305,17 @@ export const knownMisses: KnownMisses = {
  * Keys are `fixture · identity · step`, as for the breaks.
  */
 export const flaggedUnchanged: Readonly<Record<string, FixedBy>> = {
-  // None. The nine that were here were twins of their step: the same
+  // The nine that were here first were twins of their step: the same
   // control on every row, the same Add link beside every model, the same
   // Approve and Decline on every card. Each is now told by its record, or
   // by the place its recorded selector finds, with no flag (ODUX-72).
+  //
+  // This one is the Settings icon button on Shoelace's cards (ODUX-215, 12
+  // Dec 2026). The engine reads no role, name or icon from a web
+  // component's own element, so all it has is the side column the button
+  // sits in: 2 points of evidence where the floor is 6. It shows by its
+  // recorded CSS selector, flagged.
+  "shoelace-articles · identity · card-settings": ["ODUX-229"],
 };
 
 /**
@@ -286,7 +388,16 @@ export const shownWhereGone: ShownList = {
   // exactly as the step sat in the step's place. A new record now gets a
   // label of its own, select row 6, and the step shows there flagged, as
   // below (ODUX-175).
-  unflagged: {},
+  unflagged: {
+    // The Preview button on Shoelace's cards, once the step's card is
+    // replaced by a new one (ODUX-215, 12 Dec 2026). The <div> around the
+    // button reads Preview too and counts as its twin, so the button is its
+    // own record, the same on every card, and nothing says its card has
+    // gone: it is told from its twins by its recorded place, with no flag
+    // (the parity list above has the page).
+    "shoelace-articles · change-record (card-settings: the record replaced by a new one) · card-preview":
+      ["ODUX-229"],
+  },
   flagged: {
     // A record replaced by a new one in its place: the engine shows the
     // step on the new record's control, flagged, where every selector shows
@@ -318,6 +429,24 @@ export const shownWhereGone: ShownList = {
       ["ODUX-147"],
     "django-admin-invoices · change-record (nav-add-customer: the record replaced by a new one) · nav-add-customer":
       ["ODUX-147"],
+    "element-plus-deliveries · change-record (select-row: the record replaced by a new one) · select-row":
+      ["ODUX-147"],
+    "element-plus-deliveries · change-record (select-row: the record replaced by a new one) · row-edit":
+      ["ODUX-147"],
+    "element-plus-deliveries · change-record (select-row: the record replaced by a new one) · row-delete":
+      ["ODUX-147"],
+    "element-plus-deliveries · change-record (row-edit: the record replaced by a new one) · select-row":
+      ["ODUX-147"],
+    "element-plus-deliveries · change-record (row-edit: the record replaced by a new one) · row-edit":
+      ["ODUX-147"],
+    "element-plus-deliveries · change-record (row-edit: the record replaced by a new one) · row-delete":
+      ["ODUX-147"],
+    "element-plus-deliveries · change-record (row-delete: the record replaced by a new one) · select-row":
+      ["ODUX-147"],
+    "element-plus-deliveries · change-record (row-delete: the record replaced by a new one) · row-edit":
+      ["ODUX-147"],
+    "element-plus-deliveries · change-record (row-delete: the record replaced by a new one) · row-delete":
+      ["ODUX-147"],
     "mui-dashboard · change-record (select-row: the record replaced by a new one) · select-row": [
       "ODUX-147",
     ],
@@ -345,6 +474,10 @@ export const shownWhereGone: ShownList = {
     "shadcn-tasks · change-record (row-menu: the record replaced by a new one) · row-menu": [
       "ODUX-147",
     ],
+    "shoelace-articles · change-record (card-settings: the record replaced by a new one) · card-settings":
+      ["ODUX-147"],
+    "shoelace-articles · change-record (card-preview: the record replaced by a new one) · card-preview":
+      ["ODUX-147"],
     "tailwind-users · change-record (edit-user: the record replaced by a new one) · select-row": [
       "ODUX-147",
     ],
@@ -381,9 +514,15 @@ export const shownWhereGone: ShownList = {
     // record changes run on these controls since ODUX-154 (19 Nov 2026).
     "antd-members · change-record (collapse-sider among its siblings: the record replaced by a new one) · collapse-sider":
       ["ODUX-73"],
+    "element-plus-deliveries · change-record (settings-menu among its siblings: the record replaced by a new one) · settings-menu":
+      ["ODUX-73"],
     "mui-dashboard · change-record (color-mode among its siblings: the record replaced by a new one) · color-mode":
       ["ODUX-73"],
     "semantic-ui-inbox · change-record (add-users among its siblings: the record replaced by a new one) · add-users":
+      ["ODUX-73"],
+    "shoelace-articles · change-record (undo among its siblings: the record replaced by a new one) · undo":
+      ["ODUX-73"],
+    "shoelace-articles · change-record (bold among its siblings: the record replaced by a new one) · bold":
       ["ODUX-73"],
     "tailwind-users · change-record (theme-toggle among its siblings: the record replaced by a new one) · theme-toggle":
       ["ODUX-73"],
@@ -403,5 +542,27 @@ export const shownWhereGone: ShownList = {
       ["ODUX-73"],
     "iframe-widget · change-record (expand among its siblings: the record replaced by a new one) · expand":
       ["ODUX-73"],
+    // Shoelace's cards, at the page's first run (ODUX-215, 12 Dec 2026; the
+    // parity list above has the page). Once the step's card is removed,
+    // the card below takes its place, and the engine follows the recorded
+    // CSS selector to that card's Settings and Preview, flagged: it reads
+    // too little of a web component's own element to know the step's card
+    // from the next. These are bugs, not a decision, and come off with
+    // their ticket.
+    "shoelace-articles · change-record (card-settings: the record removed) · card-settings": [
+      "ODUX-229",
+    ],
+    "shoelace-articles · change-record (card-settings: the record removed) · card-preview": [
+      "ODUX-229",
+    ],
+    // The user's menu button on the same page. The <sl-dropdown> around it
+    // reads as the button does and counts as its twin, so the button is its
+    // own record, and the record changes run on it as on a row: replaced by
+    // a new one, it shows flagged, as any replaced record does. With a role
+    // read from the component, it has no twin and no record, and this look
+    // is no longer made.
+    "shoelace-articles · change-record (user-menu: the record replaced by a new one) · user-menu": [
+      "ODUX-229",
+    ],
   },
 };

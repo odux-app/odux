@@ -6,7 +6,8 @@ import { everyElement } from "./dom.ts";
  * Moves every id a framework numbered on by `by`, wherever an attribute
  * holds it, as the next release writes them once it adds a component that
  * takes a number above them: `radix-_r_5_` becomes `radix-_r_8_` for 3,
- * and `mat-mdc-checkbox-3-input` becomes `mat-mdc-checkbox-6-input`. See
+ * `mat-mdc-checkbox-3-input` becomes `mat-mdc-checkbox-6-input`, and
+ * `el-id-1385-12` becomes `el-id-1388-15`. See
  * src/mutations/numbered-ids.ts for the formats.
  *
  * Each id moves in every attribute that holds it at once, so `aria-controls`,

@@ -40,6 +40,10 @@ describe("the untuned fixtures' first runs", () => {
   });
 
   it("keeps a fixture out of the totals until a ticket tunes it", () => {
-    expect([...stillUntuned()]).toEqual(["angular-material-users"]);
+    expect([...stillUntuned()]).toEqual([
+      "angular-material-users",
+      "element-plus-deliveries",
+      "shoelace-articles",
+    ]);
   });
 });

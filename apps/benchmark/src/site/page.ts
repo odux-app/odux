@@ -162,8 +162,10 @@ function bench(seed: number): string {
 function stillUntuned({ untuned }: Report): Html | null {
   const still = untuned.filter(({ tunedBy }) => tunedBy === null);
   if (still.length === 0) return null;
-  return html`${still.map(({ fixture }, i) => html`${i > 0 ? " and " : ""}<code>${fixture}</code>`)},
-  which the engine was never tuned on, ${still.length === 1 ? "is" : "are"} shown apart, in none.`;
+  // "a", "a and b", "a, b and c".
+  const before = (i: number) => (i === 0 ? "" : i === still.length - 1 ? " and " : ", ");
+  return html`${still.map(({ fixture }, i) => html`${before(i)}<code>${fixture}</code>`)}, which the
+  engine was never tuned on, ${still.length === 1 ? "is" : "are"} shown apart, in none.`;
 }
 
 /** A test tool's package where the version is that package's: Cypress, through @cypress/unique-selector. */

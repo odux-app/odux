@@ -173,6 +173,27 @@ it("has nothing to change on a page without CSS-module or emotion classes", asyn
   expect(unchanged).toBe(true);
 });
 
+// Element Plus's stylesheet has a rule for `el-image-viewer__actions__inner`,
+// a BEM name shaped like css-loader's `[file]_[local]__[hash]`. No element
+// of the deliveries page has it, so a rebuild changes nothing there.
+it("has nothing to change where only a stylesheet holds a name shaped like a hashed class", async () => {
+  const [outcome, held, unchanged] = await open("element-plus-deliveries", async (page) => {
+    const selectors = () =>
+      page.evaluate(() =>
+        Array.from(document.styleSheets)
+          .flatMap((sheet) => Array.from(sheet.cssRules))
+          .flatMap((rule) => ("selectorText" in rule ? [String(rule.selectorText)] : []))
+          .filter((selector) => selector.includes("el-image-viewer__actions__")),
+      );
+    const before = await selectors();
+    const result = await rehash(page, 1, "element-plus-deliveries");
+    return [result, before.length > 0, (await selectors()).join() === before.join()];
+  });
+  expect(outcome).toBe("not_applicable");
+  expect(held).toBe(true);
+  expect(unchanged).toBe(true);
+});
+
 describe("results", () => {
   type FingerprintRow = Extract<ResultRow, { engine: "fingerprint" }>;
   let results: BenchmarkResults;

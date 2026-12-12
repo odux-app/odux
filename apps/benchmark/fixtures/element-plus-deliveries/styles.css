@@ -1,0 +1,37 @@
+/* What the page's own stylesheet sets around its components: no margin, and
+   Element Plus's font. The rest is the two components' scoped styles, as Vue
+   compiled them. */
+body {
+  margin: 0;
+  font-family: var(--el-font-family);
+}
+
+.demo-pagination-block + .demo-pagination-block[data-v-4ebda969] {
+  margin-top: 10px;
+}
+.demo-pagination-block .demonstration[data-v-4ebda969] {
+  margin-bottom: 16px;
+}
+
+.layout-container-demo .el-header[data-v-8282ef45] {
+  position: relative;
+  background-color: var(--el-color-primary-light-7);
+  color: var(--el-text-color-primary);
+}
+.layout-container-demo .el-aside[data-v-8282ef45] {
+  color: var(--el-text-color-primary);
+  background: var(--el-color-primary-light-8);
+}
+.layout-container-demo .el-menu[data-v-8282ef45] {
+  border-right: none;
+}
+.layout-container-demo .el-main[data-v-8282ef45] {
+  padding: 0;
+}
+.layout-container-demo .toolbar[data-v-8282ef45] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  right: 20px;
+}

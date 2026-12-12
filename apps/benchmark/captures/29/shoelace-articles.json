@@ -1,0 +1,766 @@
+{
+  "page": "78bfef163d737c1d2cb590a15fe6dbdb04818913636306c2b2e13db17129ffc7",
+  "steps": {
+    "search": {
+      "captureVersion": 29,
+      "signals": {
+        "icon": "search",
+        "containerChain": [
+          {
+            "role": "banner"
+          }
+        ],
+        "routePattern": "/shoelace-articles/",
+        "recordedSelectors": {
+          "css": "sl-input",
+          "positionalPath": "body > div:nth-child(1) > header:nth-child(1) > sl-input:nth-child(2)",
+          "xpath": "/html/body/div/header/sl-input"
+        }
+      },
+      "lookalikes": [
+        "a385af05",
+        "2707caed",
+        "f31e0795",
+        "d136e254",
+        "7aeeac40",
+        "b5e0daff",
+        "b02da653",
+        "a0e8f7cb",
+        "c323cb4a",
+        "32aaa723",
+        "b30ea6c2",
+        "123fe66e",
+        "2aba9952",
+        "6dae9f2d",
+        "fc26a1ef",
+        "e4a572d4",
+        "d8622141",
+        "b3e2ecc0",
+        "f83c6c25",
+        "7dda474c",
+        "051807d5",
+        "366067bb",
+        "6c8b3394",
+        "528bb7a7",
+        "b24dafce",
+        "582e195a",
+        "78ead29d",
+        "7520f32a",
+        "226eb5b5",
+        "2cfa8e05",
+        "6dcae912",
+        "137d19eb",
+        "7941d3a0",
+        "d1b53971",
+        "0edc8f20"
+      ]
+    },
+    "user-menu": {
+      "captureVersion": 29,
+      "signals": {
+        "containerChain": [
+          {
+            "role": "banner"
+          }
+        ],
+        "textNormalized": "jonas pellegrini",
+        "routePattern": "/shoelace-articles/",
+        "recordedSelectors": {
+          "css": "sl-button",
+          "positionalPath": "body > div:nth-child(1) > header:nth-child(1) > sl-dropdown:nth-child(3) > sl-button:nth-child(1)",
+          "xpath": "/html/body/div/header/sl-dropdown/sl-button"
+        },
+        "row": {
+          "depth": 0,
+          "content": "582ca25b"
+        }
+      },
+      "lookalikes": [
+        "32aaa723",
+        "8cd2e9ea",
+        "123fe66e",
+        "2aba9952",
+        "fc26a1ef",
+        "a385af05",
+        "e6e37a08",
+        "d136e254",
+        "7aeeac40",
+        "b5e0daff",
+        "b02da653",
+        "a0e8f7cb",
+        "c323cb4a",
+        "b30ea6c2",
+        "6dae9f2d",
+        "e4a572d4",
+        "f83c6c25",
+        "d8622141",
+        "b3e2ecc0",
+        "7dda474c",
+        "051807d5",
+        "366067bb",
+        "6c8b3394",
+        "528bb7a7",
+        "b24dafce",
+        "582e195a",
+        "78ead29d",
+        "7520f32a",
+        "226eb5b5",
+        "2cfa8e05",
+        "6dcae912",
+        "137d19eb",
+        "7941d3a0",
+        "d1b53971"
+      ],
+      "twins": 1,
+      "twinRows": ["0fa636aa"],
+      "userData": {
+        "textNormalized": [
+          {
+            "attribute": "name",
+            "start": 0,
+            "end": 16
+          }
+        ]
+      }
+    },
+    "nav-settings": {
+      "captureVersion": 29,
+      "signals": {
+        "role": "treeitem",
+        "accessibleName": "Settings",
+        "containerChain": [
+          {
+            "role": "navigation"
+          }
+        ],
+        "textNormalized": "settings",
+        "routePattern": "/shoelace-articles/",
+        "row": {
+          "depth": 0,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "sl-tree-item:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > nav:nth-child(2) > sl-tree:nth-child(1) > sl-tree-item:nth-child(1) > sl-tree-item:nth-child(2)",
+          "xpath": "/html/body/div/nav/sl-tree/sl-tree-item/sl-tree-item[1]"
+        }
+      },
+      "lookalikes": [
+        "32aaa723",
+        "9ae716f3",
+        "6c8b3394",
+        "d80db295",
+        "77b559e8",
+        "528d817f",
+        "7941d3a0",
+        "d1b53971",
+        "0edc8f20",
+        "38cd55f0",
+        "2cfa8e05",
+        "051807d5",
+        "366067bb",
+        "528bb7a7",
+        "b24dafce",
+        "582e195a",
+        "78ead29d",
+        "7520f32a",
+        "226eb5b5",
+        "6dcae912",
+        "0cc31ba6",
+        "b58a8a1d",
+        "5c342914",
+        "f0e271ef",
+        "74e217e8",
+        "b40a0d7b",
+        "b5cf4aaa",
+        "d6f33182",
+        "22419834",
+        "f3c4015f",
+        "01e7e3f4",
+        "c240e27b",
+        "6437b013",
+        "c8b90b20"
+      ],
+      "labelledIcon": "folder"
+    },
+    "nav-categories": {
+      "captureVersion": 29,
+      "signals": {
+        "role": "treeitem",
+        "accessibleName": "Categories",
+        "containerChain": [
+          {
+            "role": "navigation"
+          }
+        ],
+        "textNormalized": "categories",
+        "routePattern": "/shoelace-articles/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "sl-tree-item:nth-child(3) > sl-tree-item:nth-child(3)",
+          "positionalPath": "body > div:nth-child(1) > nav:nth-child(2) > sl-tree:nth-child(1) > sl-tree-item:nth-child(1) > sl-tree-item:nth-child(3) > sl-tree-item:nth-child(3)",
+          "xpath": "/html/body/div/nav/sl-tree/sl-tree-item/sl-tree-item[2]/sl-tree-item[2]"
+        }
+      },
+      "lookalikes": [
+        "d80db295",
+        "528d817f",
+        "9ae716f3",
+        "6c8b3394",
+        "137d19eb",
+        "f3c4015f",
+        "01e7e3f4",
+        "c240e27b",
+        "f0e271ef",
+        "0cc31ba6",
+        "2cfa8e05",
+        "051807d5",
+        "366067bb",
+        "528bb7a7",
+        "b24dafce",
+        "582e195a",
+        "78ead29d",
+        "32aaa723",
+        "7520f32a",
+        "226eb5b5",
+        "6dcae912",
+        "7941d3a0",
+        "d1b53971",
+        "0edc8f20",
+        "b58a8a1d",
+        "5c342914",
+        "74e217e8",
+        "b40a0d7b",
+        "b5cf4aaa",
+        "d6f33182",
+        "22419834",
+        "6437b013",
+        "c8b90b20",
+        "32001813"
+      ],
+      "labelledIcon": "tags"
+    },
+    "crumb-articles": {
+      "captureVersion": 29,
+      "signals": {
+        "containerChain": [
+          {
+            "role": "navigation"
+          },
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "articles",
+        "routePattern": "/shoelace-articles/",
+        "row": {
+          "depth": 0,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "sl-breadcrumb-item:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > main:nth-child(3) > sl-breadcrumb:nth-child(1) > sl-breadcrumb-item:nth-child(2)",
+          "xpath": "/html/body/div/main/sl-breadcrumb/sl-breadcrumb-item[2]"
+        }
+      },
+      "lookalikes": [
+        "2858e6ad",
+        "4d52f9dd",
+        "32aaa723",
+        "abf53149",
+        "6b6f1582",
+        "d80db295",
+        "74e217e8",
+        "b40a0d7b",
+        "d6f33182",
+        "f0e271ef",
+        "9ae716f3",
+        "0cc31ba6",
+        "b508b48c",
+        "9d29a2bc",
+        "b9a7116b",
+        "9292cf19",
+        "6b232c47",
+        "7520f32a",
+        "2555b41c",
+        "df1e21fb",
+        "fe2ad343",
+        "2cfa8e05",
+        "fe8a78ea",
+        "01d3fbcd",
+        "051807d5",
+        "366067bb",
+        "6c8b3394",
+        "528bb7a7",
+        "a0e8f7cb",
+        "b24dafce",
+        "582e195a",
+        "78ead29d",
+        "226eb5b5",
+        "6dcae912",
+        "137d19eb"
+      ]
+    },
+    "undo": {
+      "captureVersion": 29,
+      "signals": {
+        "icon": "arrow-counterclockwise",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/shoelace-articles/",
+        "row": {
+          "depth": 2,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "sl-tooltip:nth-child(1) > sl-button",
+          "positionalPath": "body > div:nth-child(1) > main:nth-child(3) > div:nth-child(2) > sl-button-group:nth-child(1) > sl-tooltip:nth-child(1) > sl-button:nth-child(1)",
+          "xpath": "/html/body/div/main/div[1]/sl-button-group[1]/sl-tooltip[1]/sl-button"
+        }
+      },
+      "lookalikes": [
+        "db6ed77e",
+        "ccd0e704",
+        "fe8a78ea",
+        "01d3fbcd",
+        "38136753",
+        "32aaa723",
+        "07a4bba6",
+        "8290c8df",
+        "6dae9f2d",
+        "fc967311",
+        "9556a668",
+        "e433852c",
+        "41311a50",
+        "724eec05",
+        "218e3a66",
+        "f760ca40",
+        "11eced19",
+        "137b2bac",
+        "3240e94f",
+        "c0e12376",
+        "29c90777",
+        "f52687c1",
+        "75ae1492",
+        "e4c8706d",
+        "44633945",
+        "6ec558d1",
+        "3657a4cc",
+        "317d7b7f",
+        "d85ec1b1",
+        "13f8baea",
+        "c33d3363",
+        "2e72e3ac",
+        "7ca5c970",
+        "ee375c2c"
+      ]
+    },
+    "bold": {
+      "captureVersion": 29,
+      "signals": {
+        "icon": "type-bold",
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "routePattern": "/shoelace-articles/",
+        "row": {
+          "depth": 1,
+          "place": 0
+        },
+        "recordedSelectors": {
+          "css": "sl-button-group:nth-child(2) > sl-tooltip:nth-child(1) > sl-button",
+          "positionalPath": "body > div:nth-child(1) > main:nth-child(3) > div:nth-child(2) > sl-button-group:nth-child(2) > sl-tooltip:nth-child(1) > sl-button:nth-child(1)",
+          "xpath": "/html/body/div/main/div[1]/sl-button-group[2]/sl-tooltip[1]/sl-button"
+        }
+      },
+      "lookalikes": [
+        "29c90777",
+        "8cd2e9ea",
+        "13f8baea",
+        "fe8a78ea",
+        "01d3fbcd",
+        "38136753",
+        "32aaa723",
+        "07a4bba6",
+        "8290c8df",
+        "6dae9f2d",
+        "fc967311",
+        "9556a668",
+        "e433852c",
+        "41311a50",
+        "db6ed77e",
+        "724eec05",
+        "218e3a66",
+        "f760ca40",
+        "11eced19",
+        "137b2bac",
+        "3240e94f",
+        "c0e12376",
+        "f52687c1",
+        "75ae1492",
+        "e4c8706d",
+        "44633945",
+        "6ec558d1",
+        "3657a4cc",
+        "317d7b7f",
+        "d85ec1b1",
+        "c33d3363",
+        "2e72e3ac",
+        "7ca5c970",
+        "ee375c2c",
+        "86345b67"
+      ]
+    },
+    "title": {
+      "captureVersion": 29,
+      "signals": {
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "title",
+        "routePattern": "/shoelace-articles/",
+        "row": {
+          "depth": 1,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "div.fields > sl-input",
+          "positionalPath": "body > div:nth-child(1) > main:nth-child(3) > div:nth-child(3) > sl-input:nth-child(1)",
+          "xpath": "/html/body/div/main/div[2]/sl-input"
+        }
+      },
+      "lookalikes": [
+        "d233d3fb",
+        "32aaa723",
+        "83046dc5",
+        "47ae5593",
+        "ec397b19",
+        "d21d67ac",
+        "329ba094",
+        "fe8a78ea",
+        "01d3fbcd",
+        "38136753",
+        "07a4bba6",
+        "8cd2e9ea",
+        "8290c8df",
+        "6dae9f2d",
+        "fc967311",
+        "9556a668",
+        "e433852c",
+        "41311a50",
+        "db6ed77e",
+        "724eec05",
+        "218e3a66",
+        "f760ca40",
+        "11eced19",
+        "ccd0e704",
+        "137b2bac",
+        "3240e94f",
+        "c0e12376",
+        "29c90777",
+        "f52687c1",
+        "75ae1492",
+        "e4c8706d",
+        "44633945",
+        "6ec558d1",
+        "3657a4cc",
+        "317d7b7f"
+      ]
+    },
+    "category": {
+      "captureVersion": 29,
+      "signals": {
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "category",
+        "routePattern": "/shoelace-articles/",
+        "row": {
+          "depth": 1,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "sl-select",
+          "positionalPath": "body > div:nth-child(1) > main:nth-child(3) > div:nth-child(3) > sl-select:nth-child(2)",
+          "xpath": "/html/body/div/main/div[2]/sl-select"
+        }
+      },
+      "lookalikes": [
+        "f31e0795",
+        "32aaa723",
+        "914ed0e7",
+        "098e7305",
+        "1e8d56d7",
+        "4c203259",
+        "77b559e8",
+        "f3c4015f",
+        "01e7e3f4",
+        "c240e27b",
+        "329ba094",
+        "fe8a78ea",
+        "01d3fbcd",
+        "38136753",
+        "07a4bba6",
+        "8cd2e9ea",
+        "8290c8df",
+        "6dae9f2d",
+        "fc967311",
+        "9556a668",
+        "e433852c",
+        "41311a50",
+        "db6ed77e",
+        "724eec05",
+        "218e3a66",
+        "f760ca40",
+        "11eced19",
+        "ccd0e704",
+        "137b2bac",
+        "3240e94f",
+        "c0e12376",
+        "29c90777",
+        "f52687c1",
+        "75ae1492",
+        "e4c8706d"
+      ]
+    },
+    "published": {
+      "captureVersion": 29,
+      "signals": {
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "published",
+        "routePattern": "/shoelace-articles/",
+        "row": {
+          "depth": 1,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "sl-switch",
+          "positionalPath": "body > div:nth-child(1) > main:nth-child(3) > div:nth-child(5) > sl-switch:nth-child(1)",
+          "xpath": "/html/body/div/main/div[3]/sl-switch"
+        }
+      },
+      "lookalikes": [
+        "0f9e97a0",
+        "8a251086",
+        "1b5741a2",
+        "3e5e0723",
+        "dc7681dd",
+        "0f4e74f9",
+        "fe8a78ea",
+        "01d3fbcd",
+        "38136753",
+        "32aaa723",
+        "07a4bba6",
+        "8cd2e9ea",
+        "8290c8df",
+        "6dae9f2d",
+        "fc967311",
+        "9556a668",
+        "e433852c",
+        "41311a50",
+        "db6ed77e",
+        "724eec05",
+        "218e3a66",
+        "f760ca40",
+        "11eced19",
+        "ccd0e704",
+        "137b2bac",
+        "3240e94f",
+        "c0e12376",
+        "29c90777",
+        "f52687c1",
+        "75ae1492",
+        "e4c8706d",
+        "44633945",
+        "6ec558d1"
+      ]
+    },
+    "save": {
+      "captureVersion": 29,
+      "signals": {
+        "containerChain": [
+          {
+            "role": "main"
+          }
+        ],
+        "textNormalized": "save changes",
+        "routePattern": "/shoelace-articles/",
+        "row": {
+          "depth": 2,
+          "place": 2
+        },
+        "recordedSelectors": {
+          "css": "sl-button:nth-child(2)",
+          "positionalPath": "body > div:nth-child(1) > main:nth-child(3) > div:nth-child(5) > div:nth-child(2) > sl-button:nth-child(2)",
+          "xpath": "/html/body/div/main/div[3]/div/sl-button[2]"
+        }
+      },
+      "lookalikes": [
+        "661c6152",
+        "914ed0e7",
+        "db6ed77e",
+        "c389879a",
+        "2e8b7ff9",
+        "0f9e97a0",
+        "0f4e74f9",
+        "e7288234",
+        "535d3d1e",
+        "fe8a78ea",
+        "01d3fbcd",
+        "38136753",
+        "32aaa723",
+        "07a4bba6",
+        "8cd2e9ea",
+        "8290c8df",
+        "6dae9f2d",
+        "fc967311",
+        "9556a668",
+        "e433852c",
+        "41311a50",
+        "724eec05",
+        "218e3a66",
+        "f760ca40",
+        "11eced19",
+        "ccd0e704",
+        "137b2bac",
+        "3240e94f",
+        "c0e12376",
+        "29c90777",
+        "f52687c1",
+        "75ae1492",
+        "e4c8706d",
+        "44633945",
+        "6ec558d1"
+      ]
+    },
+    "card-settings": {
+      "captureVersion": 29,
+      "signals": {
+        "containerChain": [
+          {
+            "role": "complementary"
+          }
+        ],
+        "routePattern": "/shoelace-articles/",
+        "row": {
+          "depth": 2,
+          "place": 1
+        },
+        "recordedSelectors": {
+          "css": "sl-card.card-header.card-footer:nth-child(3) > div:nth-child(1) > sl-icon-button",
+          "positionalPath": "body > div:nth-child(1) > aside:nth-child(4) > sl-card:nth-child(3) > div:nth-child(1) > sl-icon-button:nth-child(1)",
+          "xpath": "/html/body/div/aside/sl-card[2]/div[1]/sl-icon-button"
+        }
+      },
+      "lookalikes": [
+        "fe2ad343",
+        "56fe5093",
+        "290bfd5f",
+        "0f9254d1",
+        "27d8dc4e",
+        "e8c90fdc",
+        "4b8eef90",
+        "38cd55f0",
+        "1a1a3186",
+        "f62fd645",
+        "914ed0e7",
+        "eb09ad3b",
+        "2f9fc825",
+        "2022d849",
+        "2db16500",
+        "fff120ce",
+        "6dae9f2d",
+        "ec16809d",
+        "9556a668",
+        "8d7b7030",
+        "bfd7ad32",
+        "cb4a5d58",
+        "74808790",
+        "83046dc5",
+        "648d17f6",
+        "b488cff4",
+        "8b8cf47b",
+        "3ef4c803",
+        "715c34fe",
+        "d8622141",
+        "b3e2ecc0",
+        "f83c6c25"
+      ],
+      "twins": 41
+    },
+    "card-preview": {
+      "captureVersion": 29,
+      "signals": {
+        "containerChain": [
+          {
+            "role": "complementary"
+          }
+        ],
+        "textNormalized": "preview",
+        "routePattern": "/shoelace-articles/",
+        "row": {
+          "depth": 0,
+          "content": "4afa6757"
+        },
+        "recordedSelectors": {
+          "css": "sl-card.card-header.card-footer:nth-child(3) > div:nth-child(2) > sl-button",
+          "positionalPath": "body > div:nth-child(1) > aside:nth-child(4) > sl-card:nth-child(3) > div:nth-child(2) > sl-button:nth-child(2)",
+          "xpath": "/html/body/div/aside/sl-card[2]/div[2]/sl-button"
+        }
+      },
+      "lookalikes": [
+        "32aaa723",
+        "e8c90fdc",
+        "fff120ce",
+        "ec16809d",
+        "8d7b7030",
+        "bfd7ad32",
+        "648d17f6",
+        "b488cff4",
+        "56fe5093",
+        "290bfd5f",
+        "fe2ad343",
+        "0f9254d1",
+        "27d8dc4e",
+        "4b8eef90",
+        "38cd55f0",
+        "1a1a3186",
+        "f62fd645",
+        "eb09ad3b",
+        "2f9fc825",
+        "2022d849",
+        "2db16500",
+        "6dae9f2d",
+        "9556a668",
+        "cb4a5d58",
+        "74808790",
+        "83046dc5",
+        "8b8cf47b",
+        "3ef4c803",
+        "715c34fe",
+        "faec5376",
+        "d8622141",
+        "b3e2ecc0",
+        "f83c6c25"
+      ],
+      "twins": 5,
+      "twinRows": ["4afa6757"]
+    }
+  }
+}

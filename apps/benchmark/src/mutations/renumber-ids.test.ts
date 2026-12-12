@@ -8,9 +8,10 @@ import { identity } from "./identity.ts";
 import { amount, renumberIds } from "./renumber-ids.ts";
 
 // The renumbering on the pages whose frameworks number their ids: React's
-// useId under Radix, MUI and Ant Design, React 18's on a case page, and
-// Angular Material's generator. The first part checks it moves them as a
-// release does; the second, what that does to the engine and each baseline.
+// useId under Radix, MUI and Ant Design, React 18's on a case page,
+// Angular Material's generator and Element Plus's useId. The first part
+// checks it moves them as a release does; the second, what that does to the
+// engine and each baseline.
 
 let browser: Browser;
 let scripts: PageScripts;
@@ -87,6 +88,7 @@ const numbered = {
   "shadcn-tasks-row-menu": [36, 2],
   "antd-members": [1, 1],
   "angular-material-users": [13, 12],
+  "element-plus-deliveries": [22, 14],
   "shared-url-tabs": [1, 3],
 } as const;
 

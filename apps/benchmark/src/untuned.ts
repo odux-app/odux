@@ -26,7 +26,15 @@ export interface UntunedFixture {
   readonly tunedBy: Ticket | null;
 }
 
+// The first two (ODUX-117).
 const firstRun = { commit: "c1974c5a3c26166cc631e322ee692ab7c909f976", date: "2026-11-24" };
+
+// The second two, before the launch (ODUX-215): a Vue app, and a page whose
+// controls are web components. The commit holds the two fixtures and no
+// run of them. It is on the branch of the pull request that added them,
+// which GitHub keeps under the pull request once a squash merge leaves it
+// off master: `git fetch origin pull/<its number>/head`.
+const secondFirstRun = { commit: "495d6f13ce33fe16ad31874e754ad36bd82754d8", date: "2026-12-12" };
 
 export const untunedFixtures: readonly UntunedFixture[] = [
   // The engine now reads a recorded selector from the row with the step's
@@ -37,6 +45,8 @@ export const untunedFixtures: readonly UntunedFixture[] = [
   // actions.
   { fixture: "antd-members", firstRun, tunedBy: "ODUX-173" },
   { fixture: "angular-material-users", firstRun, tunedBy: null },
+  { fixture: "element-plus-deliveries", firstRun: secondFirstRun, tunedBy: null },
+  { fixture: "shoelace-articles", firstRun: secondFirstRun, tunedBy: null },
 ];
 
 /** The fixtures still untuned, which stay out of every total. */

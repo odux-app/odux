@@ -53,11 +53,10 @@ async function translateIt(
   const labelled = Object.entries(relabel ?? {}).flatMap(([step, rewrite]) =>
     rewrite ? [step] : [],
   );
-  const { unchanged } = await page.evaluate(([t, u, s]) => window.dapBench.translatePage(t, u, s), [
-    translation,
-    updateLang,
-    labelled,
-  ] as const);
+  const { unchanged } = await page.evaluate(
+    ([t, u, s, a]) => window.dapBench.translatePage(t, u, s, a),
+    [translation, updateLang, labelled, fixture.declares.labelAttributes ?? []] as const,
+  );
   if (unchanged.length > 0) {
     throw new Error(
       `${fixture.name}'s translation leaves the label of ${unchanged.join(", ")} as it was. ` +

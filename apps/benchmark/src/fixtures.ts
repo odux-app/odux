@@ -94,6 +94,19 @@ export interface PageDeclaration {
    */
   readonly relabel?: Readonly<Record<string, Rewrite | null>>;
   /**
+   * The attributes the page's web components take their wording in, besides
+   * the ones a browser names an element by: Shoelace's `label` on a field or
+   * an icon button, and `content` on a tooltip. A component draws what such
+   * an attribute says inside its shadow root, so a release that rewords one
+   * changes the attribute and what the component drew from it, and so does
+   * a translation. The relabel and translate mutations change both, on a
+   * page that is saved HTML with no component to draw it again. Left out,
+   * `<sl-input label="Title">` would keep its attribute while its label read
+   * Article title, and a selector made of the attribute would still find it,
+   * where in the app it breaks.
+   */
+  readonly labelAttributes?: readonly string[];
+  /**
    * How a release rewords the name of each named section the steps sit in,
    * for the rename-section mutation: a landmark or a dialog with a name,
    * such as the form named Profile, which becomes Your profile. Every

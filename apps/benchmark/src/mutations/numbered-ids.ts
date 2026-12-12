@@ -11,7 +11,7 @@
  */
 
 /** The frameworks whose numbered ids are moved. */
-export type NumberingFramework = "react" | "angular_material";
+export type NumberingFramework = "react" | "angular_material" | "element_plus";
 
 /**
  * React's `useId`, rendered in the browser: `mountId` in react-dom writes
@@ -59,8 +59,37 @@ const ariaDescriber = /^(cdk-describedby-message-.+-\d+-)(\d+)$/;
 const angularMaterial = /^((?:mat|cdk)(?:-[a-z]+)+-)(\d+)(\S*)$/;
 
 /**
+ * Element Plus's, from element-plus 2.14.9. Each component that needs an id
+ * asks `useId` (packages/hooks/use-id), which writes the namespace, `id`, a
+ * prefix and a counter the whole app shares, from 0: `el-id-1385-12`. The
+ * counter goes up by one for each call as components render, so a release
+ * that adds one above moves every later id on, as React's does.
+ *
+ * The prefix is `Math.floor(Math.random() * 10000)`, drawn once as the page
+ * loads. So in a real app every one of these ids is another on the next
+ * visit, release or not: the search field is `el-id-1385-13` now and
+ * `el-id-7251-13` after a reload. Only an app rendered on the server gives
+ * a prefix of its own, so that its ids hydrate. A fixture is one saved load,
+ * so its unchanged page keeps the prefix, which is kind to a recorder that
+ * saved such an id. Here the prefix moves on with the counter, below 10000,
+ * as another load draws another.
+ *
+ * The element the poppers are put in has the prefix alone,
+ * `el-popper-container-1385` (packages/hooks/use-popper-container), and
+ * moves with them. Only the default namespace, `el`, is read, as a whole
+ * token and only where an attribute holds ids: Element Plus numbers classes
+ * too (`el-table_1_column_2`), by a counter of the table's own that no id
+ * holds.
+ */
+const elementPlus = /^(el-id-)(\d+)-(\d+)$/;
+const elementPlusPoppers = /^(el-popper-container-)(\d+)$/;
+
+/** Element Plus draws its prefix below this. */
+const elementPlusPrefixes = 10000;
+
+/**
  * The attributes HTML and ARIA give an element's id in. An Angular Material
- * id is moved only in these; React's, in any attribute.
+ * or Element Plus id is moved only in these; React's, in any attribute.
  */
 export const idAttributes: ReadonlySet<string> = new Set([
   "id",
@@ -84,9 +113,10 @@ export interface Renumbered {
   readonly value: string;
   /**
    * Each id moved, as the framework numbered it before the move: React's
-   * own part (`_r_5_`), and Material's id as its generator wrote it, with no
-   * suffix (`mat-mdc-checkbox-3`). An id in several attributes is named in
-   * each, so the caller counts each once.
+   * own part (`_r_5_`), Material's id as its generator wrote it, with no
+   * suffix (`mat-mdc-checkbox-3`), and Element Plus's whole id
+   * (`el-id-1385-12`). An id in several attributes is named in each, so the
+   * caller counts each once.
    */
   readonly moved: readonly { readonly framework: NumberingFramework; readonly id: string }[];
 }
@@ -105,6 +135,18 @@ export function renumber(attribute: string, value: string, by: number): Renumber
     renumbered = renumbered
       .split(/(\s+)/)
       .map((token) => {
+        const numbered = elementPlus.exec(token);
+        if (numbered) {
+          const [, before = "", prefix = "", count = ""] = numbered;
+          moved.push({ framework: "element_plus", id: token });
+          return `${before}${(Number(prefix) + by) % elementPlusPrefixes}-${Number(count) + by}`;
+        }
+        const poppers = elementPlusPoppers.exec(token);
+        if (poppers) {
+          const [, before = "", prefix = ""] = poppers;
+          moved.push({ framework: "element_plus", id: token });
+          return `${before}${(Number(prefix) + by) % elementPlusPrefixes}`;
+        }
         const described = ariaDescriber.exec(token);
         if (described) {
           const [, before = "", count = ""] = described;

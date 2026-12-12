@@ -81,6 +81,28 @@ describe("the results page", () => {
     );
   });
 
+  // Three are untuned since ODUX-215's two, where the sentence was written
+  // for one or two.
+  it("names every fixture still untuned in one sentence, each in a section of its own", () => {
+    const firstRun = { commit: "c0ffee".padEnd(40, "0"), date: "2026-12-12" };
+    const untuned = ["users", "deliveries", "articles"].map((fixture) => ({
+      fixture,
+      firstRun,
+      tunedBy: null,
+    }));
+    const rows = [
+      ...run.rows,
+      ...untuned.flatMap(({ fixture }) => look(fixture, "identity", "save", "right")),
+    ];
+    const html = renderPage(buildReport({ ...run, rows }, untuned, {}));
+    expect(html.replace(/\s+/g, " ")).toContain(
+      "<code>users</code>, <code>deliveries</code> and <code>articles</code>, which the engine " +
+        "was never tuned on, are shown apart, in none.",
+    );
+    for (const { fixture } of untuned) expect(html).toContain(`<h3><code>${fixture}</code></h3>`);
+    expect(html.match(/Still untuned/g)).toHaveLength(3);
+  });
+
   it("refuses a run whose numbers aren't the engine's or can't be published", () => {
     expect(() => page({ ...run, without: ["text"] })).toThrow(/left text out/);
     // A report is read from disk, so its products are whatever the run held.

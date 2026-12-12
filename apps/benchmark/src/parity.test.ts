@@ -505,6 +505,11 @@ describe("checkParity", () => {
 // it, about 1,120 on CI's runner. Renumbering the ids a framework
 // generates (ODUX-164) loads eight pages once more: on 1 Dec 2026 the Mac
 // took 332 seconds on master and 333 with it, about 1,170 on CI's runner.
+// Two more fixtures the engine was never tuned on (ODUX-215) add 3,598
+// looks: on 12 Dec 2026 the Mac took 329 seconds on master and 383 with
+// them, about 1,350 on CI's runner at that rate, which leaves a quarter of
+// its thirty minutes. The next fixtures need a longer limit, or a run
+// split in two.
 // The same run checks the steps the engine misses that no baseline finds
 // either (miss.ts), the steps flagged on unchanged pages (flagged.ts), the
 // steps shown on another page of their app (wrong-page.ts) and the steps

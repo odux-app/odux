@@ -1,0 +1,101 @@
+/* The page around the components: Shoelace gives none, so this is ours. It
+   lays the examples out as an app does and adds no control. */
+body {
+  margin: 0;
+  font-family: var(--sl-font-sans);
+  font-size: var(--sl-font-size-medium);
+  color: var(--sl-color-neutral-900);
+  background: var(--sl-color-neutral-0);
+}
+.app {
+  display: grid;
+  grid-template-columns: 260px 1fr 320px;
+  grid-template-rows: auto 1fr;
+  height: 100vh;
+}
+.app-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--sl-spacing-large);
+  padding: var(--sl-spacing-small) var(--sl-spacing-large);
+  border-bottom: solid 1px var(--sl-color-neutral-200);
+}
+.app-header .app-name {
+  font-weight: var(--sl-font-weight-semibold);
+}
+.app-header sl-input {
+  flex: 1;
+  max-width: 420px;
+}
+.app-header sl-dropdown {
+  margin-left: auto;
+}
+.app-nav {
+  padding: var(--sl-spacing-medium);
+  border-right: solid 1px var(--sl-color-neutral-200);
+  overflow: auto;
+}
+.app-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-medium);
+  padding: var(--sl-spacing-medium) var(--sl-spacing-large);
+  overflow: auto;
+}
+.app-main .fields {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--sl-spacing-medium);
+}
+.app-main .actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.app-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sl-spacing-medium);
+  padding: var(--sl-spacing-medium);
+  border-left: solid 1px var(--sl-color-neutral-200);
+  overflow: auto;
+}
+.app-side h2 {
+  margin: 0;
+  font-size: var(--sl-font-size-medium);
+  font-weight: var(--sl-font-weight-semibold);
+}
+
+/* From the examples themselves, as their docs pages write them. */
+
+/* button-group.md, Toolbar Example */
+.button-group-toolbar sl-button-group:not(:last-of-type) {
+  margin-right: var(--sl-spacing-x-small);
+}
+
+/* card.md, Card with Header */
+.card-header {
+  max-width: 300px;
+}
+.card-header [slot="header"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-header h3 {
+  margin: 0;
+}
+.card-header sl-icon-button {
+  font-size: var(--sl-font-size-medium);
+}
+
+/* card.md, Card with Footer */
+.card-footer {
+  max-width: 300px;
+}
+.card-footer [slot="footer"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

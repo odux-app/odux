@@ -46,12 +46,13 @@ export function rewordStep(
 ): PlannedChange {
   const { step } = captured;
   const { from, to, restyle = [], lookalikes } = rewrite;
-  const apply: PlannedChange["apply"] = async ({ page }): Promise<Relabel> => {
-    await page.evaluate(([s, change, others]) => window.dapBench.rewordLabel(s, change, others), [
-      step,
-      { from, to },
-      lookalikes,
-    ] as const);
+  const apply: PlannedChange["apply"] = async ({ page, fixture }): Promise<Relabel> => {
+    // A page of web components says which attributes they are worded in.
+    await page.evaluate(
+      ([s, change, others, attributes]) =>
+        window.dapBench.rewordLabel(s, change, others, attributes),
+      [step, { from, to }, lookalikes, fixture.declares.labelAttributes ?? []] as const,
+    );
     if (restyled) {
       await page.evaluate(([s, swaps, others]) => window.dapBench.swapClasses(s, swaps, others), [
         step,

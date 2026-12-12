@@ -81,3 +81,34 @@ describe("Angular Material's id generator", () => {
     expect(moved("id", "checkbox-3")).toBe("checkbox-3");
   });
 });
+
+describe("Element Plus's useId", () => {
+  it("moves the counter and the prefix a page load draws, as on the deliveries' search field", () => {
+    expect(renumber("id", "el-id-1385-13", 3)).toEqual({
+      value: "el-id-1388-16",
+      moved: [{ framework: "element_plus", id: "el-id-1385-13" }],
+    });
+    expect(moved("for", "el-id-1385-12")).toBe("el-id-1388-15");
+    expect(moved("aria-controls", "el-id-1385-5")).toBe("el-id-1388-8");
+  });
+
+  it("keeps the prefix below 10000, as the draw does", () => {
+    expect(moved("id", "el-id-9998-0")).toBe("el-id-1-3");
+  });
+
+  it("moves the prefix on the element the poppers are put in", () => {
+    expect(renumber("id", "el-popper-container-1385", 3)).toEqual({
+      value: "el-popper-container-1388",
+      moved: [{ framework: "element_plus", id: "el-popper-container-1385" }],
+    });
+  });
+
+  it("leaves the classes a table numbers its columns in, and an id a person wrote", () => {
+    expect(renumber("class", "el-table_1_column_2", 3)).toEqual({
+      value: "el-table_1_column_2",
+      moved: [],
+    });
+    expect(moved("id", "el-id-form")).toBe("el-id-form");
+    expect(moved("id", "delivery-12")).toBe("delivery-12");
+  });
+});

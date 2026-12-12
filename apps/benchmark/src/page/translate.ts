@@ -36,11 +36,17 @@ export interface Translated {
  *
  * `steps` are the steps whose label the translation must change, which the
  * caller checks against what comes back.
+ *
+ * `labelAttributes` are the attributes the page's web components take
+ * their wording in, as its page.ts declares them. An app passes each the
+ * translated text, and the component draws it in its shadow root, so both
+ * the attribute and what was drawn from it are translated here.
  */
 export function translatePage(
   { lang, text }: Translation,
   updateLang: boolean,
   steps: readonly string[],
+  labelAttributes: readonly string[] = [],
 ): Translated {
   const before = new Map(steps.map((step) => [step, readLabel(stepElement(step))]));
   const translations = new Map(Object.entries(text));
@@ -71,7 +77,11 @@ export function translatePage(
       node.data = `${lead}${to}${trail}`;
     }
     for (const element of Array.from(root.querySelectorAll("*"))) {
-      const names = isButtonInput(element) ? [...namingAttributes, "value"] : namingAttributes;
+      const names = [
+        ...namingAttributes,
+        ...labelAttributes,
+        ...(isButtonInput(element) ? ["value"] : []),
+      ];
       for (const name of names) {
         const value = element.getAttribute(name);
         const to = value === null ? undefined : translated(value, element);

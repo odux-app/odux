@@ -17,8 +17,9 @@
 //   own declarations checked too, so a declaration that fails to resolve is
 //   an error and not a silent `any`.
 //
-// It also holds two lines the release depends on: which workspaces can be
-// published at all, and that one never goes out without a licence.
+// It also holds what the release depends on: which workspaces can be
+// published at all, and that one never goes out without the repo's licence
+// and the address of its code in the public copy of this repo.
 import { execFileSync } from "node:child_process";
 import {
   existsSync,
@@ -31,7 +32,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import ts from "typescript";
 
 interface PublishedEntry {
@@ -44,6 +45,8 @@ interface Manifest {
   version: string;
   private?: boolean;
   license?: string;
+  homepage?: string;
+  repository?: { type?: string; url?: string; directory?: string };
   exports?: Record<string, string>;
   publishConfig?: { exports?: Record<string, PublishedEntry> };
   dependencies?: Record<string, string>;
@@ -65,6 +68,38 @@ const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"
 const run = (command: string, args: string[], cwd: string) =>
   execFileSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** The read-only public copy of this repo, where a published package's code can be read. */
+const publicRepo = "https://github.com/odux-app/odux";
+
+/**
+ * What is wrong with the LICENSE a package's tarball holds, or undefined.
+ * The Business Source License forbids any change to its text, so each
+ * package's file is the repo's own LICENSE with one parameter of its own:
+ * the Licensed Work, which names the package. A copy that drifted from the
+ * repo's, or one copied from another package, would publish terms nobody
+ * chose.
+ */
+function licenceProblem(name: string, text: string): string | undefined {
+  const parts = (licence: string) => {
+    const from = licence.indexOf("\nLicensed Work:");
+    const to = licence.indexOf("\nAdditional Use Grant:");
+    if (from === -1 || to < from) return undefined;
+    return { rest: licence.slice(0, from) + licence.slice(to), work: licence.slice(from, to) };
+  };
+  const ours = parts(readFileSync(join(root, "LICENSE"), "utf8"));
+  const theirs = parts(text);
+  if (ours === undefined || theirs === undefined) {
+    return `${name}: its LICENSE or the repo's has no Licensed Work parameter.`;
+  }
+  if (theirs.rest !== ours.rest) {
+    return `${name}: its LICENSE differs from the repo's outside the Licensed Work.`;
+  }
+  if (!theirs.work.includes(` ${name},`)) {
+    return `${name}: its LICENSE names another Licensed Work:${theirs.work}`;
+  }
+  return undefined;
+}
 
 const problems: string[] = [];
 
@@ -152,7 +187,10 @@ try {
 
     // While a package is private, pnpm and Changesets refuse to publish it.
     // Once that line goes, it needs a licence: without one, nobody may use
-    // what we publish.
+    // what we publish. And it says where its code is, in the public copy of
+    // this repo: npm links there from the package's page, and npm's trusted
+    // publishing accepts a release only where `repository.url` matches the
+    // repo it was built in (its docs, read 12 Dec 2026).
     if (!manifest.private) {
       if (manifest.license === undefined) {
         problems.push(`${name}: it is not private and its package.json names no "license".`);
@@ -160,11 +198,27 @@ try {
       if (!files.includes("package/LICENSE")) {
         problems.push(`${name}: it is not private and its tarball has no LICENSE file.`);
       }
+      const directory = relative(realpathSync(root), realpathSync(dir));
+      const repository = { type: "git", url: `git+${publicRepo}.git`, directory };
+      if (!same(manifest.repository, repository)) {
+        problems.push(
+          `${name}: "repository" must be ${JSON.stringify(repository)}, the public copy of this ` +
+            `repo. It is ${JSON.stringify(manifest.repository)}.`,
+        );
+      }
+      const homepage = `${publicRepo}/tree/master/${directory}#readme`;
+      if (manifest.homepage !== homepage) {
+        problems.push(`${name}: "homepage" must be ${homepage}. It is ${manifest.homepage}.`);
+      }
     }
 
     const installed = join(project, "node_modules", name);
     mkdirSync(installed, { recursive: true });
     run("tar", ["-xzf", tarball, "-C", installed, "--strip-components=1"], project);
+    if (!manifest.private && existsSync(join(installed, "LICENSE"))) {
+      const problem = licenceProblem(name, readFileSync(join(installed, "LICENSE"), "utf8"));
+      if (problem !== undefined) problems.push(problem);
+    }
 
     // Its dependencies, as npm would install them beside it. One of ours is
     // the tarball this loop unpacks. pnpm writes the exact version in place

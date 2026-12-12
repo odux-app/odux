@@ -1,8 +1,14 @@
 {
   "name": "@odux/flow-schema",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "The cross-platform contract for flows, steps and element fingerprints.",
+  "license": "BUSL-1.1",
+  "homepage": "https://github.com/odux-app/odux/tree/master/packages/flow-schema#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/odux-app/odux.git",
+    "directory": "packages/flow-schema"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -10,7 +16,8 @@
     "./values": "./src/values.ts"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "publishConfig": {
     "exports": {

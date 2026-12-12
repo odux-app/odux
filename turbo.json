@@ -77,7 +77,9 @@
     // to refuse one that could be published by mistake, and
     // .changeset/config.json, which names the published packages: those are
     // the ones in `dependsOn`, and ci-plan.test.ts fails when the two lists
-    // differ. CI runs `pnpm check:packages` itself when this is affected.
+    // differ. It reads the repo's LICENSE too, which each published package's
+    // own must match outside its Licensed Work. CI runs `pnpm check:packages`
+    // itself when this is affected.
     "//#check:packages": {
       "dependsOn": [
         "@odux/flow-schema#transit",
@@ -87,6 +89,7 @@
       "inputs": [
         "scripts/check-packages.ts",
         ".changeset/config.json",
+        "LICENSE",
         "apps/*/package.json",
         "packages/*/package.json"
       ],

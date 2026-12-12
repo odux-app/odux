@@ -1,15 +1,22 @@
 {
   "name": "@odux/engine-web",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "The DOM side of element resolution: reads signals from the page for engine-core to score.",
+  "license": "BUSL-1.1",
+  "homepage": "https://github.com/odux-app/odux/tree/master/packages/engine-web#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/odux-app/odux.git",
+    "directory": "packages/engine-web"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "publishConfig": {
     "exports": {

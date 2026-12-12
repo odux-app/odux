@@ -103,7 +103,7 @@ So every outcome says what it is: `exact`, `healed` with the signals that drifte
 | `@odux/engine-core` | The scoring, the checks and the outcomes. It reads no DOM, so a mobile SDK can give it candidates of its own |
 | `@odux/engine-web` | The DOM side: capture, the candidates on a page, and `anchor`, which keeps a step on its element as the page changes |
 
-They aren't on npm yet. Once they are:
+They are on npm, and each has a page of its own there. `@odux/engine-web` brings the other two:
 
 ```
 npm install @odux/engine-web

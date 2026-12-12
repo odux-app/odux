@@ -1,15 +1,22 @@
 {
   "name": "@odux/engine-core",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Platform-agnostic element resolution: scores candidates against a fingerprint, and when no winner is clear follows the selector recorded at capture, flagged for the author, or abstains.",
+  "license": "BUSL-1.1",
+  "homepage": "https://github.com/odux-app/odux/tree/master/packages/engine-core#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/odux-app/odux.git",
+    "directory": "packages/engine-core"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "publishConfig": {
     "exports": {

@@ -1,0 +1,9 @@
+# @odux/flow-schema
+
+## 0.1.0
+
+First release.
+
+- **`Flow`, `Step` and `Fingerprint`**, as Zod schemas with a TypeScript type of the same name each. A step is a tooltip, a modal or a beacon. `schemaVersion` is 1.
+- **`@odux/flow-schema/values`** holds every enum value and literal a flow can contain, as plain constants, and imports nothing.
+- Three fields are deprecated from the start: `Signals.excludedRoutes`, `Signals.routeSample` and `Fingerprint.alikeTwins`. Capture writes none of them and the engine reads none. They are in the schema so that fingerprints captured before this release still parse.

@@ -206,6 +206,14 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     expect: { runs: none, checkPackages: true, browsers: [] },
   },
   {
+    // The check holds each published package's LICENSE to this one, so a
+    // change to its terms that leaves a package's copy behind fails before
+    // it merges, and not at the next release.
+    change: "the repo's licence, which each published package's own must match",
+    files: ["LICENSE"],
+    expect: { runs: none, checkPackages: true, browsers: [] },
+  },
+  {
     change: "files no check reads",
     files: [
       "CLAUDE.md",
@@ -213,7 +221,6 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
       "scripts/ci-plan.test.ts",
       ".husky/pre-commit",
       ".vscode/settings.json",
-      "LICENSE",
       // Read only by what always runs: Prettier, the root's tsc and the PR
       // message check.
       ".prettierignore",

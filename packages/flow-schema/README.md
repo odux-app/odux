@@ -1,0 +1,45 @@
+# @odux/flow-schema
+
+The types of a product tour as odux stores it: a flow, its steps, and the fingerprint each step finds its element by.
+
+They are [Zod](https://zod.dev/) schemas, each with a TypeScript type of the same name. The odux engine reads fingerprints of this shape: [`@odux/engine-web`](https://www.npmjs.com/package/@odux/engine-web) captures and resolves them on a web page, and [`@odux/engine-core`](https://www.npmjs.com/package/@odux/engine-core) scores them.
+
+## Install
+
+```
+npm install @odux/flow-schema
+```
+
+## Use
+
+```ts
+import { Flow, type Fingerprint } from "@odux/flow-schema";
+
+// Check a flow before storing it:
+const flow = Flow.parse(JSON.parse(text));
+
+// A tooltip or a beacon points at an element by its fingerprint. A modal has none.
+for (const step of flow.steps) {
+  if (step.type !== "modal") {
+    const fingerprint: Fingerprint = step.target;
+  }
+}
+```
+
+- **`Flow`, `Step` and `Fingerprint`** are the schemas, and the types of the same names are what they parse to. A step is a tooltip, a modal or a beacon.
+- **`@odux/flow-schema/values`** holds every enum value and literal a flow can contain, as plain constants. It imports nothing, so code that runs on an end user's page can check a value without loading Zod.
+- **Old clients never break on new flows.** A client ignores fields it doesn't know, so a new optional field is safe. Anything an old client can't safely ignore raises `schemaVersion`, and a client refuses a flow that needs a newer one than it knows.
+
+The same types as a JSON Schema, for code that isn't TypeScript, are in [the repository](https://github.com/odux-app/odux/blob/master/packages/flow-schema/flow.schema.json).
+
+## Versions
+
+The three `@odux` engine packages share one version number, and each depends on the exact version of the others, so they are always used as the set they were tested as. While they are at 0.x, a breaking change comes as a minor version, and the changelog says what breaks and what to change.
+
+## Licence
+
+Source-available under the Business Source License 1.1. It is not open source.
+
+You may read, change and run this package for anything but production: development, staging, tests, and rerunning the benchmark. Production is an app that real users use. That needs a commercial licence, which comes with an odux subscription: see [odux.app](https://odux.app/).
+
+Each version becomes Apache-2.0 four years after its release. The licence's text is in `LICENSE`.

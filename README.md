@@ -6,6 +6,8 @@ A product tour points at elements in someone else's app. When that app ships a r
 
 It isn't finished. The engine and the benchmark are built. The tour player, the authoring extension and the health view that alerts an author when a step breaks are not.
 
+[odux][site] is the product tour tool this engine is built for.
+
 ## What the benchmark shows
 
 `apps/benchmark` takes 16 apps built from UI libraries' own demos and records every step of a tour on each, with our engine and with six baselines. Then it changes each page the way releases and data change real apps, and looks for every step again. The baselines are the CSS selector, absolute XPath and nth-child path that a simple recorder saves, and the locators that Playwright's code generator, Selenium IDE's recorder and Cypress's selector library record.
@@ -161,6 +163,7 @@ This repository is a read-only copy of the public parts of our own, which CI wri
 
 The packages and the benchmark are source-available under the Business Source License 1.1. You may read, change and run them for anything but production: rerunning the benchmark, or trying the engine in development, staging or a test. Using them in an app that real users use needs a commercial licence, which comes with an odux subscription. Each version becomes Apache-2.0 four years after its release. The licence is in `LICENSE`. Code by others in the repository, such as the files in each `vendor` folder, keeps its own licence, which sits beside it.
 
+[site]: https://odux.app/?utm_source=readme
 [page]: https://benchmark.odux.app/
 [everyone]: https://benchmark.odux.app/#everyone
 [another_customer]: https://benchmark.odux.app/#another_customer

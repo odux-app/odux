@@ -59,6 +59,19 @@ describe("the results page", () => {
     expect(page({ ...run, seed: 2 })).toContain("pnpm --filter @odux/benchmark bench --seed 2");
   });
 
+  // The page has no script, so the tag on this link is the only way a reader
+  // of the benchmark is ever counted: as a visit to the landing page that
+  // came from here (ODUX-226).
+  it("links to the landing page in its header, tagged as coming from here, and to no other site", () => {
+    const html = page(run);
+    const header = html.slice(html.indexOf("<header>"), html.indexOf("</header>"));
+    expect(header).toContain(
+      '<a href="https://odux.app/?utm_source=results-page">odux</a> is the product tour tool this engine is built for.',
+    );
+    const sites = [...html.matchAll(/href="(https?:[^"]*)"/g)].map(([, href]) => href);
+    expect(sites).toEqual(["https://odux.app/?utm_source=results-page"]);
+  });
+
   it("says when the run had changes no checkout has", () => {
     const html = page({ ...run, commit: { ...commit, uncommitted: true } });
     expect(html).toContain("changes the commit doesn't have");

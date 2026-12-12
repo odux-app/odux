@@ -31,6 +31,15 @@ export function unpublishable({ run }: Report): string[] {
 }
 
 /**
+ * The landing page, with a tag that says the visitor came from here
+ * (ODUX-226). The results page had no link out, so a reader who wanted the
+ * product had nothing to click. The landing page counts a visit with the tag
+ * of the link the visitor followed, which is the only way a reader of this
+ * page is ever counted: it has no script, and gets none for this.
+ */
+export const landingPage = "https://odux.app/?utm_source=results-page";
+
+/**
  * What a page made from a run with uncommitted changes says under its lede.
  * The deploy looks for it (deployable.ts): no checkout reproduces such a
  * page, so it never goes live.
@@ -77,6 +86,7 @@ function page(report: Report): Html {
           the way releases and data change real ones, and counts what our engine does after each
           change, beside six other ways of finding an element.
         </p>
+        <p><a href="${landingPage}">odux</a> is the product tour tool this engine is built for.</p>
         ${commit?.uncommitted ? uncommittedBanner : null}
         <dl class="run">
           <dt>Commit</dt>

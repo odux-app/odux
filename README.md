@@ -10,25 +10,25 @@ It isn't finished. The engine and the benchmark are built. The tour player, the 
 
 `apps/benchmark` takes 14 apps built from UI libraries' own demos and records every step of a tour on each, with our engine and with six baselines. Then it changes each page the way releases and data change real apps, and looks for every step again. The baselines are the CSS selector, absolute XPath and nth-child path that a simple recorder saves, and the locators that Playwright's code generator, Selenium IDE's recorder and Cypress's selector library record.
 
-Every count is of looks: one step looked for on one page after one change. No rate is averaged across kinds of change, since how many looks each kind makes is ours to choose. The figures below are seed 1 on the 13 apps the engine was tuned on. Seed 2 gives our engine the same counts, and moves the baselines' by up to 56 looks, all under the wrapper changes, since the seed picks which wrapper goes where.
+Every count is of looks: one step looked for on one page after one change. No rate is averaged across kinds of change, since how many looks each kind makes is ours to choose. The figures below are seed 1 on the 13 apps the engine was tuned on. Seed 2 gives our engine the same counts, and moves the baselines' by up to 56 looks: under the wrapper changes, since the seed picks how deep a wrapper goes and where a moved element lands, and by up to 4 looks where generated ids are renumbered, since it picks how far they move.
 
 **The unchanged page, and the changes every end user sees** ([table][everyone]): a reworded label, a removed control, rebuilt class names, a wrapper or a moved element, part of the page moved into a shadow root, the page translated, another user signed in.
 
 | | Right | Wrong element | Nothing | Wrong element where the step's is gone |
 | --- | ---: | ---: | ---: | ---: |
-| Our engine | 14,160, 372 of them flagged | 0 | 0 | 0 |
-| CSS selector | 13,248 | 102 | 810 | 43 |
-| Absolute XPath | 12,366 | 283 | 1,511 | 47 |
-| nth-child path | 12,417 | 158 | 1,585 | 44 |
-| Playwright | 13,697 | 43 | 420 | 8 |
-| Selenium IDE | 13,263 | 117 | 780 | 23 |
-| Cypress | 13,149 | 166 | 845 | 21 |
+| Our engine | 14,249, 372 of them flagged | 0 | 0 | 0 |
+| CSS selector | 13,327 | 106 | 816 | 43 |
+| Absolute XPath | 12,455 | 283 | 1,511 | 47 |
+| nth-child path | 12,506 | 158 | 1,585 | 44 |
+| Playwright | 13,784 | 45 | 420 | 8 |
+| Selenium IDE | 13,338 | 121 | 790 | 23 |
+| Cypress | 13,220 | 170 | 859 | 21 |
 
-Of 14,160 looks with the step's element on the page, and 159 where it is gone:
+Of 14,249 looks with the step's element on the page, and 159 where it is gone:
 
 - **Whatever a baseline finds, ours finds.** On every look each of the six is right on, ours is right too.
-- **Where a baseline fails on an element still on the page, ours finds it.** All 463 of Playwright's misses, and all of each other baseline's, up to the XPath's 1,794.
-- **Ours points at the wrong element on none of these looks.** Each baseline does on 51 to 330 of them, and nothing in a selector knows it did.
+- **Where a baseline fails on an element still on the page, ours finds it.** All 465 of Playwright's misses, and all of each other baseline's, up to the XPath's 1,794.
+- **Ours points at the wrong element on none of these looks.** Each baseline does on 53 to 330 of them, and nothing in a selector knows it did.
 
 A flagged step still shows, and asks its author to confirm the element: our engine didn't find it on its own evidence and followed a selector it recorded, as a selector-based tool would. The 372 are a label reworded (93), reworded and wrapped in one release (63), the page translated (196), and a named section renamed (17), plus 3 more steps on pages where a control was removed.
 
@@ -36,14 +36,14 @@ A flagged step still shows, and asks its author to confirm the element: our engi
 
 **The author's own records changed** ([table][own_records]): moved, edited, removed or added after the step was recorded, a page only the author's account has. Of 2,481 looks with the step's element on the page, ours shows all, 6 of them flagged, where each baseline shows a wrong element on 89 to 240. Of 69 looks where the step's record is gone, ours shows another element on 28, each flagged, and each baseline on 25 to 62, silently.
 
-**Apps the engine was never tuned on** ([section][untuned]). Two apps were built after every rule had been measured, with their steps picked before any run, and their first numbers recorded as they came out. On Angular Material's user admin, ours shows all 1,261 looks with the element on the page, 38 of them flagged, and another element on 2 of the 15 where it is gone, both flagged. On Ant Design's member list, the first run showed nothing on 2 looks that Cypress found, and a wrong element with no flag on 2 that Playwright got right. Two rules changed because of it, so it counts as tuned and is in the figures above: the engine reads the recorded CSS selector from the row with the step's record key, and never counts a remembered lookalike among a step's twins.
+**Apps the engine was never tuned on** ([section][untuned]). Two apps were built after every rule had been measured, with their steps picked before any run, and their first numbers recorded as they came out. On Angular Material's user admin, ours shows all 1,283 looks with the element on the page, 38 of them flagged, and another element on 2 of the 15 where it is gone, both flagged. On Ant Design's member list, the first run showed nothing on 2 looks that Cypress found, and a wrong element with no flag on 2 that Playwright got right. Two rules changed because of it, so it counts as tuned and is in the figures above: the engine reads the recorded CSS selector from the row with the step's record key, and never counts a remembered lookalike among a step's twins.
 
 Every look our engine gets wrong is listed on [the results page][lists], with every table and how to reproduce it. CI fails a commit on any look that isn't on those lists.
 
 ### What it costs, and where it doesn't win
 
 - **A reworded label against a removed control** ([table][paired]). A selector can't tell a renamed Save from another button that took Save's slot, and neither can our engine, unless it remembered that button at capture. On 141 reworded labels, ours shows all 141, 92 of them flagged. The XPath and the nth-child path show all 141 too, without asking anyone. But on 146 removed controls they show another element on 42 and 39, where ours shows nothing on every one. Where a removed step's slot is taken by an element ours didn't remember, such as an icon button with an identical twin, or one whose icon it can't read, ours follows the selector there, flagged. No removal in the benchmark comes to that.
-- **Flags where a selector asks nothing** ([table][finds]). Ours is right wherever a baseline is, but on some of those looks only flagged: 82 of the 13,697 Playwright is right on in the first group, and 328 of the CSS selector's 13,248.
+- **Flags where a selector asks nothing** ([table][finds]). Ours is right wherever a baseline is, but on some of those looks only flagged: 82 of the 13,784 Playwright is right on in the first group, and 328 of the CSS selector's 13,327.
 - **A language switch is a tie with a selector, not a win** ([kind by kind][everyone]). With the page translated into German, its `lang` attribute updated or left as it was, ours shows all 286 looks, 196 of them flagged. Playwright's locator, which reads the label, finds nothing on 234 of them, and Selenium IDE's on 42. A CSS selector doesn't read labels, so the three recorder selectors and Cypress find all 286, as ours does.
 - **Shadow DOM** ([table][class-shadow-dom]). With part of the page moved into an open shadow root, as a team does that makes it a web component, ours shows all 3,155 looks, none flagged. The selectors that stop at a shadow root fail on 565 to 621 of them. Playwright's locator reads into open shadow roots as ours does, and still fails on 48, 30 of them on a wrong element: its `nth=` locators count in another order once part of the page is in a shadow root.
 - **A record replaced by a new one in its place** ([table][records]). Where a step sits on one of many identical rows, such as Approve on every card, ours tells its row by the record. Once that record is replaced by a new one in the same place, ours shows the step on the new record, flagged, on all 16 such looks, where each baseline shows it there silently on 10 to 16. So a guide meant for any row is flagged each time its record leaves the list.
@@ -62,7 +62,7 @@ pnpm install
 pnpm bench
 ```
 
-The first run downloads Chromium for Playwright. A run takes a few minutes and prints every table. It writes the results and their report to `apps/benchmark/results`, and `pnpm --filter @odux/benchmark site` renders the report as [the results page][page], in `apps/benchmark/dist/site`. The seed picks which wrappers, labels and records each change uses: `pnpm --filter @odux/benchmark bench --seed 2`.
+The first run downloads Chromium for Playwright. A run takes a few minutes and prints every table. It writes the results and their report to `apps/benchmark/results`, and `pnpm --filter @odux/benchmark site` renders the report as [the results page][page], in `apps/benchmark/dist/site`. The seed picks how deep each wrapper goes and where a moved element lands, the class names a rebuild writes, and how far generated ids move: `pnpm --filter @odux/benchmark bench --seed 2`.
 
 To see why the engine showed a step, showed it flagged or showed nothing, `pnpm bench:explain <fixture> [step]` prints the points each signal gave the closest candidates, and how far the best one was from the evidence floor and the margin. `--mutation "remove (export)"` explains it after a change, named as `pnpm bench` names it.
 

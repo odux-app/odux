@@ -110,13 +110,13 @@ npm install @odux/engine-web
 ```
 
 ```ts
-import { anchor, captureFingerprint } from "@odux/engine-web";
+import { anchor, captureFingerprint, type Anchoring } from "@odux/engine-web";
 
 // In the authoring tool, on the element the author picked:
 const fingerprint = captureFingerprint(element);
 
 // On the end user's page, while the step is showing:
-const anchoring = anchor(fingerprint, document, (outcome) => {
+const render = (outcome: Anchoring["outcome"]) => {
   if (outcome.status === "resolved") {
     // outcome.followed is set where the author should confirm the element.
     showTooltip(outcome.match.candidate.handle);
@@ -124,13 +124,16 @@ const anchoring = anchor(fingerprint, document, (outcome) => {
     // outcome.reason says why: too_weak, ambiguous, name_mismatch, ...
     hideTooltip();
   }
-});
+};
+// anchor returns the first outcome, and calls render with each one after it.
+const anchoring = anchor(fingerprint, document, render);
+render(anchoring.outcome);
 
 // When the step ends:
 anchoring.stop();
 ```
 
-`anchor` keeps the outcome current as the page re-renders. A step whose element isn't there after 10 seconds reports `timed_out`, and is still found if its element comes. What a page loads for this, `anchor` with `engine-core`, is held under 26 kB minified and gzipped by CI, and `pnpm size` prints it. Capture runs only where the author picks elements, so a page never loads it.
+`anchor` returns the first outcome and keeps it current as the page re-renders, calling back with each new one. A step whose element isn't there after 10 seconds reports `timed_out`, and is still found if its element comes. What a page loads for this, `anchor` with `engine-core`, is held under 26 kB minified and gzipped by CI, and `pnpm size` prints it. Capture runs only where the author picks elements, so a page never loads it.
 
 ## What an app's developer can add
 

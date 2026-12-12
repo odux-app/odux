@@ -15,13 +15,13 @@ npm install @odux/engine-web
 ## Use
 
 ```ts
-import { anchor, captureFingerprint } from "@odux/engine-web";
+import { anchor, captureFingerprint, type Anchoring } from "@odux/engine-web";
 
 // In the authoring tool, on the element the author picked:
 const fingerprint = captureFingerprint(element);
 
 // On the end user's page, while the step is showing:
-const anchoring = anchor(fingerprint, document, (outcome) => {
+const render = (outcome: Anchoring["outcome"]) => {
   if (outcome.status === "resolved") {
     // outcome.followed is set where the author should confirm the element.
     showTooltip(outcome.match.candidate.handle);
@@ -29,14 +29,17 @@ const anchoring = anchor(fingerprint, document, (outcome) => {
     // outcome.reason says why: too_weak, ambiguous, name_mismatch, ...
     hideTooltip();
   }
-});
+};
+// anchor returns the first outcome, and calls render with each one after it.
+const anchoring = anchor(fingerprint, document, render);
+render(anchoring.outcome);
 
 // When the step ends:
 anchoring.stop();
 ```
 
 - **`captureFingerprint(element)`** returns a fingerprint, which is plain JSON: store it with the step. It runs where the author picks elements, so an end user's page never loads it.
-- **`anchor(fingerprint, document, onChange)`** resolves the fingerprint and keeps the outcome current as the page changes. `onChange` gets each new outcome: another element, flagged or not, or a reason to show nothing. A step whose element isn't there after 10 seconds reports `timed_out`, and is still found if its element comes.
+- **`anchor(fingerprint, document, onChange)`** resolves the fingerprint and keeps the outcome current as the page changes. What it returns holds the first outcome, as `outcome`, and `onChange` gets each one after it: another element, flagged or not, or a reason to show nothing. A step whose element isn't there after 10 seconds reports `timed_out`, and is still found if its element comes.
 - **Every outcome says what it is.** `exact`, `healed` with the signals that drifted, flagged (`followed`) with the check that failed, or abstained with its reason. It never returns `null` and never throws for an element it can't find.
 
 What a page loads for `anchor`, with `@odux/engine-core` bundled in, is under 26 kB minified and gzipped.

@@ -1,7 +1,7 @@
 // Checks the packages that are published to npm, as a customer gets them.
 // `pnpm check:packages` runs it, CI on every PR that changes what it reads
-// (turbo.json) and on master after each merge, and `pnpm release` before it
-// publishes.
+// (turbo.json) and on master after each merge, and the release workflow
+// (.github/workflows/release.yml) before and after it publishes.
 //
 // In the repo every workspace reads these packages from `src` (the `exports`
 // in each package.json), so the tests never touch what npm gets: `dist`,
@@ -20,13 +20,24 @@
 // It also holds what the release depends on: which workspaces can be
 // published at all, and that one never goes out without the repo's licence
 // and the address of its code in the public copy of this repo.
+//
+// Two options, for the release (ODUX-230):
+// - `--keep <folder>` keeps the tarballs it checked there, named so that
+//   their order is the order to publish them in, each package after the ones
+//   it depends on. The release publishes those files, so what goes to npm is
+//   exactly what was checked.
+// - `--from-npm` checks npm's tarballs of the versions in the repo in place
+//   of packing them: after a release, that what npm serves is what was
+//   checked, installs from outside the repo and imports with every export.
 import { execFileSync } from "node:child_process";
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   realpathSync,
+  renameSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -68,6 +79,14 @@ const readJson = (file: string): unknown => JSON.parse(readFileSync(file, "utf8"
 const run = (command: string, args: string[], cwd: string) =>
   execFileSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+const args = process.argv.slice(2);
+const keepIndex = args.indexOf("--keep");
+const keep = keepIndex === -1 ? undefined : args[keepIndex + 1];
+const fromNpm = args.includes("--from-npm");
+if ((keepIndex !== -1 && keep === undefined) || (keep !== undefined && fromNpm)) {
+  throw new Error("Usage: node scripts/check-packages.ts [--keep <folder> | --from-npm]");
+}
 
 /** The read-only public copy of this repo, where a published package's code can be read. */
 const publicRepo = "https://github.com/odux-app/odux";
@@ -164,9 +183,29 @@ try {
       );
     }
 
-    // `prepack` builds dist first, so this is always a fresh build.
+    // `prepack` builds dist first, so this is always a fresh build. From
+    // npm, the tarball is the one npm serves for this version.
     const tarball = join(project, `${published.indexOf(name)}.tgz`);
-    run("pnpm", ["pack", "--out", tarball], dir);
+    if (fromNpm) {
+      const fetched = JSON.parse(
+        run(
+          "npm",
+          ["pack", `${name}@${manifest.version}`, "--json", "--pack-destination", project],
+          project,
+        ),
+      ) as { filename: string }[];
+      const filename = fetched[0]?.filename;
+      if (filename === undefined)
+        throw new Error(`npm pack ${name}@${manifest.version} named no file.`);
+      renameSync(join(project, filename), tarball);
+    } else {
+      run("pnpm", ["pack", "--out", tarball], dir);
+    }
+    if (keep !== undefined) {
+      mkdirSync(keep, { recursive: true });
+      const file = `${String(published.indexOf(name) + 1)}-${name.replace(/^@/, "").replace("/", "-")}-${manifest.version}.tgz`;
+      copyFileSync(tarball, join(keep, file));
+    }
     const files = run("tar", ["-tzf", tarball], project).trim().split("\n");
 
     const strays = files.filter(
@@ -300,6 +339,7 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `${published.join(", ")}: each packs, imports in Node with the exports of its source, ` +
-    `and type-checks from outside the repo (${entryPoints.length} entry points).`,
+  `${published.join(", ")}: each ${fromNpm ? "downloads from npm" : "packs"}, imports in Node with the exports of its source, ` +
+    `and type-checks from outside the repo (${entryPoints.length} entry points).` +
+    (keep === undefined ? "" : ` The tarballs are in ${keep}.`),
 );

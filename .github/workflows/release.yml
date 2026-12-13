@@ -1,0 +1,209 @@
+# Publishes the engine packages to npm, from the public copy of this repo,
+# once CI has passed there on master (ODUX-230). Nothing else publishes them,
+# and nobody publishes from a machine.
+#
+# It publishes each package whose version npm doesn't have yet, and nothing
+# otherwise. So most commits publish nothing, and the merge of a version PR,
+# the one `pnpm version-packages` makes, is the go-ahead: it raises the three
+# versions. A second run on the same commit finds them on npm and publishes
+# nothing.
+#
+# Why the public repo. npm's trusted publishing lets one named workflow in one
+# named repo publish with no stored token, and npm accepts a release only from
+# the repo a package's `repository.url` names, which is the public copy
+# (scripts/check-packages.ts checks that). From a public repo npm also records
+# where each release was built (provenance) on the package's page. This file
+# is copied there with the rest (scripts/public-copy.ts), and in this repo it
+# does nothing, by the condition on the job.
+#
+# Why it starts on the push and then waits for CI. A failed or cancelled CI
+# run must publish nothing, as a failed run deploys nothing here. Starting on
+# CI's completion (workflow_run) would say that more simply, but npm's page on
+# trusted publishing shows a release started by a push and says nothing of
+# workflow_run, and a release can't be tried without publishing a version
+# that can never be changed. So it starts the way npm shows, and the first
+# step waits for CI's run on the same commit.
+#
+# Why pnpm packs and npm publishes. npm's page names the npm CLI, 11.5.1 or
+# later, and says nothing of pnpm or Changesets. pnpm has to pack, since npm
+# would leave `workspace:*`, `catalog:` and the `src` exports in the package.
+# So `pnpm check:packages --keep` packs and checks the tarballs, and npm
+# publishes those same files, each package after the ones it depends on.
+#
+# A dry run: where the repository variable RELEASE_DRY_RUN is "true", it runs
+# in any repo, and publishes and tags with `--dry-run`. That is how each case
+# is seen before a release can be tried for real: on a throwaway copy of this
+# pipeline, whose CI is a stub that passes or fails on demand.
+name: Release
+
+on:
+  push:
+    branches: [master]
+  # To release master's commit again, once CI has passed on it.
+  workflow_dispatch:
+
+# One release at a time, in push order.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  release:
+    name: Publish what npm doesn't have yet
+    if: >-
+      (github.repository == 'odux-app/odux' || vars.RELEASE_DRY_RUN == 'true') &&
+      github.ref == 'refs/heads/master'
+    # npm's trusted publishing works only on GitHub's own runners.
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      # To read whether CI passed on this commit.
+      actions: read
+      # To push the release's tags.
+      contents: write
+      # npm's trusted publishing: the run proves to npm which workflow it is.
+      id-token: write
+    env:
+      DRY_RUN: ${{ vars.RELEASE_DRY_RUN == 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Find the versions npm doesn't have
+        id: plan
+        run: |
+          # The packages and their versions, from .changeset/config.json's
+          # one fixed group, in the order they depend on each other.
+          specs="$(node -e '
+            const { readFileSync, readdirSync } = require("node:fs");
+            const read = (file) => JSON.parse(readFileSync(file, "utf8"));
+            const versions = new Map(
+              readdirSync("packages").map((dir) => read(`packages/${dir}/package.json`)).map((p) => [p.name, p.version]),
+            );
+            for (const name of read(".changeset/config.json").fixed[0]) {
+              if (!versions.has(name)) throw new Error(`${name} is not in packages/.`);
+              console.log(`${name}@${versions.get(name)}`);
+            }')"
+          missing=""
+          for spec in $specs; do
+            # A version npm has prints itself. One it doesn't prints nothing,
+            # or E404 for a package npm has never seen. Anything else stops
+            # the release rather than guessing.
+            if listed="$(npm view "$spec" version 2> "$RUNNER_TEMP/npm-view.log")"; then
+              if [ -n "$listed" ]; then
+                echo "$spec is on npm."
+                continue
+              fi
+            elif ! grep -q E404 "$RUNNER_TEMP/npm-view.log"; then
+              cat "$RUNNER_TEMP/npm-view.log"
+              echo "::error::npm couldn't say whether it has $spec, so nothing is released."
+              exit 1
+            fi
+            echo "$spec is not on npm yet."
+            missing="$missing $spec"
+          done
+          echo "missing=${missing# }" >> "$GITHUB_OUTPUT"
+          if [ -z "$missing" ]; then
+            echo "Every version is on npm: nothing to release." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Wait for CI on this commit
+        id: ci
+        if: steps.plan.outputs.missing != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # CI's run on this commit from the push, or from a run by hand on
+          # master. Up to 60 minutes, since CI takes 15 to 30.
+          for attempt in $(seq 1 120); do
+            found="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&branch=master" \
+              --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | first | if . == null then "" else "\(.status) \(.conclusion) \(.html_url)" end')"
+            read -r state conclusion url <<< "$found"
+            if [ "$state" = completed ]; then
+              if [ "$conclusion" = success ]; then
+                echo "CI passed on $GITHUB_SHA: $url"
+                echo "passed=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "::notice::CI's run on $GITHUB_SHA ended \"$conclusion\", so nothing is released: $url. The next commit CI passes on releases what this one would have."
+                echo "passed=false" >> "$GITHUB_OUTPUT"
+              fi
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::CI hasn't finished on $GITHUB_SHA after an hour, so nothing is released. Run this workflow from the Actions tab once it has."
+          exit 1
+
+      - uses: ./.github/actions/setup
+        if: steps.ci.outputs.passed == 'true'
+
+      - name: Check the packages, and keep the tarballs it checked
+        if: steps.ci.outputs.passed == 'true'
+        run: node scripts/check-packages.ts --keep "$RUNNER_TEMP/tarballs"
+
+      - name: Publish the tarballs that were checked
+        if: steps.ci.outputs.passed == 'true'
+        env:
+          MISSING: ${{ steps.plan.outputs.missing }}
+        run: |
+          # In the order --keep named them, each package after the ones it
+          # depends on.
+          for tarball in $(ls "$RUNNER_TEMP"/tarballs/*.tgz | sort); do
+            spec="$(tar -xzOf "$tarball" package/package.json | node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => { const p = JSON.parse(s); console.log(`${p.name}@${p.version}`); })')"
+            case " $MISSING " in
+              *" $spec "*) ;;
+              *) echo "$spec is on npm already: not published."; continue ;;
+            esac
+            if [ "$DRY_RUN" = true ]; then
+              npm publish "$tarball" --access public --dry-run
+            else
+              npm publish "$tarball" --access public
+            fi
+            echo "Published $spec$([ "$DRY_RUN" = true ] && echo ' (dry run)')." >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Wait until npm serves each new tarball
+        if: steps.ci.outputs.passed == 'true' && env.DRY_RUN != 'true'
+        env:
+          MISSING: ${{ steps.plan.outputs.missing }}
+        run: |
+          # On 12 Dec 2026 engine-web's tarball answered 404 for three minutes
+          # after 0.1.0 was listed, and an install in between failed.
+          for spec in $MISSING; do
+            for attempt in $(seq 1 60); do
+              url="$(npm view "$spec" dist.tarball 2> /dev/null || true)"
+              if [ -n "$url" ] && curl -fsSIL --max-time 30 -o /dev/null "$url"; then
+                echo "npm serves $spec: $url"
+                continue 2
+              fi
+              sleep 15
+            done
+            echo "::error::npm doesn't serve $spec's tarball after 15 minutes. It is published: check it on npmjs.com, then run this workflow again, which publishes nothing and checks it."
+            exit 1
+          done
+
+      - name: Use the published packages from npm
+        if: steps.ci.outputs.passed == 'true' && env.DRY_RUN != 'true'
+        # npm's tarballs, unpacked into an empty project outside the repo:
+        # every entry point imports in Node with its source's exports, and
+        # type-checks. A failure here can't take the release back: the fix
+        # is the next version.
+        run: node scripts/check-packages.ts --from-npm
+
+      - name: Tag the commit with each version released
+        if: steps.ci.outputs.passed == 'true'
+        env:
+          MISSING: ${{ steps.plan.outputs.missing }}
+        run: |
+          # As Changesets names them: @odux/engine-web@0.1.1.
+          for spec in $MISSING; do
+            git tag "$spec" "$GITHUB_SHA"
+          done
+          if [ "$DRY_RUN" = true ]; then
+            git push --dry-run origin $(printf 'refs/tags/%s ' $MISSING)
+          else
+            git push origin $(printf 'refs/tags/%s ' $MISSING)
+          fi

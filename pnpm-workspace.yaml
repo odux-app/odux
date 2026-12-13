@@ -24,6 +24,9 @@ catalog:
   # version of playwright below, so both use the browsers CI installs once.
   # Bump them together.
   "@playwright/test": 1.64.1
+  # PostHog's React hooks, with which the landing page reads its experiments'
+  # variants (apps/web). It needs posthog-js as a peer, at 1.257.2 or later.
+  "@posthog/react": 1.11.3
   # Remix 2's router, which engine-web's tests read a route's template from.
   "@remix-run/router": 1.23.4
   # Tailwind runs as a PostCSS plugin in the apps that render (apps/web), at

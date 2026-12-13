@@ -182,6 +182,9 @@ catalogs:
     '@playwright/test':
       specifier: 1.64.1
       version: 1.64.1
+    '@posthog/react':
+      specifier: 1.11.3
+      version: 1.11.3
     '@remix-run/router':
       specifier: 1.23.4
       version: 1.23.4
@@ -374,6 +377,9 @@ importers:
       '@odux/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@posthog/react':
+        specifier: 'catalog:'
+        version: 1.11.3(@types/react@19.3.0)(posthog-js@1.457.11(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
       next:
         specifier: 'catalog:'
         version: 16.5.1(@playwright/test@1.64.1)(@types/node@24.9.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1357,6 +1363,16 @@ packages:
 
   '@posthog/core@1.71.5':
     resolution: {integrity: sha512-Pb4naVWUO6EwdlB1PkBp0sQxQVCTFPCYD1uHIktlIOWbsiwxz85KyHjrGMaj80evf6H4dC7IJXXMQMXi0jInSQ==}
+
+  '@posthog/react@1.11.3':
+    resolution: {integrity: sha512-YqvZb2y9jh/yW0ojUtAns0l4yHWqpu+5UeIBxZlXpyGuWlh8M4siXRMtqhEh1BKfqp6Sq2usdsQCuoUzx1QFWQ==}
+    peerDependencies:
+      '@types/react': '>=16.8.0'
+      posthog-js: '>=1.257.2'
+      react: '>=16.8.0'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@posthog/types@1.428.1':
     resolution: {integrity: sha512-Aq35UVDX/fUIlsfIYtau18Rn10ZCcNy9fEwkED6GfsvCjYn+VGE1EtXj/qZN+3RmBkltBxRAzNw2XTXgxuXD7Q==}
@@ -3782,6 +3798,13 @@ snapshots:
   '@posthog/core@1.71.5':
     dependencies:
       '@posthog/types': 1.428.1
+
+  '@posthog/react@1.11.3(@types/react@19.3.0)(posthog-js@1.457.11(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      posthog-js: 1.457.11(@types/react@19.3.0)(react@19.3.1)
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.0
 
   '@posthog/types@1.428.1': {}
 

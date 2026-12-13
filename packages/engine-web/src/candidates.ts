@@ -1,6 +1,6 @@
 import type { Candidate, CandidateProvider, ServedTemplate } from "@odux/engine-core";
+import { drawnControl } from "./component.ts";
 import { is, isElement, renders, topDocument } from "./dom.ts";
-import { readIcon } from "./icon.ts";
 import {
   findFrame,
   findInKeyedRow,
@@ -10,7 +10,7 @@ import {
 import { nearestStatedRoute, statedIn } from "./route-attribute.ts";
 import { routeFor, routeOf, templateFor, templateOf } from "./route.ts";
 import { linkTarget, listAt, readRowAt, rowKeysAt } from "./row.ts";
-import { readSignals, sharedReads, type Around, type SharedReads } from "./signals.ts";
+import { iconOf, readSignals, sharedReads, type Around, type SharedReads } from "./signals.ts";
 
 /**
  * The elements of a page, as engine-core sees them.
@@ -21,6 +21,13 @@ import { readSignals, sharedReads, type Around, type SharedReads } from "./signa
  * Elements that don't render are left out, because nobody can be pointed at
  * them. A responsive layout that renders its navigation twice, hiding one
  * copy with CSS, would otherwise make every link in it tie with its twin.
+ *
+ * A web component that stands for the one control it draws in its shadow
+ * root reads as that control (drawnControl in component.ts), and the
+ * control is no candidate of its own, or the two would read alike and
+ * neither could be told from the other: Shoelace's `<sl-button>` and the
+ * `<button>` it draws are one button on screen. A component that doesn't
+ * render, drawn with `display: contents`, leaves its control a candidate.
  *
  * Two places can't be read, so nothing inside them is ever a candidate:
  * - A closed shadow root. The page's own scripts can't read it either.
@@ -130,7 +137,7 @@ export function domCandidateProvider(document: Document): CandidateProvider<Elem
       const stated = nearestStatedRoute(element);
       return { handle: element, signals: readSignals(element, { route, stated }), template };
     },
-    icon: ({ handle }) => readIcon(handle),
+    icon: ({ handle }) => iconOf(handle, drawnControl(handle)),
     row: ({ handle }, depth) => readRowAt(handle, depth),
     rowList: ({ handle }, depth) => listAt(handle, depth),
     rowKeys: ({ handle }, depth, attribute) => rowKeysAt(handle, depth, attribute),
@@ -168,7 +175,8 @@ interface Place extends Around {
 
 /**
  * Adds the candidates below `root`, a document, shadow root or element in
- * `document`. Each takes the route stated nearest it from the walk, which
+ * `document`, all but `control`, the control a component stands for
+ * (add). Each takes the route stated nearest it from the walk, which
  * keeps the routes stated around the element it is at (statedIn).
  */
 function walk(
@@ -177,6 +185,7 @@ function walk(
   place: Place,
   shared: SharedReads,
   found: Candidate<Element>[],
+  control?: Element,
 ): void {
   const states = statedIn(root);
   const open: { after: Element | null; place: Place }[] = [];
@@ -194,26 +203,33 @@ function walk(
       open.push({ after: state.after, place: here });
       next++;
     }
-    if (isElement(node)) add(document, node, here, shared, found);
+    if (isElement(node)) add(document, node, here, shared, found, node === control);
   }
 }
 
-/** Adds the element if it renders, then the candidates in its shadow root and its iframe. */
+/**
+ * Adds the element if it renders, unless a component stands for it, then the
+ * candidates in its shadow root and its iframe.
+ */
 function add(
   document: Document,
   element: Element,
   place: Place,
   shared: SharedReads,
   found: Candidate<Element>[],
+  drawn = false,
 ): void {
   const rendered = renders(element);
-  if (rendered) {
+  if (rendered && !drawn) {
     const signals = readSignals(element, place, shared);
     found.push({ handle: element, signals, template: place.template });
   }
   // A shadow tree renders in its host's place, so it's walked before the
   // host's light children, much as it reads on screen.
-  if (element.shadowRoot) walk(document, element.shadowRoot, place, shared, found);
+  if (element.shadowRoot) {
+    const control = rendered ? drawnControl(element, shared.controls) : undefined;
+    walk(document, element.shadowRoot, place, shared, found, control);
+  }
   const inner = rendered && is(element, "iframe") ? element.contentDocument : null;
   if (inner) {
     const own = { route: routeOf(inner, place.route), template: templateOf(inner, place.template) };

@@ -13,13 +13,13 @@ import {
 import type { Fingerprint, Row, SignalName, Signals, StableId } from "@odux/flow-schema";
 import { signalNames } from "@odux/flow-schema/values";
 import { candidatesIn, domCandidateProvider } from "./candidates.ts";
+import { drawnControl } from "./component.ts";
 import { attribute, parentOrHost, roots, topDocument } from "./dom.ts";
-import { readIcon } from "./icon.ts";
 import { localeOf } from "./locale.ts";
 import { readRecordedSelectors, throughWrapper } from "./recorded-selectors.ts";
 import { stepRouteFor } from "./route.ts";
 import { linkTarget, otherRowKeys, readRow, readRowAt } from "./row.ts";
-import { readSignals } from "./signals.ts";
+import { iconOf, readSignals } from "./signals.ts";
 
 /**
  * Which version of these capture rules made a fingerprint. Capture writes it
@@ -237,8 +237,23 @@ import { readSignals } from "./signals.ts";
  *    pattern the read made, and is still found on its own pages only: the
  *    page's route still carries the hash (routeOf in route.ts), and a
  *    template nothing reads counts for nothing (onRoute in engine-core).
+ * 30. Reads a web component with no role of its own as the one control it
+ *    draws in its open shadow root (drawnControl in component.ts): the
+ *    control's role, its name where the component has none, and its icon
+ *    where the component's own content holds none. Shoelace's
+ *    `<sl-icon-button label="Settings">` is a button named Settings with a
+ *    gear, where it had no role, name or icon, and the control itself is
+ *    no candidate. So such a step's look changed, and with it which
+ *    elements count as its twins and its row: the same button on each card
+ *    is told apart by its card, and the `<div>` round a button is no twin
+ *    of it. A step captured under an earlier version is still found where
+ *    it was, flagged where it was flagged. But the looks it remembered were
+ *    read with no role on any component, so they no longer match one: once
+ *    the step is removed, the component that slides into its place is
+ *    followed to, flagged, where a step captured now shows nothing. Such a
+ *    step has to be captured again.
  */
-export const captureVersion = 29;
+export const captureVersion = 30;
 
 /** What capture is told beside the element. */
 export interface CaptureOptions {
@@ -341,7 +356,8 @@ export function captureFingerprint(element: Element, options: CaptureOptions = {
   else delete signals.stableIds;
   // A named element is told by its name, and its icon is kept apart, never
   // scored (labelledIcon).
-  const labelled = signals.accessibleName !== undefined ? readIcon(element) : undefined;
+  const labelled =
+    signals.accessibleName !== undefined ? iconOf(element, drawnControl(element)) : undefined;
   if (signals.accessibleName !== undefined) delete signals.icon;
   const row = readRow(element);
   if (row) signals.row = row;

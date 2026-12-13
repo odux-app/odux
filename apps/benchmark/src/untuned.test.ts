@@ -40,10 +40,8 @@ describe("the untuned fixtures' first runs", () => {
   });
 
   it("keeps a fixture out of the totals until a ticket tunes it", () => {
-    expect([...stillUntuned()]).toEqual([
-      "angular-material-users",
-      "element-plus-deliveries",
-      "shoelace-articles",
-    ]);
+    // shoelace-articles is tuned by ODUX-229, which reads a web component
+    // as the control it draws because of it.
+    expect([...stillUntuned()]).toEqual(["angular-material-users", "element-plus-deliveries"]);
   });
 });

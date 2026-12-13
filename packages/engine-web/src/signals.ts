@@ -1,6 +1,7 @@
 import type { Signals } from "@odux/flow-schema";
 import { computeAccessibleName } from "./accessible-name.ts";
 import { readClassTokens, type ClassTokenCache } from "./classes.ts";
+import { drawnControl, type ControlCache } from "./component.ts";
 import { readContainerChain, type ContainerCache } from "./containers.ts";
 import { drawsOwnIcon, readIcon, type IconCache } from "./icon.ts";
 import { computeRole } from "./role.ts";
@@ -31,8 +32,20 @@ export function readSignals(
   shared: SharedReads = sharedReads(),
 ): Signals {
   const stableIds = once(() => readStableIds(element));
-  const role = once(() => computeRole(element));
-  const accessibleName = once(() => computeAccessibleName(element));
+  // A web component with no role of its own reads as the control it draws
+  // in its shadow root (component.ts): the control's role, and its name
+  // where the component has none of its own. Asked of every candidate with
+  // no role, but only one with a shadow root has a control.
+  const control = once(() => drawnControl(element, shared.controls));
+  const role = once(() => {
+    const own = computeRole(element);
+    const drawn = own === undefined ? control() : undefined;
+    return drawn ? computeRole(drawn) : own;
+  });
+  const accessibleName = once(() => {
+    const drawn = control();
+    return computeAccessibleName(element) ?? (drawn && computeAccessibleName(drawn));
+  });
   const containerChain = once(() => readContainerChain(element, shared.containers));
   const textNormalized = once(() => readText(element));
   // An icon stands for an element only when it is all the element shows.
@@ -55,11 +68,16 @@ export function readSignals(
   //
   // Whether the element shows text is read inside, so a candidate whose
   // icon is never asked for allocates nothing for it.
+  //
+  // A web component's icon is the one in its own content where it holds
+  // one, as the icon slotted into Shoelace's toolbar buttons is, and
+  // otherwise the one its control holds in its shadow root, as Shoelace's
+  // icon button draws its gear (iconOf).
   const icon = once(() => {
     let text: boolean | undefined;
     const shows = () => (text ??= readText(element, 1) !== undefined);
     const own = () => drawsOwnIcon(role()) && !/\S/.test(element.textContent) && !shows();
-    const shown = readIcon(element, shared.icons, shared.classTokens, own);
+    const shown = iconOf(element, control(), shared, own);
     return shown !== undefined && !shows() ? shown : undefined;
   });
   const classTokens = once(() => readClassTokens(element, shared.classTokens));
@@ -112,11 +130,33 @@ export interface Around {
 export interface SharedReads {
   readonly classTokens: ClassTokenCache;
   readonly containers: ContainerCache;
+  readonly controls: ControlCache;
   readonly icons: IconCache;
 }
 
 export function sharedReads(): SharedReads {
-  return { classTokens: new Map(), containers: new Map(), icons: new Map() };
+  return { classTokens: new Map(), containers: new Map(), controls: new Map(), icons: new Map() };
+}
+
+/**
+ * The one icon an element holds (readIcon), and for a web component that
+ * holds none in its own content, the one its control holds in its shadow
+ * root (drawnControl in component.ts). Shoelace's `<sl-button>` around an
+ * `<sl-icon>` holds it in its content, slotted into the button it draws;
+ * its `<sl-icon-button>` draws its icon inside that button. Capture keeps
+ * the icon beside the name it reads the same way (labelledIcon), and so
+ * does the candidate provider.
+ */
+export function iconOf(
+  element: Element,
+  control: Element | undefined,
+  shared: SharedReads = sharedReads(),
+  mayDrawOwn?: () => boolean,
+): Signals["icon"] {
+  return (
+    readIcon(element, shared.icons, shared.classTokens, control ? undefined : mayDrawOwn) ??
+    (control && readIcon(control, shared.icons, shared.classTokens, mayDrawOwn))
+  );
 }
 
 /** A function that computes its value on the first call and returns the same value after. */

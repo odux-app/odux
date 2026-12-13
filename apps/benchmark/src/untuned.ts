@@ -46,7 +46,10 @@ export const untunedFixtures: readonly UntunedFixture[] = [
   { fixture: "antd-members", firstRun, tunedBy: "ODUX-173" },
   { fixture: "angular-material-users", firstRun, tunedBy: null },
   { fixture: "element-plus-deliveries", firstRun: secondFirstRun, tunedBy: null },
-  { fixture: "shoelace-articles", firstRun: secondFirstRun, tunedBy: null },
+  // The engine now reads a web component with no role of its own as the
+  // one control it draws, because each card's Settings and Preview were
+  // taken for another card's once the cards moved.
+  { fixture: "shoelace-articles", firstRun: secondFirstRun, tunedBy: "ODUX-229" },
 ];
 
 /** The fixtures still untuned, which stay out of every total. */

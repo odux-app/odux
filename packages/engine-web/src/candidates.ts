@@ -6,6 +6,7 @@ import {
   findInKeyedRow,
   findRecorded,
   findThroughWrapper,
+  throughWrapperMatches,
 } from "./recorded-selectors.ts";
 import { nearestStatedRoute, statedIn } from "./route-attribute.ts";
 import { routeFor, routeOf, templateFor, templateOf } from "./route.ts";
@@ -90,6 +91,30 @@ import { iconOf, readSignals, sharedReads, type Around, type SharedReads } from 
  * rows before it.
  */
 export function domCandidateProvider(document: Document): CandidateProvider<Element> {
+  // The document a recorded selector is looked up in, with its route and
+  // its template, or undefined where a frame on the way isn't there. The
+  // frames lead from the top of the page and must pass through `document`.
+  const lookUpIn = (frames: readonly string[]) => {
+    let within: Document | null = frames.length > 0 ? topDocument(document) : document;
+    let route: string | undefined;
+    let template = templateOf(document);
+    let reached = false;
+    for (let level = 0; ; level++) {
+      if (within === document) {
+        reached = true;
+        route = routeOf(document);
+        template = templateOf(document);
+      } else if (reached) {
+        route = routeOf(within, route);
+        template = templateOf(within, template);
+      }
+      const frame = frames[level];
+      if (frame === undefined) break;
+      within = findFrame(within, frame);
+      if (within === null) return undefined;
+    }
+    return reached ? { within, route, template } : undefined;
+  };
   return {
     candidates() {
       const found: Candidate<Element>[] = [];
@@ -103,25 +128,9 @@ export function domCandidateProvider(document: Document): CandidateProvider<Elem
       return found;
     },
     follow(name, selector, frames = [], throughWrapper = false, inRow) {
-      let within: Document | null = frames.length > 0 ? topDocument(document) : document;
-      let route: string | undefined;
-      let template = templateOf(document);
-      let reached = false;
-      for (let level = 0; ; level++) {
-        if (within === document) {
-          reached = true;
-          route = routeOf(document);
-          template = templateOf(document);
-        } else if (reached) {
-          route = routeOf(within, route);
-          template = templateOf(within, template);
-        }
-        const frame = frames[level];
-        if (frame === undefined) break;
-        within = findFrame(within, frame);
-        if (within === null) return undefined;
-      }
-      if (!reached) return undefined;
+      const at = lookUpIn(frames);
+      if (at === undefined) return undefined;
+      const { within, route, template } = at;
       // Only the CSS selector is read through a wrapper or from the keyed
       // row: the two paths go by position from the top of the page, and the
       // engine never asks either of them.
@@ -136,6 +145,16 @@ export function domCandidateProvider(document: Document): CandidateProvider<Elem
       if (element === null || !renders(element)) return undefined;
       const stated = nearestStatedRoute(element);
       return { handle: element, signals: readSignals(element, { route, stated }), template };
+    },
+    // Looked up as `follow` looks a selector up: in the document it was
+    // recorded in, outside shadow roots.
+    matchesThroughWrapper(selector, frames = [], { handle }) {
+      const at = lookUpIn(frames);
+      return (
+        at !== undefined &&
+        handle.getRootNode() === at.within &&
+        throughWrapperMatches(handle, selector)
+      );
     },
     icon: ({ handle }) => iconOf(handle, drawnControl(handle)),
     row: ({ handle }, depth) => readRowAt(handle, depth),

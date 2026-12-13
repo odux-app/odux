@@ -2800,6 +2800,84 @@ describe("follow and flag, inside a frame", () => {
   });
 });
 
+describe("follow and flag, to the best candidate a selector read through a wrapper matches", () => {
+  // Shoelace's article editor (the benchmark's shoelace-articles), cut down
+  // to the form's two buttons and the toolbar's Redo. A web component's own
+  // element has no class, so Save's CSS selector is its tag and its place.
+  // One release rewords it Save article and wraps it: it ties with Discard
+  // changes, which capture remembered, and its selector, as recorded and
+  // read through the wrapper, finds remembered lookalikes first (ODUX-228).
+  const shoelaceButton = (handle: string, name: string) =>
+    candidate(handle, {
+      role: "button",
+      accessibleName: name,
+      containerChain: [{ role: "main" }],
+      textNormalized: name.toLowerCase(),
+      routePattern: "/articles/42",
+    });
+  const discard = shoelaceButton("discard", "Discard changes");
+  const redo = shoelaceButton("redo", "Redo");
+  const saveArticle = shoelaceButton("save", "Save article");
+  const css = "sl-button:nth-child(2)";
+  const save: Fingerprint = {
+    signals: {
+      ...shoelaceButton("save", "Save changes").signals,
+      recordedSelectors: { css },
+    },
+    lookalikes: [signature(discard.signals), signature(redo.signals)],
+  };
+  /** The page after the release: each reading finds Redo first, and matches Save too. */
+  const afterRelease = (
+    matched: readonly string[] = ["redo", "save"],
+    ...more: Candidate<string>[]
+  ): CandidateProvider<string> => ({
+    candidates: () => [discard, saveArticle, redo, ...more],
+    follow: (name) => (name === "css" ? redo : undefined),
+    matchesThroughWrapper: (selector, _frames, { handle }) =>
+      selector === css && matched.includes(handle),
+  });
+  const followed = (outcome: ResolveOutcome<string>) =>
+    outcome.status === "resolved" ? outcome.followed : undefined;
+
+  it("shows Save, reworded and wrapped, flagged, where it is the best candidate the reading matches", () => {
+    const outcome = resolve(save, afterRelease());
+    expect(verdict(outcome)).toBe("healed save");
+    expect(followed(outcome)).toEqual({ selector: "css", failed: "ambiguous" });
+  });
+
+  it("shows nothing where the reading doesn't match the best candidate", () => {
+    // The selector confirms the score's pick or nothing: it never picks an
+    // element of its own past the remembered ones.
+    expect(verdict(resolve(save, afterRelease(["redo"])))).toBe("abstain ambiguous");
+  });
+
+  it("shows nothing where another candidate the engine may take scores as high", () => {
+    // A second Save article nobody saw at capture: the score has picked
+    // neither, so there is no pick to confirm.
+    const another = shoelaceButton("save-2", "Save article");
+    expect(verdict(resolve(save, afterRelease(["redo", "save", "save-2"], another)))).toBe(
+      "abstain ambiguous",
+    );
+  });
+
+  it("shows nothing where the best candidate falls short of the evidence floor", () => {
+    const outcome = resolve(save, afterRelease(), { thresholds: { minimumEvidence: 8 } });
+    expect(outcome.status).toBe("abstained");
+  });
+
+  it("shows nothing for a step that had twins, which the score never tells apart", () => {
+    expect(verdict(resolve({ ...save, twins: 1 }, afterRelease()))).toBe("abstain ambiguous");
+  });
+
+  it("shows nothing where the platform can't read a selector through a wrapper", () => {
+    const provider: CandidateProvider<string> = {
+      candidates: () => [discard, saveArticle, redo],
+      follow: (name) => (name === "css" ? redo : undefined),
+    };
+    expect(verdict(resolve(save, provider))).toBe("abstain ambiguous");
+  });
+});
+
 describe("thresholds", () => {
   it("lets a deployment require a wider margin", () => {
     // Save leads Save as draft by about 0.41.

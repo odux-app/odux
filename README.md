@@ -18,7 +18,7 @@ Every count is of looks: one step looked for on one page after one change. No ra
 
 | | Right | Wrong element | Nothing | Wrong element where the step's is gone |
 | --- | ---: | ---: | ---: | ---: |
-| Our engine | 15,483, 413 of them flagged | 0 | 1 | 0 |
+| Our engine | 15,484, 414 of them flagged | 0 | 0 | 0 |
 | CSS selector | 14,475 | 120 | 889 | 50 |
 | Absolute XPath | 13,535 | 283 | 1,666 | 50 |
 | nth-child path | 13,587 | 159 | 1,738 | 47 |
@@ -29,10 +29,10 @@ Every count is of looks: one step looked for on one page after one change. No ra
 Of 15,484 looks with the step's element on the page, and 172 where it is gone:
 
 - **Whatever a baseline finds, ours finds.** On every look each of the six is right on, ours is right too.
-- **Where a baseline fails on an element still on the page, ours finds it, but for one look that no baseline finds either.** 489 of Playwright's 490 misses, and all but that one of each other baseline's, up to 1,948 of the XPath's 1,949. The one is a Save button reworded and wrapped in one release, on a page of web components (ODUX-228).
+- **Where a baseline fails on an element still on the page, ours finds it.** All 490 of Playwright's misses, and all of each other baseline's, up to the XPath's 1,949.
 - **Ours points at the wrong element on none of these looks.** Each baseline does on 54 to 333 of them, and nothing in a selector knows it did.
 
-A flagged step still shows, and asks its author to confirm the element: our engine didn't find it on its own evidence and followed a selector it recorded, as a selector-based tool would. The 413 are a label reworded (105), reworded and wrapped in one release (69), the page translated (218), and a named section renamed (17), plus 4 more steps on pages where a control was removed.
+A flagged step still shows, and asks its author to confirm the element: our engine didn't find it on its own evidence and followed a selector it recorded, as a selector-based tool would. The 414 are a label reworded (105), reworded and wrapped in one release (70), the page translated (218), and a named section renamed (17), plus 4 more steps on pages where a control was removed.
 
 **Another customer's rows** ([table][another_customer]). The step was recorded on the author's list, and an end user's list holds their own records instead. Of 485 looks, ours shows all, 24 of them flagged. So do the three recorder selectors. Playwright shows 437, Selenium IDE 470 and Cypress 455. None shows a wrong element.
 
@@ -46,7 +46,7 @@ A flagged step still shows, and asks its author to confirm the element: our engi
 The other two count as tuned, and are in the figures above:
 
 - **Ant Design's member list** showed nothing on 2 looks that Cypress found at its first run, and a wrong element with no flag on 2 that Playwright got right. Two rules changed because of it: the engine reads the recorded CSS selector from the row with the step's record key, and never counts a remembered lookalike among a step's twins.
-- **Shoelace's article editor, a page of web components,** broke at its first run. Of 1,611 looks with the element on the page ours showed 1,587, 149 of them flagged. It missed 16 that Playwright found and 8 that no baseline found, and on 6 looks it showed a wrong element with no flag. A web component draws its real button inside its shadow root, so its own element has no role, and an icon button's name and icon are in there too, so ours couldn't tell one card's button from the next. It now reads such a component as the button it draws, where the component marks that button as a part, as Shoelace's do (ODUX-229). It shows 1,668 of the page's 1,669 looks with the element on the page, 41 of them flagged, and another element, flagged, on 4 of the 21 where it is gone. The one it misses is the Save button above.
+- **Shoelace's article editor, a page of web components,** broke at its first run. Of 1,611 looks with the element on the page ours showed 1,587, 149 of them flagged. It missed 16 that Playwright found and 8 that no baseline found, and on 6 looks it showed a wrong element with no flag. A web component draws its real button inside its shadow root, so its own element has no role, and an icon button's name and icon are in there too, so ours couldn't tell one card's button from the next. It now reads such a component as the button it draws, where the component marks that button as a part, as Shoelace's do (ODUX-229). And where one release rewords a button and wraps it, it follows the recorded selector, read through the wrapper, to its own best pick (ODUX-228). It shows all 1,669 of the page's looks with the element on the page, 42 of them flagged, and another element, flagged, on 4 of the 21 where it is gone.
 
 Every look our engine gets wrong is listed on [the results page][lists], with every table and how to reproduce it. CI fails a commit on any look that isn't on those lists.
 

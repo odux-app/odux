@@ -264,7 +264,9 @@ export function resolve<Handle>(
       if (chosen) return chosen;
     }
   }
-  const followed = followRecorded(finds);
+  const followed =
+    followRecorded(finds) ??
+    bestThroughWrapper(fingerprint, provider, best, scores, remembered, whose, minimumEvidence);
   if (followed !== undefined) {
     return resolved(followed.match, { selector: followed.selector, failed });
   }
@@ -459,6 +461,57 @@ function followRecorded<Handle>(finds: RecordedFinds<Handle>): Follow<Handle> | 
   if (best !== undefined) return best;
   const inKeyedRow = finds("cssInKeyedRow");
   return inKeyedRow === undefined ? undefined : { match: inKeyedRow, selector: "css" };
+}
+
+/**
+ * The score's own best candidate, followed, flagged, where the recorded CSS
+ * selector read through a wrapper matches it and no recorded selector finds
+ * anything the engine may take (followRecorded, ODUX-228). The selector
+ * then only confirms what the score picked, and never picks an element of
+ * its own.
+ *
+ * A web component's own element has no class, so the CSS selector recorded
+ * for Shoelace's Save is its tag and its place, `sl-button:nth-child(2)`.
+ * One release rewords it Save article and wraps it. Save then ties with
+ * Discard changes, 0.2 each from the recorded name, and Discard changes,
+ * remembered at capture, is never taken but still holds Save back. As
+ * recorded, the selector finds the first card's Preview, and read through
+ * the wrapper, `:nth-child(2) > sl-button:only-child`, it finds the
+ * toolbar's Redo first: both remembered, so neither is taken, and the step
+ * showed nothing, as every baseline did. Save is the fourth element that
+ * reading matches, and the best candidate.
+ *
+ * Only the best candidate, never the first of the reading's matches the
+ * engine may take. On a Django changelist whose filter forms below each put
+ * their third field's input alone in a div, the reading of a removed Search
+ * button, `:nth-child(3) > input:only-child`, matches each form's third
+ * input. Capture remembers the first, and walking on found the second form's
+ * checkbox, flagged, where nothing is right (through-wrapper.test.ts).
+ *
+ * And only where the score has picked one: the best candidate clears the
+ * evidence floor, no other candidate the engine may take scores as high,
+ * and the step had no twins, which the score never tells apart.
+ */
+function bestThroughWrapper<Handle>(
+  fingerprint: Fingerprint,
+  provider: CandidateProvider<Handle>,
+  best: CandidateScore<Handle>,
+  scores: readonly CandidateScore<Handle>[],
+  remembered: (score: CandidateScore<Handle>) => boolean,
+  whose: (candidate: Candidate<Handle>, depth?: number) => RecordOf,
+  minimumEvidence: number,
+): Follow<Handle> | undefined {
+  const recorded = fingerprint.signals.recordedSelectors;
+  if (recorded?.css === undefined || provider.matchesThroughWrapper === undefined) return undefined;
+  if ((fingerprint.twins ?? 0) > 0 || best.evidence < minimumEvidence) return undefined;
+  const tied = (score: CandidateScore<Handle>) =>
+    score !== best && score.total >= best.total && !remembered(score);
+  if (scores.some(tied)) return undefined;
+  const { candidate } = best;
+  if (whose(candidate) === "another") return undefined;
+  if (throughWrapperInAnotherRow(fingerprint, whose, candidate)) return undefined;
+  if (!provider.matchesThroughWrapper(recorded.css, recorded.frames, candidate)) return undefined;
+  return { match: best, selector: "css" };
 }
 
 /**

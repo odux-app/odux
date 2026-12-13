@@ -119,6 +119,20 @@ export interface CandidateProvider<Handle> {
     inRow?: { readonly key: RowKey; readonly depth: number },
   ): Candidate<Handle> | undefined;
   /**
+   * Whether the recorded CSS selector, read through a wrapper as `follow`
+   * reads it with `throughWrapper`, matches the candidate, in the document
+   * the selector is looked up in, which `frames` leads to as for `follow`.
+   * `follow` gives the first element a reading matches. This asks about one
+   * more: the engine's own best candidate, which the engine follows only
+   * where no recorded selector finds anything it may take (bestThroughWrapper
+   * in resolve.ts). A platform that can't read a selector so leaves it out.
+   */
+  matchesThroughWrapper?(
+    selector: string,
+    frames: readonly string[] | undefined,
+    candidate: Candidate<Handle>,
+  ): boolean;
+  /**
    * The one icon a candidate holds, whatever else it shows, read as a
    * nameless element's `icon` signal is read: Flowbite's bell button holds
    * a bell SVG beside a label only a screen reader gets. Undefined where it

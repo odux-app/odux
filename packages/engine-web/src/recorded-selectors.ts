@@ -143,6 +143,25 @@ export function findThroughWrapper(document: Document, css: string): Element | n
 }
 
 /**
+ * Whether a reading of the recorded CSS selector through a wrapper
+ * (throughWrapper below) matches the element, wherever it comes among the
+ * reading's matches. Shoelace's Save, `sl-button:nth-child(2)`, reworded and
+ * wrapped, is the fourth element `:nth-child(2) > sl-button:only-child`
+ * matches, after three toolbar buttons that sit alone in their tooltips.
+ * The engine asks it only of its own best candidate (bestThroughWrapper in
+ * engine-core).
+ */
+export function throughWrapperMatches(element: Element, css: string): boolean {
+  return throughWrapper(css).some((reading) => {
+    try {
+      return element.matches(reading);
+    } catch {
+      return false;
+    }
+  });
+}
+
+/**
  * The element the recorded CSS selector finds once read from the row that
  * carries the step's record key, or null. The levels it names below the
  * row, `depth` of them, are looked up from that row only, as Cypress's

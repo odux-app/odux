@@ -148,6 +148,76 @@ describe("Django's changelist search", () => {
     };
     expect(shown(look(older))).toBe("paid-only, flagged by css");
   });
+
+  it("shows nothing once Search is removed, never a second form's input that reading matches", async () => {
+    // Two forms below each put their third field's input alone in a div, so
+    // the reading matches both, and capture remembers only the first. The
+    // engine follows that reading past its first match only to its own best
+    // candidate, which neither input is (ODUX-228). Walking on to the first
+    // match it may take showed the second form's checkbox, flagged.
+    const exportForm = filters
+      .replace("Filter invoices", "Export options")
+      .replace(/name="customer"[^>]*>/, 'name="from" aria-label="From">')
+      .replace(/name="number"[^>]*>/, 'name="to" aria-label="To">')
+      .replace(/data-name="paid-only"/, 'data-name="with-totals"')
+      .replace(/aria-label="Paid only"/, 'aria-label="With totals"')
+      .replace(/data-name="apply"/, 'data-name="export"');
+    const container = await mount(page(`${filters}${exportForm}`));
+    const fingerprint = captureFingerprint(the("[data-name=search]", container));
+    expect(fingerprint.lookalikes).not.toContain(lookOf(the("[data-name=with-totals]", container)));
+    the("[data-name=search]", container).remove();
+    expect(look(fingerprint).status).toBe("abstained");
+  });
+});
+
+describe("Shoelace's article form", () => {
+  // A web component's own element has no class, so Save's CSS selector is
+  // its tag and its place, `sl-button:nth-child(2)`. The toolbar's Redo is
+  // a button alone in its tooltip, the second in its group, so the reading
+  // through a wrapper, `:nth-child(2) > sl-button:only-child`, finds it
+  // before Save once a release wraps Save (the benchmark's
+  // shoelace-articles, ODUX-228).
+  const button = (content: string, mark = "") =>
+    `<sl-button ${mark}><template shadowrootmode="open">` +
+    `<button part="base" class="button" type="button" role="button">` +
+    `<slot part="label"></slot></button></template>${content}</sl-button>`;
+  const icon = (name: string, label: string) =>
+    `<sl-icon name="${name}" label="${label}" role="img" aria-label="${label}">` +
+    `<template shadowrootmode="open"><svg viewBox="0 0 16 16"><path d="M${label.length} 3h8"/></svg>` +
+    `</template></sl-icon>`;
+  const form = `
+    <main>
+      <sl-button-group label="History">
+        <sl-tooltip content="Undo">${button(icon("arrow-counterclockwise", "Undo"))}</sl-tooltip>
+        <sl-tooltip content="Redo">${button(icon("arrow-clockwise", "Redo"), 'data-name="redo"')}</sl-tooltip>
+      </sl-button-group>
+      <div class="actions">
+        ${button("Discard changes", 'data-name="discard"')}
+        ${button("Save changes", 'data-name="save"')}
+      </div>
+    </main>`;
+
+  it("shows Save, reworded Save article and wrapped, flagged, as the best candidate the reading matches", async () => {
+    const container = await mount(form);
+    const save = the("[data-name=save]", container);
+    const fingerprint = captureFingerprint(save);
+    expect(fingerprint.signals.recordedSelectors?.css).toBe("sl-button:nth-child(2)");
+    save.textContent = "Save article";
+    wrap(save);
+    // The reading finds Redo first, which capture remembered, so as before
+    // the selector alone takes nothing.
+    expect(findThroughWrapper(document, "sl-button:nth-child(2)")).toBe(
+      the("[data-name=redo]", container),
+    );
+    expect(shown(look(fingerprint))).toBe("save, flagged by css");
+  });
+
+  it("shows nothing once Save is removed, never Redo, which the reading finds first", async () => {
+    const container = await mount(form);
+    const fingerprint = captureFingerprint(the("[data-name=save]", container));
+    the("[data-name=save]", container).remove();
+    expect(look(fingerprint).status).toBe("abstained");
+  });
 });
 
 describe("Flowbite's users table pagination", () => {

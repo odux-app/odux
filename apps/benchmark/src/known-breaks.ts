@@ -187,19 +187,13 @@ export const knownMisses: KnownMisses = {
     // The 11 that were here first were each a label reworded to new words
     // and the step wrapped in one release (wrap-relabel, ODUX-51), which no
     // tool found either. Read through the wrapper, the engine's own CSS
-    // selector finds each, and it shows, flagged (ODUX-165).
-    //
-    // This one is the same release on Shoelace's article editor (ODUX-215,
-    // 12 Dec 2026). A web component's own element has no class, so Save's
-    // recorded CSS selector is its tag and its place alone,
-    // `sl-button:nth-child(2)`, which four buttons on the page match. Save
-    // was the first of them. Once it is reworded and wrapped, the selector
-    // finds the first card's Preview, and read through the wrapper it finds
-    // the toolbar's Redo, alone in its tooltip, before Save. The engine
-    // rightly takes neither.
-    "shoelace-articles · wrap-relabel (save: Save changes → Save article, wrapped) · save": [
-      "ODUX-228",
-    ],
+    // selector finds each, and it shows, flagged (ODUX-165). The one after
+    // them was the same release on Shoelace's article editor (ODUX-215):
+    // Save, whose recorded CSS selector is its tag and its place alone,
+    // `sl-button:nth-child(2)`, found remembered lookalikes first, as
+    // recorded and read through the wrapper. Where that reading matches the
+    // engine's own best candidate, the engine follows it there since
+    // ODUX-228, so Save shows, flagged.
   },
   pointsElsewhereFlagged: {
     // The eight that were here first were the same two steps after their

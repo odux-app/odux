@@ -8,7 +8,7 @@
 //
 // That is its only address. The Worker has no workers.dev address, and no
 // version addresses there, which `preview_urls` turns off (ODUX-225, decided
-// by Fatih on 12 Dec 2026). Cloudflare answers a workers.dev address over
+// on 12 Dec 2026). Cloudflare answers a workers.dev address over
 // plain http as well as https, and it is outside the odux.app zone, so the
 // zone's Always Use HTTPS can't send it to https: the page's first address,
 // on workers.dev, still answered http with the page after every odux.app

@@ -12,7 +12,7 @@
 # and why.
 #
 # Once a week every check runs again with Turborepo's cache left out
-# (agreed by Fatih on 11 Dec 2026). A check that reads a file the map doesn't
+# (agreed on 11 Dec 2026). A check that reads a file the map doesn't
 # declare would be skipped on the PR that changes the file, and master would
 # then replay its old result from the cache, so neither run catches it. The
 # weekly run catches it within a week, at about 24 minutes a week. It skips

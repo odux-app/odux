@@ -3,7 +3,7 @@
 // runs it (.github/workflows/ci.yml), and scripts/ci-plan.test.ts holds it to
 // a table of real changes and what each must run.
 //
-// The rule, from Fatih on 10 Dec 2026 (ODUX-210): "we still catch everything
+// The rule, decided on 10 Dec 2026 (ODUX-210): "we still catch everything
 // but we don't run the tests we don't need to". So no change may skip a check
 // that could fail because of it, and saving minutes never justifies a gap.
 //

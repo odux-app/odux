@@ -62,6 +62,8 @@ export const browsersFor: Readonly<Record<string, readonly Browser[]>> = {
   "@odux/engine-core": [],
   // Vitest's browser mode, in all three (packages/engine-web/vitest.config.ts).
   "@odux/engine-web": ["chromium", "webkit", "firefox"],
+  // The same, for what it draws on a customer's page (packages/runtime/vitest.config.ts).
+  "@odux/runtime": ["chromium", "webkit", "firefox"],
   // The harness drives each fixture in Chromium.
   "@odux/benchmark": ["chromium"],
   // The landing page's tests, in Chromium (apps/web/playwright.config.ts).

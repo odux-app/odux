@@ -65,10 +65,11 @@
       "inputs": ["$TURBO_DEFAULT$", "!**/*.md"]
     },
     // The bundle budgets (.size-limit.ts): what the snippet loads, bundled from
-    // engine-web's source with engine-core and flow-schema inside it. CI runs
-    // `pnpm size` itself when this is affected. Never cached, as before.
+    // engine-web's source with engine-core and flow-schema inside it, and the
+    // whole runtime, bundled from its own. CI runs `pnpm size` itself when
+    // this is affected. Never cached, as before.
     "//#size": {
-      "dependsOn": ["@odux/engine-web#transit"],
+      "dependsOn": ["@odux/engine-web#transit", "@odux/runtime#transit"],
       "inputs": [".size-limit.ts"],
       "cache": false
     },

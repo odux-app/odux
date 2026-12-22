@@ -181,6 +181,15 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     expect: { runs: checksOf("engine-web", "benchmark"), ...engine },
   },
   {
+    // Nothing depends on the runtime yet, and it depends on no workspace but
+    // config. Its whole bundle has a budget, so `pnpm size` reads it. It
+    // isn't published, so `pnpm check:packages` doesn't. Its tests serve
+    // pages from test/, in all three browsers.
+    change: "the runtime, and the pages its tests serve",
+    files: ["packages/runtime/src/host.ts", "packages/runtime/test/pages.ts"],
+    expect: { runs: checksOf("runtime"), size: true, browsers: allBrowsers },
+  },
+  {
     // The benchmark's hashed-classes test reads these from engine-core's
     // folder, not through the package.
     change: "engine-core's fixtures, which the benchmark's tests read",

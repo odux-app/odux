@@ -46,6 +46,20 @@ export default [
     }),
   },
   {
+    name: "The whole runtime: everything the snippet loads",
+    path: "packages/runtime/src/index.ts",
+    // All of it, the engine's share above included once the runtime loads
+    // the engine. It is the number a buyer compares, and the note above has
+    // how it was set. Held from the runtime's first day, so that a change
+    // which takes it over is seen in its own PR and not at the end.
+    limit: "45 kB",
+    gzip: true,
+    modifyEsbuildConfig: (config: BuildOptions) => ({
+      ...config,
+      plugins: [refuseZod("the runtime")],
+    }),
+  },
+  {
     name: "The engine's whole API, with capture: engine-web and engine-core",
     path: "packages/engine-web/size-limit-entry.ts",
     // No limit. Capture runs in the extension, which has no size budget. Its
@@ -61,8 +75,8 @@ export default [
 /**
  * Fails the build by name if any file from Zod is in the bundle. Zod alone is
  * 93 kB gzipped, twice the runtime's whole budget, so nothing in the
- * runtime parses with it. The boundary tests in engine-core and engine-web
- * catch a value import from flow-schema; this catches anything that gets
+ * runtime parses with it. The boundary tests in engine-core, engine-web and
+ * runtime catch a value import from flow-schema; this catches anything that gets
  * past them, and says "Zod" instead of only an over-budget number.
  */
 function refuseZod(bundle: string): Plugin {

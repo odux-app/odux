@@ -1,0 +1,27 @@
+{
+  "name": "@odux/runtime",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The embeddable snippet: draws guides on a customer's page, inside a Shadow DOM root and under a strict Content Security Policy.",
+  "license": "BUSL-1.1",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@odux/config": "workspace:*",
+    "@types/node": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "esbuild": "catalog:",
+    "eslint": "catalog:",
+    "playwright": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

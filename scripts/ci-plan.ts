@@ -68,6 +68,8 @@ export const browsersFor: Readonly<Record<string, readonly Browser[]>> = {
   "@odux/benchmark": ["chromium"],
   // The landing page's tests, in Chromium (apps/web/playwright.config.ts).
   "@odux/web": ["chromium"],
+  // The demo app's tests, in Chromium (apps/demo/playwright.config.ts).
+  "@odux/demo": ["chromium"],
 };
 
 export interface Plan {

@@ -142,6 +142,7 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
       "packages/engine-core/README.md",
       "apps/benchmark/fixtures/README.md",
       "apps/web/README.md",
+      "apps/demo/README.md",
     ],
     expect: { runs: none, browsers: [] },
   },
@@ -168,33 +169,38 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
   {
     change: "flow-schema, which everything engine depends on",
     files: ["packages/flow-schema/src/flow.ts"],
-    expect: { runs: checksOf("flow-schema", "engine-core", "engine-web", "benchmark"), ...engine },
+    expect: {
+      runs: checksOf("flow-schema", "engine-core", "engine-web", "benchmark", "demo"),
+      ...engine,
+    },
   },
   {
     change: "engine-core",
     files: ["packages/engine-core/src/resolve.ts"],
-    expect: { runs: checksOf("engine-core", "engine-web", "benchmark"), ...engine },
+    expect: { runs: checksOf("engine-core", "engine-web", "benchmark", "demo"), ...engine },
   },
   {
     change: "engine-web",
     files: ["packages/engine-web/src/anchor.ts"],
-    expect: { runs: checksOf("engine-web", "benchmark"), ...engine },
+    // The demo app captures its flow with engine-web, and its tests hold the
+    // flow file to what capture makes today.
+    expect: { runs: checksOf("engine-web", "benchmark", "demo"), ...engine },
   },
   {
-    // Nothing depends on the runtime yet, and it depends on no workspace but
-    // config. Its whole bundle has a budget, so `pnpm size` reads it. It
-    // isn't published, so `pnpm check:packages` doesn't. Its tests serve
-    // pages from test/, in all three browsers.
+    // The demo app loads the runtime as its snippet, and the runtime depends
+    // on no workspace but config. Its whole bundle has a budget, so
+    // `pnpm size` reads it. It isn't published, so `pnpm check:packages`
+    // doesn't. Its tests serve pages from test/, in all three browsers.
     change: "the runtime, and the pages its tests serve",
     files: ["packages/runtime/src/host.ts", "packages/runtime/test/pages.ts"],
-    expect: { runs: checksOf("runtime"), size: true, browsers: allBrowsers },
+    expect: { runs: checksOf("runtime", "demo"), size: true, browsers: allBrowsers },
   },
   {
     // The benchmark's hashed-classes test reads these from engine-core's
     // folder, not through the package.
     change: "engine-core's fixtures, which the benchmark's tests read",
     files: ["packages/engine-core/fixtures/tokens/angular.json"],
-    expect: { runs: checksOf("engine-core", "engine-web", "benchmark"), ...engine },
+    expect: { runs: checksOf("engine-core", "engine-web", "benchmark", "demo"), ...engine },
   },
   {
     change: "the benchmark's fixtures and cases",
@@ -203,6 +209,17 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
       "apps/benchmark/cases/added-page-backbone/page.ts",
     ],
     expect: { runs: checksOf("benchmark"), browsers: ["chromium"] },
+  },
+  {
+    // Nothing depends on the demo app. Its tests serve the app themselves, in
+    // Chromium, and read the flow file to hold it to the pages.
+    change: "the demo app: a page, its snippet and its flow file",
+    files: [
+      "apps/demo/src/pages/Invoices.tsx",
+      "apps/demo/snippet/snippet.ts",
+      "apps/demo/public/flows/first-invoice.json",
+    ],
+    expect: { runs: checksOf("demo"), browsers: present("demo") ? ["chromium"] : [] },
   },
   {
     change: "the bundle budgets",

@@ -1,4 +1,5 @@
 import { is, isElement, roots } from "./dom.ts";
+import { isOwnHost } from "./own-host.ts";
 
 /**
  * The elements added to the page since the last report, or `too_many` when
@@ -15,6 +16,9 @@ const mostAdded = 1000;
  * Watches everything a candidate can come from: the document, its open
  * shadow roots and its same-origin iframes. Calls `onChange` once per
  * animation frame in which any of it changed, with the elements added since.
+ *
+ * The shadow root of odux's own host isn't watched: no candidate comes from
+ * it, and a guide is redrawn there as often as the page scrolls.
  *
  * A frame gathers every change since the last one: a framework's commit, a
  * burst of 500 mutations, and the renders web components run in the
@@ -84,7 +88,7 @@ export function watchPage(document: Document, onChange: (added: Added) => void):
 
   function watchInside(element: Element): void {
     for (const node of [element, ...Array.from(element.querySelectorAll("*"))]) {
-      if (node.shadowRoot) watch(node.shadowRoot);
+      if (node.shadowRoot && !isOwnHost(node)) watch(node.shadowRoot);
       const inner = is(node, "iframe") ? node.contentDocument : null;
       if (inner) watch(inner);
     }

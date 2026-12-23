@@ -1,6 +1,7 @@
 import type { Candidate, CandidateProvider, ServedTemplate } from "@odux/engine-core";
 import { drawnControl } from "./component.ts";
 import { is, isElement, renders, topDocument } from "./dom.ts";
+import { isOwnHost } from "./own-host.ts";
 import {
   findFrame,
   findInKeyedRow,
@@ -29,6 +30,9 @@ import { iconOf, readSignals, sharedReads, type Around, type SharedReads } from 
  * neither could be told from the other: Shoelace's `<sl-button>` and the
  * `<button>` it draws are one button on screen. A component that doesn't
  * render, drawn with `display: contents`, leaves its control a candidate.
+ *
+ * odux's own host is no candidate, nor is anything a guide draws in its
+ * shadow root: they are no part of the customer's page (own-host.ts).
  *
  * Two places can't be read, so nothing inside them is ever a candidate:
  * - A closed shadow root. The page's own scripts can't read it either.
@@ -228,7 +232,8 @@ function walk(
 
 /**
  * Adds the element if it renders, unless a component stands for it, then the
- * candidates in its shadow root and its iframe.
+ * candidates in its shadow root and its iframe. Adds nothing for odux's own
+ * host.
  */
 function add(
   document: Document,
@@ -238,6 +243,7 @@ function add(
   found: Candidate<Element>[],
   drawn = false,
 ): void {
+  if (isOwnHost(element)) return;
   const rendered = renders(element);
   if (rendered && !drawn) {
     const signals = readSignals(element, place, shared);

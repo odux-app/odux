@@ -170,25 +170,30 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     change: "flow-schema, which everything engine depends on",
     files: ["packages/flow-schema/src/flow.ts"],
     expect: {
-      runs: checksOf("flow-schema", "engine-core", "engine-web", "benchmark", "demo"),
+      runs: checksOf("flow-schema", "engine-core", "engine-web", "runtime", "benchmark", "demo"),
       ...engine,
     },
   },
   {
     change: "engine-core",
     files: ["packages/engine-core/src/resolve.ts"],
-    expect: { runs: checksOf("engine-core", "engine-web", "benchmark", "demo"), ...engine },
+    expect: {
+      runs: checksOf("engine-core", "engine-web", "runtime", "benchmark", "demo"),
+      ...engine,
+    },
   },
   {
     change: "engine-web",
     files: ["packages/engine-web/src/anchor.ts"],
-    // The demo app captures its flow with engine-web, and its tests hold the
-    // flow file to what capture makes today.
-    expect: { runs: checksOf("engine-web", "benchmark", "demo"), ...engine },
+    // The runtime finds each step's element with engine-web, and its tests
+    // show a tooltip beside what the engine found. The demo app captures its
+    // flow with engine-web, and its tests hold the flow file to what capture
+    // makes today.
+    expect: { runs: checksOf("engine-web", "runtime", "benchmark", "demo"), ...engine },
   },
   {
-    // The demo app loads the runtime as its snippet, and the runtime depends
-    // on no workspace but config. Its whole bundle has a budget, so
+    // The demo app loads the runtime as its snippet, and nothing else
+    // depends on the runtime. Its whole bundle has a budget, so
     // `pnpm size` reads it. It isn't published, so `pnpm check:packages`
     // doesn't. Its tests serve pages from test/, in all three browsers.
     change: "the runtime, and the pages its tests serve",
@@ -200,7 +205,10 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     // folder, not through the package.
     change: "engine-core's fixtures, which the benchmark's tests read",
     files: ["packages/engine-core/fixtures/tokens/angular.json"],
-    expect: { runs: checksOf("engine-core", "engine-web", "benchmark", "demo"), ...engine },
+    expect: {
+      runs: checksOf("engine-core", "engine-web", "runtime", "benchmark", "demo"),
+      ...engine,
+    },
   },
   {
     change: "the benchmark's fixtures and cases",

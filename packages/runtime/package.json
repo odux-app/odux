@@ -14,6 +14,10 @@
     "typecheck": "tsc",
     "test": "vitest run"
   },
+  "dependencies": {
+    "@odux/engine-web": "workspace:*",
+    "@odux/flow-schema": "workspace:*"
+  },
   "devDependencies": {
     "@odux/config": "workspace:*",
     "@types/node": "catalog:",

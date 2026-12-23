@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { html, look, open, settle, type Page } from "../test/page.ts";
-import type { TestPage } from "../test/pages/boot.ts";
+import { hostile } from "../test/hostile.ts";
+import { html, look, open, settle } from "../test/page.ts";
+import { addInline, served } from "../test/strict.ts";
 import { hostTag, mountHost, type Host } from "./host.ts";
 
 /** A customer's page: the kinds of element an app's screen is made of, one of them a custom element. */
@@ -37,37 +38,6 @@ function draw(host: Host): Element[] {
   box.append(...parts);
   host.root.append(box);
   return [box, ...parts];
-}
-
-/** The page served under the strict policy (test/pages.ts), and what the runtime left on it. */
-async function served(): Promise<{ page: Page; test: TestPage }> {
-  const page = await open({ url: "/odux-test-pages/strict.html" });
-  const test = page.window.oduxTest;
-  if (!test) throw new Error("The page never ran the runtime: its policy refused it, or it threw.");
-  return { page, test };
-}
-
-/**
- * Adds to the page the three things a strict policy refuses, a style
- * element, an inline script and a style attribute, and waits for the
- * browser's report of each. A browser reports each kind in the order it
- * refused them, so once these are in, so is the report of anything the
- * runtime did before. Returns what was added.
- */
-async function addInline(page: Page, test: TestPage) {
-  const style = page.document.createElement("style");
-  style.textContent = "#text { color: rgb(255, 0, 0); }";
-  const script = page.document.createElement("script");
-  script.textContent = "window.inlineScriptRan = true;";
-  const styled = page.document.createElement("p");
-  page.document.head.append(style, script);
-  page.document.body.append(styled);
-  styled.setAttribute("style", "color: rgb(255, 0, 0)");
-  const added: EventTarget[] = [style, script, styled];
-  await expect
-    .poll(() => added.every((element) => test.refused.some(({ on }) => on === element)))
-    .toBe(true);
-  return { added, styled };
 }
 
 describe("under a policy that allows scripts and styles from the page's own origin only", () => {
@@ -141,50 +111,6 @@ async function shown(css: string) {
 }
 
 describe("the page's CSS doesn't change odux's UI", () => {
-  const hostile = [
-    {
-      case: "a rule for every element, as a reset or a forced font is, important or not",
-      css: `* {
-        box-sizing: border-box !important;
-        margin: 12px !important;
-        padding: 9px !important;
-        border: 3px solid rgb(255, 0, 0) !important;
-        font: italic 700 30px/3 fantasy !important;
-        color: rgb(255, 0, 0) !important;
-        background: rgb(255, 255, 0) !important;
-        letter-spacing: 3px !important;
-        text-transform: uppercase !important;
-        position: relative !important;
-        top: 10px !important;
-        z-index: 1 !important;
-        pointer-events: none !important;
-      }`,
-    },
-    {
-      case: "a rule that hides every div",
-      css: `div { display: none !important; }`,
-    },
-    {
-      case: "a page-wide font, colour and line height, on a root font size of 62.5%",
-      css: `html { font-size: 62.5%; }
-        body {
-          font: 2rem/2.5 "Comic Sans MS", cursive;
-          color: rgb(0, 128, 0);
-          letter-spacing: 2px;
-          word-spacing: 9px;
-          text-align: center;
-          text-transform: uppercase;
-          white-space: nowrap;
-          cursor: wait;
-          visibility: hidden;
-        }`,
-    },
-    {
-      case: "custom elements hidden until they are defined, so that they don't flash unstyled",
-      css: `:not(:defined) { visibility: hidden; display: none; }`,
-    },
-  ];
-
   it.each(hostile)("$case", async ({ css }) => {
     const plain = await shown("");
     const styled = await shown(css);

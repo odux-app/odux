@@ -53,11 +53,13 @@ it("uses no Node globals", { timeout: 60_000 }, () => {
   expect(errors).toBe("");
 });
 
-it("loads nothing but its own modules", () => {
+it("loads nothing but its own modules and the engine", () => {
   // Everything the runtime loads ships inside its 45 kB, on every page of
   // every customer. A value import from @odux/flow-schema alone can bring
   // Zod, 93 kB gzipped. So a package is added here on purpose, by the change
-  // that first needs it: the engine, and flow-schema's Zod-free values.
-  const loaded = sources.flatMap(loadedBy);
-  expect(loaded.filter((specifier) => !specifier.startsWith("./"))).toEqual([]);
+  // that first needs it: so far the engine, which finds a step's element,
+  // and next flow-schema's Zod-free values.
+  const loaded = new Set(sources.flatMap(loadedBy));
+  const others = Array.from(loaded).filter((specifier) => !specifier.startsWith("./"));
+  expect(others).toEqual(["@odux/engine-web"]);
 });

@@ -40,6 +40,7 @@ anchoring.stop();
 
 - **`captureFingerprint(element)`** returns a fingerprint, which is plain JSON: store it with the step. It runs where the author picks elements, so an end user's page never loads it.
 - **`anchor(fingerprint, document, onChange)`** resolves the fingerprint and keeps the outcome current as the page changes. What it returns holds the first outcome, as `outcome`, and `onChange` gets each one after it: another element, flagged or not, or a reason to show nothing. A step whose element isn't there after 10 seconds reports `timed_out`, and is still found if its element comes.
+- **`hostTag`** is the tag of odux's own element on a page, `odux-root`, where its runtime draws guides. Nothing in that element's shadow root is read as part of the page, so a tooltip is never taken for the element a step points at, and redrawing it makes no step look again.
 - **Every outcome says what it is.** `exact`, `healed` with the signals that drifted, flagged (`followed`) with the check that failed, or abstained with its reason. It never returns `null` and never throws for an element it can't find.
 
 What a page loads for `anchor`, with `@odux/engine-core` bundled in, is under 26 kB minified and gzipped.

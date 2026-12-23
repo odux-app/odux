@@ -1,7 +1,8 @@
 // What a served test page loads, as one classic script in its `<head>`: the
 // runtime, bundled as a customer's page would get it, mounted at once. It
 // leaves what the test reads on the page's window.
-import { mountHost, type Host } from "../../src/index.ts";
+import type { TooltipStep } from "@odux/flow-schema";
+import { mountHost, showTooltip, type Host, type Tooltip } from "../../src/index.ts";
 
 /** Something the page's policy refused. */
 export interface Refused {
@@ -18,6 +19,8 @@ export interface TestPage {
   /** Whether the page had a `<body>` when the runtime mounted. */
   bodyAtMount: boolean;
   host: Host;
+  /** Shows a tooltip step with the page's own copy of the runtime, the one its policy applies to. */
+  show(step: TooltipStep): Tooltip;
 }
 
 declare global {
@@ -33,4 +36,10 @@ document.addEventListener("securitypolicyviolation", (event) => {
 });
 
 const body: HTMLElement | null = document.body;
-window.oduxTest = { refused, bodyAtMount: body !== null, host: mountHost(document) };
+const host = mountHost(document);
+window.oduxTest = {
+  refused,
+  bodyAtMount: body !== null,
+  host,
+  show: (step) => showTooltip(host, step),
+};

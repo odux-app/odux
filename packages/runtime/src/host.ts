@@ -2,13 +2,13 @@
 // inside it, where all of odux's UI is drawn. The page's CSS can't reach
 // what is drawn there and odux's CSS can't reach the page, and nothing here
 // needs more of a Content Security Policy than leave to run this script.
+import { hostTag } from "@odux/engine-web";
+import { adopt } from "./sheet.ts";
 
-/**
- * The host's tag: a name of its own, so the host is found by it, and whoever
- * reads the page's DOM sees whose element it is. The hyphen is what lets an
- * element the browser doesn't know hold a shadow root.
- */
-export const hostTag = "odux-root";
+// The host's tag is the engine's to name: it is how the engine knows odux's
+// own element from the customer's page, and leaves it out of the elements a
+// step can point at.
+export { hostTag };
 
 /**
  * The host's own styles, in its shadow root, where no selector of the page's
@@ -66,10 +66,8 @@ const hosts = new WeakMap<Document, Host>();
  * The root is open, so that what reads a page from outside reads odux's UI
  * with it: an end-to-end test, an accessibility checker.
  *
- * The styles go in as a stylesheet made in script and adopted by the root.
- * A policy without `unsafe-inline` refuses a `<style>` element and a `style`
- * attribute, and doesn't refuse this. It needs Chrome 73, Edge 79, Safari 16.4
- * or Firefox 101.
+ * The styles go in as a stylesheet the root adopts (sheet.ts), which a
+ * policy without `unsafe-inline` doesn't refuse.
  *
  * A script in the page's `<head>` runs before there is a `<body>`. The host
  * is then added as soon as the parser makes one.
@@ -80,16 +78,7 @@ export function mountHost(document: Document): Host {
 
   const element = document.createElement(hostTag);
   const root = element.attachShadow({ mode: "open" });
-
-  // A root adopts only a sheet made for its own document, so the sheet comes
-  // from that document's window, which isn't this script's when the page is
-  // in a frame. A document with no window draws nothing and needs no styles.
-  const view = document.defaultView;
-  if (view) {
-    const sheet = new view.CSSStyleSheet();
-    sheet.replaceSync(hostStyles);
-    root.adoptedStyleSheets = [sheet];
-  }
+  adopt(root, hostStyles);
 
   const attach = (): boolean => {
     // Typed as always there, and null until the parser reaches `<body>`.

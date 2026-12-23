@@ -32,10 +32,11 @@ export default [
     // same day, so 45 kB is still a sixth of it.
     //
     // The cost is the rest of the runtime's share: 19 kB for the renderer,
-    // player, flow cache, telemetry and loader. Floating UI with the
-    // middleware a tooltip needs is 7.1 kB (measured 2 Nov 2026), which
-    // would leave them about 12 kB. Two planned parts of the runtime give some of
-    // the engine's share back: a loader of about 1 kB loads the engine only
+    // player, flow cache, telemetry and loader. So the tooltip places itself
+    // and follows its element in 0.8 kB of its own, where Floating UI with
+    // the middleware a tooltip needs is 7.1 kB and with flip and shift alone
+    // 5.5 kB (measured 23 Dec 2026). Two planned parts of the runtime give
+    // some of the engine's share back: a loader of about 1 kB loads the engine only
     // for a user who has a flow, and the snippet loads only the route reader
     // of the app's own router, about a fifth of what is measured here.
     limit: "26 kB",

@@ -5,6 +5,8 @@
 // perfectly good <input>. Everything here checks tag names and node types
 // instead, which hold across windows.
 
+import { isOwnHost } from "./own-host.ts";
+
 const htmlNamespace = "http://www.w3.org/1999/xhtml";
 
 /** Whether `node` is the HTML element `tag`, narrowed to its type. Works across windows. */
@@ -113,14 +115,15 @@ export function frameOf(document: Document): Element | null {
 
 /**
  * The root and every open shadow root and same-origin iframe document inside
- * it. For a document, that's everywhere an element of the page can be.
+ * it. For a document, that's everywhere an element of the page can be: the
+ * shadow root of odux's own host is left out.
  */
 export function* roots(top: Document | ShadowRoot): Generator<Document | ShadowRoot> {
   const pending: (Document | ShadowRoot)[] = [top];
   for (let root = pending.pop(); root; root = pending.pop()) {
     yield root;
     for (const element of Array.from(root.querySelectorAll("*"))) {
-      if (element.shadowRoot) pending.push(element.shadowRoot);
+      if (element.shadowRoot && !isOwnHost(element)) pending.push(element.shadowRoot);
       const inner = is(element, "iframe") ? element.contentDocument : null;
       if (inner) pending.push(inner);
     }

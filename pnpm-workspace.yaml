@@ -46,6 +46,9 @@ catalog:
   backbone: 1.6.1
   esbuild: 0.28.2
   eslint: 10.13.0
+  # The router of the API's Worker (apps/api). It runs on the web's own
+  # Request and Response, so the same app answers in Workers and in a test.
+  hono: 5.0.5
   next: 16.5.1
   playwright: 1.64.1
   # PostHog's browser library, for the landing page's click counts

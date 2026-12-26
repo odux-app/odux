@@ -143,6 +143,7 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
       "apps/benchmark/fixtures/README.md",
       "apps/web/README.md",
       "apps/demo/README.md",
+      "apps/api/README.md",
     ],
     expect: { runs: none, browsers: [] },
   },
@@ -170,7 +171,17 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     change: "flow-schema, which everything engine depends on",
     files: ["packages/flow-schema/src/flow.ts"],
     expect: {
-      runs: checksOf("flow-schema", "engine-core", "engine-web", "runtime", "benchmark", "demo"),
+      runs: checksOf(
+        "flow-schema",
+        "engine-core",
+        "engine-web",
+        "runtime",
+        "benchmark",
+        "demo",
+        // The API sends flows by the version each needs, and its tests hold
+        // the flows they publish to the schema.
+        "api",
+      ),
       ...engine,
     },
   },
@@ -228,6 +239,12 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
       "apps/demo/public/flows/first-invoice.json",
     ],
     expect: { runs: checksOf("demo"), browsers: present("demo") ? ["chromium"] : [] },
+  },
+  {
+    // Nothing depends on the API. Its tests call it with a Request, in Node.
+    change: "the API: its delivery rule",
+    files: ["apps/api/src/deliver.ts"],
+    expect: { runs: checksOf("api"), browsers: [] },
   },
   {
     change: "the bundle budgets",

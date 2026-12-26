@@ -4,12 +4,13 @@
 # On a PR, only the checks the change could make fail run (ODUX-210).
 # scripts/ci-plan.ts asks Turborepo which ones those are, from the map in
 # turbo.json of what each check reads. Prettier, the root's type-check, the
-# release check and the scripts' own tests always run: they are cheap. Every
-# check runs instead whenever that can't be shown: on master after a merge,
-# as the backstop for anything the map misses, in a run started by hand, and
-# when the PR changes the lockfile, the workflows, the setup, turbo.json or
-# what decides (ci-plan.ts says why each). Each run's summary lists what ran
-# and why.
+# release check, the schema check and the scripts' own tests always run: they
+# are cheap, and the two checks compare the PR with its base, which no cache
+# can answer for. Every check runs instead whenever that can't be shown: on
+# master after a merge, as the backstop for anything the map misses, in a run
+# started by hand, and when the PR changes the lockfile, the workflows, the
+# setup, turbo.json or what decides (ci-plan.ts says why each). Each run's
+# summary lists what ran and why.
 #
 # Once a week every check runs again with Turborepo's cache left out
 # (agreed on 11 Dec 2026). A check that reads a file the map doesn't
@@ -101,18 +102,31 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node scripts/ci-plan.ts
       # The scripts' own tests: the map's, each kind of change against what it
-      # must run, and the release check's.
-      - name: Test the map of what each check reads, and the release check
+      # must run, the release check's and the schema check's.
+      - name: Test the map of what each check reads, and the release and schema checks
         run: pnpm exec vitest run --dir scripts
       # Merging is what publishes, so a PR that changes what npm gets from a
       # published package raises the version and writes the changelogs itself
       # (.changeset/README.md). scripts/check-release.ts says what it holds a
       # PR to.
       - name: Check that a change to a published package comes with its release
+        id: release
         if: github.event_name == 'pull_request'
         env:
           BASE: origin/${{ github.base_ref }}
         run: node scripts/check-release.ts "$BASE"
+      # A runtime stays installed for years and ignores only a field it
+      # doesn't know. A flow that needs anything else of it has to carry a
+      # higher schemaVersion, so the API never sends it to that runtime.
+      # scripts/check-schema.ts says which changes to the schema those are.
+      # It runs after a failed release check too: a PR that changes the schema
+      # changes a published package, and one that misses both learns it in
+      # one run.
+      - name: Check that a schema change old clients can't ignore raises schemaVersion
+        if: github.event_name == 'pull_request' && (success() || steps.release.outcome == 'failure')
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/check-schema.ts "$BASE"
       # Cache entries can't be updated, so each run saves a new one, keyed by
       # commit and attempt, and restores the newest earlier one: from this PR
       # first, then from master. The weekly run restores nothing, so every task

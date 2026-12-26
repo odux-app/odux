@@ -17,6 +17,7 @@
     "size": "size-limit",
     "check:packages": "node scripts/check-packages.ts",
     "check:release": "node scripts/check-release.ts",
+    "check:schema": "node scripts/check-schema.ts",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm check:packages && changeset publish",

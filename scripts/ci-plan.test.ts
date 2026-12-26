@@ -272,10 +272,13 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
       "scripts/ci-plan.test.ts",
       ".husky/pre-commit",
       ".vscode/settings.json",
-      // Read only by what always runs: the release check and the scripts'
-      // tests, Prettier, the root's tsc and the PR message check.
+      // Read only by what always runs: the release check, the schema check
+      // and the scripts' tests, Prettier, the root's tsc and the PR message
+      // check.
       "scripts/check-release.ts",
       "scripts/check-release.test.ts",
+      "scripts/check-schema.ts",
+      "scripts/check-schema.test.ts",
       ".changeset/README.md",
       ".prettierignore",
       "tsconfig.json",

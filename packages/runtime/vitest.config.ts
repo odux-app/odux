@@ -7,9 +7,10 @@ import { testPages } from "./test/pages.ts";
 // has, and what it relies on is the browser's own: Shadow DOM, the cascade
 // and the page's Content Security Policy, none of which a simulated DOM
 // has. So its tests run in real browsers: Chromium, WebKit and Firefox.
-// boundary.test.ts reads source files and runs the TypeScript compiler, so it
-// runs in Node.
-const boundary = "src/boundary.test.ts";
+// Three files run in Node. boundary.test.ts reads source files and runs the
+// TypeScript compiler, and the two refuse tests read the schema's fixtures
+// and test a check that touches no page.
+const inNode = ["src/boundary.test.ts", "src/refuse.test.ts", "src/refuse-later.test.ts"];
 
 /**
  * A project that runs every browser test in one browser. The browsers run
@@ -25,7 +26,7 @@ function inBrowser(
     test: {
       name: browser,
       include: ["src/**/*.test.ts"],
-      exclude: [boundary],
+      exclude: inNode,
       sequence: { groupOrder: order },
       browser: {
         enabled: true,
@@ -42,7 +43,7 @@ function inBrowser(
 export default defineConfig({
   test: {
     projects: [
-      { test: { name: "node", include: [boundary], sequence: { groupOrder: 0 } } },
+      { test: { name: "node", include: inNode, sequence: { groupOrder: 0 } } },
       inBrowser("chromium", 0),
       inBrowser("webkit", 1),
       inBrowser("firefox", 2),

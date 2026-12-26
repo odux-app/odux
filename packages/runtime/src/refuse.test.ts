@@ -1,0 +1,328 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { Fingerprint, Flow } from "@odux/flow-schema";
+import { schemaVersion } from "@odux/flow-schema/values";
+import { describe, expect, it } from "vitest";
+import { refusalOf } from "./refuse.ts";
+
+// What an installed runtime does with a flow published after it was built.
+// Each flow here is one a later odux could publish, held against the runtime
+// as it is today. The schema itself is asked too, so that the check and the
+// schema can't come to disagree: a flow the check refuses is one today's
+// schema rejects, and a flow it plays is one the schema accepts. These run in
+// Node, as the check needs no page and the fixtures are files.
+
+const fixtures = new URL("../../flow-schema/fixtures/", import.meta.url);
+const read = (path: string | URL): unknown => JSON.parse(readFileSync(path, "utf8"));
+
+/** A button's fingerprint, with a number on its row as a virtualized grid writes one. */
+const target = {
+  signals: {
+    role: "button",
+    accessibleName: "Open invoice",
+    row: { depth: 1, index: { kind: "aria_rowindex", value: 7 } },
+  },
+};
+
+/** A flow with each kind of step and each kind of targeting rule. */
+const flow = {
+  schemaVersion,
+  id: "flow_first_invoice",
+  name: "Send your first invoice",
+  targeting: [
+    { type: "route", pattern: "/invoices/*" },
+    { type: "user_attribute", attribute: "plan", operator: "equals", value: "trial" },
+    { type: "flow_completion", flowId: "flow_welcome", completed: false },
+  ],
+  steps: [
+    { type: "modal", id: "welcome", title: "Welcome", body: "Let's send your first invoice." },
+    { type: "tooltip", id: "open", body: "Open it from here.", placement: "bottom", target },
+    { type: "beacon", id: "invite", body: "Invite a teammate.", target },
+  ],
+};
+
+/** The flow with one of its steps or rules changed. */
+const withStep = (index: number, change: object) => ({
+  ...flow,
+  steps: flow.steps.map((step, at) => (at === index ? { ...step, ...change } : step)),
+});
+const withRule = (index: number, change: object) => ({
+  ...flow,
+  targeting: flow.targeting.map((rule, at) => (at === index ? { ...rule, ...change } : rule)),
+});
+
+const schemaAccepts = (value: unknown) => Flow.safeParse(value).success;
+
+it("plays a flow with every kind of step and targeting rule it knows", () => {
+  expect(schemaAccepts(flow)).toBe(true);
+  expect(refusalOf(flow)).toBeUndefined();
+});
+
+it("plays a tooltip that names no side, which the renderer then chooses", () => {
+  const { placement, ...tooltip } = flow.steps[1] ?? {};
+  const unplaced = { ...flow, steps: [flow.steps[0], tooltip, flow.steps[2]] };
+
+  expect(placement).toBe("bottom");
+  expect(schemaAccepts(unplaced)).toBe(true);
+  expect(refusalOf(unplaced)).toBeUndefined();
+});
+
+describe("a flow that holds something this runtime doesn't know is refused whole", () => {
+  it.each([
+    {
+      case: "a flow that needs a newer schemaVersion",
+      later: { ...flow, schemaVersion: schemaVersion + 1 },
+      refusal: { at: "schemaVersion", value: schemaVersion + 1 },
+    },
+    {
+      // A checklist among steps this runtime knows: it plays none of them.
+      case: "an unknown step type",
+      later: {
+        ...flow,
+        steps: [...flow.steps, { type: "checklist", id: "todo", body: "Three things." }],
+      },
+      refusal: { at: "steps[3].type", value: "checklist" },
+    },
+    {
+      // A rule it can't judge: skipping it would show the flow to everyone.
+      case: "an unknown targeting rule",
+      later: {
+        ...flow,
+        targeting: [...flow.targeting, { type: "segment", segmentId: "power-users" }],
+      },
+      refusal: { at: "targeting[3].type", value: "segment" },
+    },
+    {
+      case: "an unknown placement",
+      later: withStep(1, { placement: "top-start" }),
+      refusal: { at: "steps[1].placement", value: "top-start" },
+    },
+    {
+      case: "an unknown operator",
+      later: withRule(1, { operator: "greater_than", value: 5 }),
+      refusal: { at: "targeting[1].operator", value: "greater_than" },
+    },
+    {
+      case: "an unknown way of counting rows, in a tooltip's fingerprint",
+      later: withStep(1, {
+        target: {
+          signals: {
+            ...target.signals,
+            row: { depth: 1, index: { kind: "tree_level", value: 2 } },
+          },
+        },
+      }),
+      refusal: { at: "steps[1].target.signals.row.index.kind", value: "tree_level" },
+    },
+    {
+      case: "an unknown way of counting rows, in a beacon's fingerprint",
+      later: withStep(2, {
+        target: {
+          signals: {
+            ...target.signals,
+            row: { depth: 1, index: { kind: "tree_level", value: 2 } },
+          },
+        },
+      }),
+      refusal: { at: "steps[2].target.signals.row.index.kind", value: "tree_level" },
+    },
+  ])("$case", ({ later, refusal }) => {
+    expect(refusalOf(later)).toEqual(refusal);
+    // Today's schema rejects it too: only a later schema publishes such a flow.
+    expect(schemaAccepts(later)).toBe(false);
+  });
+
+  it("names the first thing it doesn't know, in the flow's own order", () => {
+    const later = {
+      ...withStep(0, { type: "banner" }),
+      targeting: [{ type: "segment" }],
+    };
+    expect(refusalOf(later)).toEqual({ at: "targeting[0].type", value: "segment" });
+  });
+});
+
+describe("a field this runtime doesn't know is ignored, and the flow plays", () => {
+  it.each([
+    { case: "on the flow", later: { ...flow, addedLater: { anything: ["at", "all"] } } },
+    { case: "on a step", later: withStep(0, { dismissible: false }) },
+    { case: "on a targeting rule", later: withRule(0, { caseSensitive: true }) },
+    {
+      case: "in a fingerprint, and in its signals",
+      later: withStep(1, {
+        target: { ...target, capturedBy: "picker", signals: { ...target.signals, shape: "pill" } },
+      }),
+    },
+    {
+      case: "beside the number on a row",
+      later: withStep(1, {
+        target: {
+          signals: {
+            ...target.signals,
+            row: { depth: 1, index: { kind: "list_index", value: 3, of: 40 } },
+          },
+        },
+      }),
+    },
+  ])("$case", ({ later }) => {
+    expect(refusalOf(later)).toBeUndefined();
+    expect(schemaAccepts(later)).toBe(true);
+  });
+
+  it.each([
+    // Only a tooltip has a placement, and only a user attribute rule an operator.
+    { case: "a placement on a modal", later: withStep(0, { placement: "centre" }) },
+    { case: "a placement on a beacon", later: withStep(2, { placement: "top-start" }) },
+    { case: "an operator on a route rule", later: withRule(0, { operator: "matches" }) },
+    {
+      case: "a target on a modal",
+      later: withStep(0, {
+        target: { signals: { row: { depth: 1, index: { kind: "tree_level", value: 1 } } } },
+      }),
+    },
+  ])("a value it would not know, in a field that step or rule doesn't have: $case", ({ later }) => {
+    expect(refusalOf(later)).toBeUndefined();
+    expect(schemaAccepts(later)).toBe(true);
+  });
+});
+
+describe("what it can't read is refused, and never thrown on", () => {
+  it.each([
+    { case: "nothing", value: undefined, at: "" },
+    { case: "null", value: null, at: "" },
+    { case: "a list", value: [flow], at: "" },
+    {
+      case: "text, as a page of HTML served where the flow should be",
+      value: "<!doctype html>",
+      at: "",
+    },
+    { case: "no schemaVersion", value: { ...flow, schemaVersion: undefined }, at: "schemaVersion" },
+    {
+      case: "a schemaVersion that is text",
+      value: { ...flow, schemaVersion: "1" },
+      at: "schemaVersion",
+    },
+    {
+      case: "a schemaVersion that is no whole number",
+      value: { ...flow, schemaVersion: 1.5 },
+      at: "schemaVersion",
+    },
+    {
+      case: "a schemaVersion before the first",
+      value: { ...flow, schemaVersion: 0 },
+      at: "schemaVersion",
+    },
+    {
+      case: "steps that are no list",
+      value: { ...flow, steps: { 0: flow.steps[0] } },
+      at: "steps",
+    },
+    { case: "no targeting", value: { ...flow, targeting: undefined }, at: "targeting" },
+    { case: "a step that is no object", value: { ...flow, steps: [null] }, at: "steps[0]" },
+    {
+      case: "a rule that is no object",
+      value: { ...flow, targeting: ["everyone"] },
+      at: "targeting[0]",
+    },
+    { case: "a step with no type", value: withStep(0, { type: undefined }), at: "steps[0].type" },
+  ])("$case", ({ value, at }) => {
+    expect(refusalOf(value)?.at).toBe(at);
+    expect(schemaAccepts(value)).toBe(false);
+  });
+});
+
+describe("the fixtures of flows and fingerprints already stored", () => {
+  const flows = readdirSync(new URL("flow/", fixtures));
+  const fingerprints = readdirSync(new URL("fingerprint/", fixtures));
+
+  it("has fixtures to read", () => {
+    expect(flows.length).toBeGreaterThan(0);
+    expect(fingerprints.length).toBeGreaterThan(0);
+  });
+
+  it.each(flows)("plays the flow %s, which the schema accepts", (file) => {
+    const stored = read(new URL(`flow/${file}`, fixtures));
+    expect(schemaAccepts(stored)).toBe(true);
+    expect(refusalOf(stored)).toBeUndefined();
+  });
+
+  it.each(fingerprints)("plays a flow whose step points at the fingerprint %s", (file) => {
+    const stored = read(new URL(`fingerprint/${file}`, fixtures));
+    expect(Fingerprint.safeParse(stored).success).toBe(true);
+    for (const index of [1, 2]) {
+      expect(refusalOf(withStep(index, { target: stored }))).toBeUndefined();
+    }
+  });
+});
+
+describe("every place the schema allows only named values", () => {
+  // Where flow.schema.json holds an enum or a literal, and every reference
+  // that leads to one. A change to the schema that adds a place, or a new way
+  // to reach one, fails here until refusalOf reads it and this list says so.
+  const schema = read(new URL("../../flow-schema/flow.schema.json", import.meta.url));
+  const defs = (schema as { $defs: Record<string, unknown> }).$defs;
+
+  const places: string[] = [];
+  const references = new Map<string, string[]>();
+  const walk = (node: unknown, def: string, path: string): void => {
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item, def, path);
+      return;
+    }
+    if (typeof node !== "object" || node === null) return;
+    if ("enum" in node || "const" in node) places.push(`${def}${path}`);
+    if ("$ref" in node && typeof node.$ref === "string") {
+      const to = node.$ref.replace("#/$defs/", "");
+      references.set(to, [...(references.get(to) ?? []), `${def}${path}`]);
+    }
+    for (const [key, value] of Object.entries(node)) {
+      const named = key === "properties" || key === "items" || key === "oneOf" || key === "anyOf";
+      walk(value, def, named ? path : `${path}.${key}`);
+    }
+  };
+  for (const [name, def] of Object.entries(defs)) walk(def, name, "");
+
+  /** The definitions that hold a named value, or lead to one. */
+  const leading = new Set(places.map((place) => place.split(".")[0] ?? place));
+  for (let before = -1; before !== leading.size;) {
+    before = leading.size;
+    for (const [to, from] of references) {
+      if (leading.has(to)) for (const place of from) leading.add(place.split(".")[0] ?? place);
+    }
+  }
+  const ways = Array.from(references)
+    .filter(([to]) => leading.has(to))
+    .flatMap(([to, from]) => from.map((place) => `${place} -> ${to}`));
+
+  it("is one refusalOf reads", () => {
+    expect(places.sort()).toEqual([
+      "BeaconStep.type",
+      "Flow.schemaVersion",
+      "FlowCompletionRule.type",
+      "ModalStep.type",
+      "Placement",
+      "RouteRule.type",
+      "RowIndex.kind",
+      "TooltipStep.type",
+      "UserAttributeRule.operator",
+      "UserAttributeRule.type",
+    ]);
+  });
+
+  it("is reached only the ways refusalOf follows", () => {
+    expect(ways.sort()).toEqual([
+      "BeaconStep.target -> Fingerprint",
+      "Fingerprint.signals -> Signals",
+      "Flow.steps -> Step",
+      "Flow.targeting -> TargetingRule",
+      "Row.index -> RowIndex",
+      "Signals.row -> Row",
+      "Step -> BeaconStep",
+      "Step -> ModalStep",
+      "Step -> TooltipStep",
+      "TargetingRule -> FlowCompletionRule",
+      "TargetingRule -> RouteRule",
+      "TargetingRule -> UserAttributeRule",
+      "TooltipStep.placement -> Placement",
+      "TooltipStep.target -> Fingerprint",
+    ]);
+  });
+});

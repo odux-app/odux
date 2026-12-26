@@ -2,7 +2,7 @@
 
 The snippet a customer installs: it draws odux's guides on their page.
 
-So far it holds the host and the three kinds of step a flow has: the tooltip, the modal and the beacon. Each is shown on its own: nothing plays a flow's steps in order yet.
+So far it holds the host, the three kinds of step a flow has (the tooltip, the modal and the beacon) and the check that refuses a flow it can't play. Each step is shown on its own: nothing plays a flow's steps in order yet.
 
 ## The host
 
@@ -45,7 +45,19 @@ Placing it and following its element take 0.8 kB gzipped and no dependency.
 - **It doesn't pulse for a user who asked their system for less motion,** and stops for everyone once it has been opened.
 - **A screen reader hears a button,** named by the step's title, and whether it is open.
 
-The tests run in Chromium, WebKit and Firefox, on a page served under a strict policy among others.
+## Refusing a flow
+
+`refusalOf(flow)` says what stops this runtime playing a flow, or `undefined` where nothing does.
+
+A runtime stays installed for years, bundled into a customer's app or pinned to a version, and meets flows published long after it was built. One of those can hold a kind of step, a targeting rule or a value it has never heard of.
+
+- **It refuses the whole flow.** Playing the rest would show a guide with a step missing, and skipping a rule would show it to users it wasn't meant for.
+- **It says what it didn't know and where:** `{ at: "steps[3].type", value: "checklist" }`.
+- **It checks every place the schema allows only named values:** the flow's `schemaVersion`, each targeting rule's type and operator, each step's type, a tooltip's placement, and how the rows of a step's element are counted.
+- **A field it doesn't know is ignored,** so a flow can gain optional fields without leaving old runtimes behind.
+- **It is not a validation.** odux's API validates a flow against the whole schema when it is published. This reads the schema's plain values and no Zod, which is twice the runtime's size budget.
+
+The tests run in Chromium, WebKit and Firefox, on a page served under a strict policy among others. The flow check's run in Node.
 
 It isn't on npm yet.
 

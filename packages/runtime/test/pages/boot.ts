@@ -1,8 +1,18 @@
 // What a served test page loads, as one classic script in its `<head>`: the
 // runtime, bundled as a customer's page would get it, mounted at once. It
 // leaves what the test reads on the page's window.
-import type { TooltipStep } from "@odux/flow-schema";
-import { mountHost, showTooltip, type Host, type Tooltip } from "../../src/index.ts";
+import type { BeaconStep, ModalStep, TooltipStep } from "@odux/flow-schema";
+import {
+  mountHost,
+  showBeacon,
+  showModal,
+  showTooltip,
+  type Beacon,
+  type Host,
+  type Modal,
+  type ModalOptions,
+  type Tooltip,
+} from "../../src/index.ts";
 
 /** Something the page's policy refused. */
 export interface Refused {
@@ -21,6 +31,15 @@ export interface TestPage {
   host: Host;
   /** Shows a tooltip step with the page's own copy of the runtime, the one its policy applies to. */
   show(step: TooltipStep): Tooltip;
+  /** Shows a modal step with the page's own copy of the runtime. */
+  showModal(step: ModalStep, options?: ModalOptions): Modal;
+  /** Shows a beacon step with the page's own copy of the runtime. */
+  showBeacon(step: BeaconStep): Beacon;
+  /**
+   * The modal asked for from the `<head>`, before the page had a `<body>`,
+   * on a page whose address ends `?welcome`.
+   */
+  early?: Modal;
 }
 
 declare global {
@@ -42,4 +61,14 @@ window.oduxTest = {
   bodyAtMount: body !== null,
   host,
   show: (step) => showTooltip(host, step),
+  showModal: (step, options) => showModal(host, step, options),
+  showBeacon: (step) => showBeacon(host, step),
 };
+if (location.search === "?welcome") {
+  window.oduxTest.early = showModal(host, {
+    type: "modal",
+    id: "welcome",
+    title: "Welcome",
+    body: "Asked for before the page had a body.",
+  });
+}

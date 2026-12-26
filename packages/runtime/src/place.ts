@@ -143,3 +143,30 @@ export function place(element: Box, tooltip: Size, viewport: Size, preferred?: P
 
   return across ? { side, left: along, top: away, arrow } : { side, left: away, top: along, arrow };
 }
+
+/**
+ * Where the centre of a beacon goes: on the top corner of its element at the
+ * end of a line of its text, the right on a left-to-right page and the left
+ * on a right-to-left one, where a marker covers least of what the element
+ * says.
+ *
+ * It is moved inside the viewport, a beacon's half width from each edge, so
+ * a beacon on a button in the window's corner shows whole. But never off its
+ * element: where only a sliver of the element shows, the beacon is on the
+ * sliver, and an element on its way out of the window takes its beacon with
+ * it.
+ */
+export function mark(
+  element: Box,
+  viewport: Size,
+  half: number,
+  rightToLeft: boolean,
+): { left: number; top: number } {
+  const within = (at: number, view: number, from: number, to: number) =>
+    Math.max(from, Math.min(to, Math.max(half, Math.min(at, view - half))));
+  const right = element.left + element.width;
+  return {
+    left: within(rightToLeft ? element.left : right, viewport.width, element.left, right),
+    top: within(element.top, viewport.height, element.top, element.top + element.height),
+  };
+}

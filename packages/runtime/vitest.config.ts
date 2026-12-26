@@ -1,5 +1,6 @@
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig, type TestProjectConfiguration } from "vitest/config";
+import { reduceMotion } from "./test/commands.ts";
 import { testPages } from "./test/pages.ts";
 
 // The runtime draws on a customer's page, in whichever browser their user
@@ -31,6 +32,7 @@ function inBrowser(
         headless: true,
         provider: playwright(),
         instances: [{ browser, name: browser }],
+        commands: { reduceMotion },
         screenshotFailures: false,
       },
     },

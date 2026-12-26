@@ -22,6 +22,10 @@ export async function open(source: { html: string } | { url: string }): Promise<
   });
   document.body.append(frame);
   onTestFinished(() => {
+    // Keyboard focus is taken out of the page before it goes. Firefox drops
+    // the next page's first call to focus() when the page that held focus
+    // was removed with it.
+    if (document.activeElement === frame) frame.blur();
     frame.remove();
   });
   await loaded;

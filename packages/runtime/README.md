@@ -2,7 +2,7 @@
 
 The snippet a customer installs: it draws odux's guides on their page.
 
-So far it holds the host and the tooltip.
+So far it holds the host and the three kinds of step a flow has: the tooltip, the modal and the beacon. Each is shown on its own: nothing plays a flow's steps in order yet.
 
 ## The host
 
@@ -25,13 +25,33 @@ So far it holds the host and the tooltip.
 
 Placing it and following its element take 0.8 kB gzipped and no dependency.
 
+## The modal
+
+`showModal(host, step, { onClose })` shows a modal step: a box in the middle of the window with the step's title and body, over the page, until the user closes it or `remove()` is called.
+
+- **It is above everything on the page.** It is the browser's own modal dialog, drawn in the top layer: above a header fixed at any `z-index`, and above the page's own dialogs that were open before it.
+- **The page is out of reach while it is open.** It takes no click and no key, and gets them back when the modal goes.
+- **Keyboard focus moves into it, stays there, and goes back.** Tab and Shift+Tab go round inside the modal, in Safari as in the others, and when it closes focus is where it was.
+- **The user closes it** with its close button or Escape. `onClose` hears of it, and what that means for the guide is the caller's to say.
+- **It fits the window.** 480 pixels wide at most, 16 from the window's edges on a phone, and no taller than the window: a long body scrolls inside it.
+
+## The beacon
+
+`showBeacon(host, step)` shows a beacon step: a small pulsing marker on the corner of the step's element, which shows the step's title and body when the user asks.
+
+- **It stays on its element,** as a tooltip stays beside its own, and is gone while the engine can't tell which element the step means. It never scrolls the page to itself.
+- **It opens on a click, and from the keyboard** with Enter or Space. The same again closes it, and so do Escape and a click anywhere else, both of which the page still gets.
+- **Its hint doesn't cover its element.** It opens above the marker, or under the element where there is no room above.
+- **It doesn't pulse for a user who asked their system for less motion,** and stops for everyone once it has been opened.
+- **A screen reader hears a button,** named by the step's title, and whether it is open.
+
 The tests run in Chromium, WebKit and Firefox, on a page served under a strict policy among others.
 
 It isn't on npm yet.
 
 ## Browsers
 
-Safari 16.4 and later, Chrome 73, Edge 79 and Firefox 101: the first of each with stylesheets a root can adopt.
+Safari 16.4 and later, Chrome and Edge 87, and Firefox 101. That Safari and that Firefox are the first with stylesheets a root can adopt, and that Chrome and Edge the first to lay the modal out.
 
 ## Licence
 

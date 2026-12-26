@@ -16,13 +16,23 @@
  * The font is the design system's stack. odux loads no font onto a
  * customer's page, so DM Sans shows only where the page has it, and the
  * system's own font everywhere else.
+ *
+ * The scrim is the one colour here the design system doesn't have: what a
+ * modal dims the page with. It is the design system's ink at half strength,
+ * so the page stays readable behind the modal and plainly out of reach.
  */
 export const tokens = `:host {
   --odux-bg: #ffffff !important;
+  --odux-surface: #f3f4f6 !important;
   --odux-border: #d9dce3 !important;
   --odux-ink: #0b0f1a !important;
   --odux-ink-muted: #4b5563 !important;
+  --odux-accent: #7c4dff !important;
+  --odux-focus: #7c4dff !important;
+  --odux-scrim: rgba(11, 15, 26, 0.5) !important;
   --odux-font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
   --odux-radius-sm: 6px !important;
+  --odux-radius-lg: 16px !important;
+  --odux-radius-full: 999px !important;
   --odux-shadow-md: 0 8px 24px rgba(11, 15, 26, 0.14) !important;
 }`;

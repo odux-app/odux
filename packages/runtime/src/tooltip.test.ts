@@ -3,6 +3,16 @@ import type { Placement, TooltipStep } from "@odux/flow-schema";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { hostile } from "../test/hostile.ts";
 import { html, look, open, type Page } from "../test/page.ts";
+import {
+  flush,
+  frameOf,
+  nextFrame,
+  rectIn,
+  reported,
+  targetIn,
+  viewportOf,
+  type Rect,
+} from "../test/step.ts";
 import { addInline, served } from "../test/strict.ts";
 import { mountHost } from "./host.ts";
 import { edge, gap } from "./place.ts";
@@ -12,9 +22,6 @@ import { showTooltip, type Tooltip } from "./tooltip.ts";
 // step's element with data-target, captures its fingerprint as an author's
 // pick would, shows the step, then does to the page what an app or its user
 // does, and reads where the tooltip is drawn.
-
-/** A page whose body starts at the viewport's corner, so an element is where its own style puts it. */
-const flush = `body { margin: 0; }`;
 
 /** The step's element: a button of an app's toolbar, placed where the test wants it. */
 const button = (style: string) =>
@@ -30,16 +37,6 @@ interface Shown {
   tooltip: Tooltip;
   /** The host's root, where the tooltip is drawn. */
   root: ShadowRoot;
-}
-
-/** The element marked data-target, in the document or in an iframe inside it. */
-function targetIn(document: Document): Element {
-  const target = document.querySelector("[data-target]");
-  if (target) return target;
-  for (const frame of Array.from(document.querySelectorAll("iframe"))) {
-    if (frame.contentDocument) return targetIn(frame.contentDocument);
-  }
-  throw new Error("No element is marked data-target.");
 }
 
 /** Shows a tooltip step for the page's marked element. Taken away when the test ends. */
@@ -74,35 +71,6 @@ function theTooltip(root: ShadowRoot): HTMLElement {
   const tooltip = drawnIn(root);
   if (!tooltip) throw new Error("No tooltip is drawn.");
   return tooltip;
-}
-
-interface Rect {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
-
-/**
- * Where an element is in the page's viewport. One inside an iframe is
- * measured in its frame, so the frame's corner and border are added: worked
- * out here on its own, not with the runtime's code.
- */
-function rectIn(page: Page, element: Element): Rect {
-  const { left, top, right, bottom } = element.getBoundingClientRect();
-  const frame = element.ownerDocument === page.document ? null : element.ownerDocument.defaultView;
-  const outer = frame?.frameElement;
-  if (!outer) return { left, top, right, bottom };
-  const corner = rectIn(page, outer);
-  const x = corner.left + outer.clientLeft;
-  const y = corner.top + outer.clientTop;
-  return { left: left + x, top: top + y, right: right + x, bottom: bottom + y };
-}
-
-/** The viewport of the page, without its scrollbars. */
-function viewportOf(page: Page): { width: number; height: number } {
-  const { clientWidth, clientHeight } = page.document.documentElement;
-  return { width: clientWidth, height: clientHeight };
 }
 
 /**
@@ -158,32 +126,6 @@ function expectInside(page: Page, tooltip: Rect): void {
   expect(tooltip.top).toBeGreaterThanOrEqual(edge - 0.5);
   expect(tooltip.right).toBeLessThanOrEqual(viewport.width - edge + 0.5);
   expect(tooltip.bottom).toBeLessThanOrEqual(viewport.height - edge + 0.5);
-}
-
-/** The page's next frame: what the user sees after whatever was just done to the page. */
-function nextFrame({ window }: Page): Promise<void> {
-  return new Promise((done) => {
-    window.requestAnimationFrame(() => {
-      done();
-    });
-  });
-}
-
-/**
- * Waits until the engine has reported a change to the page's elements. It
- * asks for a frame once it hears of the change, which is after this test
- * asked for one, so the frame after next is the first sure to hold it.
- */
-async function reported(page: Page): Promise<void> {
-  await nextFrame(page);
-  await nextFrame(page);
-}
-
-/** The iframe a test's page is shown in. */
-function frameOf(page: Page): HTMLIFrameElement {
-  const frame = page.window.frameElement;
-  if (!(frame instanceof HTMLIFrameElement)) throw new Error("The page is in no iframe.");
-  return frame;
 }
 
 describe("beside its element", () => {

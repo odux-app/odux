@@ -5,11 +5,14 @@ import { commands, server, userEvent } from "vitest/browser";
 import { hostile } from "../test/hostile.ts";
 import { html, look, open, type Page } from "../test/page.ts";
 import {
+  dialog,
+  dialogCss,
   flush,
   frameOf,
   nextFrame,
   rectIn,
   reported,
+  setDialog,
   targetIn,
   viewportOf,
   type Rect,
@@ -286,6 +289,66 @@ describe("as the page moves", () => {
     const beacon = theBeacon(shown.root).getBoundingClientRect();
     expect(beacon.top).toBe(0);
     expect(rectIn(shown.page, shown.target).top).toBe(-300);
+  });
+});
+
+describe("an element its user can't see", () => {
+  it("covered by a dialog opened with a class: the beacon goes with its hint, and both are back once the dialog closes", async () => {
+    const shown = await show(inTheMiddle + dialog, {}, flush + dialogCss);
+    theBeacon(shown.root).click();
+    expect(hintIn(shown.root)).toBeDefined();
+
+    setDialog(shown.page, true);
+    await nextFrame(shown.page);
+    expect(drawnIn(shown.root)).toBeUndefined();
+    expect(hintIn(shown.root)).toBeUndefined();
+
+    setDialog(shown.page, false);
+    await nextFrame(shown.page);
+    expectOnCorner(shown);
+    expect(hintIn(shown.root)).toBeDefined();
+  });
+
+  it("is never hidden by its own beacon, which lies over all of a small element", async () => {
+    // A status dot, 10 by 10: the beacon is 24 across, on its corner.
+    const shown = await show(
+      `<span data-target role="img" aria-label="Offline" style="position: absolute; left: 460px; top: 360px; width: 10px; height: 10px; background: red"></span>`,
+    );
+    const { left, top } = shown.target.getBoundingClientRect();
+    for (const [x, y] of [
+      [5, 5],
+      [2.5, 2.5],
+      [7.5, 2.5],
+      [2.5, 7.5],
+      [7.5, 7.5],
+    ] as const) {
+      expect(shown.page.document.elementFromPoint(left + x, top + y)).toBe(shown.host);
+    }
+
+    for (let frame = 0; frame < 4; frame++) {
+      await nextFrame(shown.page);
+      expectOnCorner(shown);
+    }
+  });
+
+  it("scrolled out of its list: the beacon goes, and the list isn't scrolled back to it", async () => {
+    // Scrolled 100, the element is above the list's edge and still where
+    // the window would show it.
+    const shown = await show(
+      `<div id="list" style="position: absolute; left: 200px; top: 300px; width: 500px; height: 200px; overflow: auto">
+         <div style="height: 2000px; position: relative">${button("left: 180px; top: 20px")}</div>
+       </div>`,
+    );
+    const scroller = shown.page.document.querySelector("#list");
+    if (!scroller) throw new Error("The page has no list.");
+    expectOnCorner(shown);
+
+    scroller.scrollTop = 100;
+    await reported(shown.page);
+
+    expect(shown.target.getBoundingClientRect().top).toBeGreaterThan(0);
+    expect(drawnIn(shown.root)).toBeUndefined();
+    expect(scroller.scrollTop).toBe(100);
   });
 });
 

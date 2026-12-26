@@ -8,6 +8,7 @@ import { watchAddress } from "./address.ts";
 import { showBeacon } from "./beacon.ts";
 import { addCompleted, browserStoreOf, readCompleted } from "./completed.ts";
 import type { Control } from "./controls.ts";
+import type { Hidden } from "./hidden.ts";
 import type { Host } from "./host.ts";
 import { showModal } from "./modal.ts";
 import { readKept, storeOf, writeKept, type Kept, type Place, type Store } from "./progress.ts";
@@ -62,6 +63,15 @@ export interface PlayOptions extends Omit<AnchorOptions, "user"> {
    * how its author gets to hear that it did.
    */
   readonly onTimedOut?: (at: Place) => void;
+  /**
+   * Told when the step on screen has had its element for its wait and the
+   * user still couldn't see it, and why: something is over it, or a box
+   * around it shows none of it (hidden.ts). Once for each wait that ran
+   * out, and the guide goes on waiting at that step, as it does for an
+   * element that isn't there. Never told of an element the user scrolled
+   * away from.
+   */
+  readonly onHidden?: (at: Place, why: Hidden) => void;
 }
 
 /** A flow that can't start now, and the first of its rules that says so. */
@@ -202,6 +212,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
     onChange,
     onOutcome,
     onTimedOut,
+    onHidden,
     ...anchoring
   } = options;
   const labels = { ...defaultLabels, ...words };
@@ -300,6 +311,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
             if (out && !late) onTimedOut?.(place);
             late = out;
           },
+          hidden: (why) => onHidden?.(place, why),
         });
       };
       const drawn: Playing = {
@@ -408,12 +420,13 @@ interface Showing {
   readonly close: Control;
   readonly focus: boolean;
   readonly heard: (outcome: Anchoring["outcome"]) => void;
+  readonly hidden: (why: Hidden) => void;
 }
 
 function showStep(
   host: Host,
   step: Step,
-  { anchoring, next, close, focus, heard }: Showing,
+  { anchoring, next, close, focus, heard, hidden }: Showing,
 ): Shown {
   if (step.type === "modal") {
     return showModal(host, step, { next, closeLabel: close.label, onClose: close.press });
@@ -424,6 +437,7 @@ function showStep(
     controls: byClick ? { close } : { next, close },
     focus,
     onOutcome: heard,
+    onHidden: hidden,
     ...(byClick ? { onTargetClick: next.press } : {}),
   };
   return step.type === "tooltip"

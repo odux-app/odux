@@ -4,11 +4,14 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { hostile } from "../test/hostile.ts";
 import { html, look, open, type Page } from "../test/page.ts";
 import {
+  dialog,
+  dialogCss,
   flush,
   frameOf,
   nextFrame,
   rectIn,
   reported,
+  setDialog,
   targetIn,
   viewportOf,
   type Rect,
@@ -477,6 +480,197 @@ describe("an element that isn't on screen", () => {
 
     expect(shown.page.window.scrollY).toBe(1500);
     expectBeside({ ...shown, target: replacement as Element }, "bottom");
+  });
+});
+
+describe("an element its user can't see", () => {
+  // The engine still finds the element: it is on the page, and has a box.
+
+  it("covered by a dialog opened with a class: the tooltip goes, and is back beside its element once the dialog closes", async () => {
+    const shown = await show(inTheMiddle + dialog, {}, flush + dialogCss);
+    expectBeside(shown, "bottom");
+
+    setDialog(shown.page, true);
+    await nextFrame(shown.page);
+    expect(drawnIn(shown.root)).toBeUndefined();
+
+    setDialog(shown.page, false);
+    await nextFrame(shown.page);
+    expectBeside(shown, "bottom");
+  });
+
+  it("covered in part, by a menu over its far end: the tooltip stays", async () => {
+    const shown = await show(button("left: 400px; top: 360px; width: 200px; height: 40px"));
+    const menu = shown.page.document.createElement("div");
+    menu.textContent = "Menu";
+    menu.setAttribute(
+      "style",
+      "position: absolute; left: 480px; top: 340px; width: 300px; height: 200px; background: white",
+    );
+    shown.page.document.body.append(menu);
+    await reported(shown.page);
+
+    expect(drawnIn(shown.root)).toBeDefined();
+  });
+
+  // A list in the middle of the window, 200 high, with the step's element
+  // near its top: scrolled 100, the element is above the list's edge and
+  // still where the window would show it.
+  const list = `
+    <div id="list" style="position: absolute; left: 200px; top: 300px; width: 500px; height: 200px; overflow: auto">
+      <div style="height: 2000px; position: relative">${button("left: 180px; top: 20px")}</div>
+    </div>`;
+  const listOf = (page: Page): Element => {
+    const scroller = page.document.querySelector("#list");
+    if (!scroller) throw new Error("The page has no list.");
+    return scroller;
+  };
+
+  it("scrolled out of its list by its user: the tooltip goes, and is back once the list is scrolled to it", async () => {
+    const shown = await show(list);
+    const scroller = listOf(shown.page);
+    expectBeside(shown, "bottom");
+
+    scroller.scrollTop = 100;
+    await nextFrame(shown.page);
+    const { top, bottom } = shown.target.getBoundingClientRect();
+    expect(top).toBeGreaterThan(0);
+    expect(bottom).toBeLessThan(300);
+    expect(drawnIn(shown.root)).toBeUndefined();
+    // Theirs to scroll: the step never takes them back to it.
+    await reported(shown.page);
+    expect(scroller.scrollTop).toBe(100);
+
+    scroller.scrollTop = 0;
+    await nextFrame(shown.page);
+    expectBeside(shown, "bottom");
+  });
+
+  it("in a section that collapses: the tooltip goes, and is back once the section opens", async () => {
+    const shown = await show(
+      `<section id="advanced" style="position: absolute; left: 300px; top: 300px; width: 400px; height: 100px; overflow: hidden"><button data-target>New invoice</button></section>`,
+    );
+    const section = shown.page.document.querySelector<HTMLElement>("#advanced");
+    if (!section) throw new Error("The page has no section.");
+    expectBeside(shown, "bottom");
+
+    section.style.height = "0";
+    await nextFrame(shown.page);
+    expect(drawnIn(shown.root)).toBeUndefined();
+
+    section.style.height = "100px";
+    await nextFrame(shown.page);
+    expectBeside(shown, "bottom");
+  });
+
+  it("found under a dialog: the page isn't scrolled to it until the dialog closes", async () => {
+    // Half out of the window's bottom edge, so the step would scroll to it.
+    const page = await open({
+      html: html(
+        flush + dialogCss,
+        `<div style="height: 4000px">${button("left: 460px; top: 748px; height: 40px")}</div>${dialog}`,
+      ),
+    });
+    setDialog(page, true);
+    const shown = showOn(page);
+
+    await reported(page);
+    expect(drawnIn(shown.root)).toBeUndefined();
+    expect(page.window.scrollY).toBe(0);
+
+    setDialog(page, false);
+    await nextFrame(page);
+    expect(page.window.scrollY).toBeGreaterThan(0);
+    expectBeside(shown, "bottom");
+  });
+
+  it("tells its caller once the element has been hidden for its wait, and again for the next such wait", async () => {
+    const page = await open({ html: html(flush + dialogCss, inTheMiddle + dialog) });
+    const hidden: string[] = [];
+    const shown = showOn(page, {}, { wait: 60, onHidden: (why) => hidden.push(why) });
+    expectBeside(shown, "bottom");
+
+    setDialog(page, true);
+    await nextFrame(page);
+    expect(hidden).toEqual([]);
+    await expect.poll(() => hidden).toEqual(["covered"]);
+    // Still hidden, long after: told once.
+    await new Promise((done) => setTimeout(done, 200));
+    expect(hidden).toEqual(["covered"]);
+    expect(drawnIn(shown.root)).toBeUndefined();
+
+    setDialog(page, false);
+    await nextFrame(page);
+    expectBeside(shown, "bottom");
+    setDialog(page, true);
+    await expect.poll(() => hidden).toEqual(["covered", "covered"]);
+  });
+
+  it("counts a minute with no frames, as a tab in the background has, for a second of its wait at most", async () => {
+    const page = await open({ html: html(flush + dialogCss, inTheMiddle + dialog) });
+    const hidden: string[] = [];
+    showOn(page, {}, { wait: 2000, onHidden: (why) => hidden.push(why) });
+    setDialog(page, true);
+    await nextFrame(page);
+    await nextFrame(page);
+
+    // The page's clock, a minute on by its next frame.
+    const clock = page.window.performance;
+    const now = clock.now.bind(clock);
+    vi.spyOn(clock, "now").mockImplementation(() => now() + 60_000);
+    onTestFinished(() => {
+      vi.restoreAllMocks();
+    });
+    await nextFrame(page);
+    await nextFrame(page);
+    expect(hidden).toEqual([]);
+
+    // The second it counted for, and the second still to go.
+    await expect.poll(() => hidden, { timeout: 3000 }).toEqual(["covered"]);
+  });
+
+  it("counts none of the time its element could be seen toward the next wait", async () => {
+    const page = await open({ html: html(flush + dialogCss, inTheMiddle + dialog) });
+    const hidden: string[] = [];
+    showOn(page, {}, { wait: 400, onHidden: (why) => hidden.push(why) });
+    setDialog(page, true);
+    await new Promise((done) => setTimeout(done, 100));
+    setDialog(page, false);
+    await new Promise((done) => setTimeout(done, 600));
+
+    setDialog(page, true);
+    await nextFrame(page);
+    await nextFrame(page);
+    expect(hidden).toEqual([]);
+
+    await expect.poll(() => hidden).toEqual(["covered"]);
+  });
+
+  it("never tells of an element its user scrolled away from", async () => {
+    const page = await open({ html: html(flush, list) });
+    const hidden: string[] = [];
+    const shown = showOn(page, {}, { wait: 40, onHidden: (why) => hidden.push(why) });
+    expectBeside(shown, "bottom");
+
+    listOf(page).scrollTop = 100;
+    await nextFrame(page);
+    expect(drawnIn(shown.root)).toBeUndefined();
+
+    await new Promise((done) => setTimeout(done, 250));
+    expect(hidden).toEqual([]);
+  });
+
+  it("leaves nothing of the wait behind when it is taken away while its element is hidden", async () => {
+    const page = await open({ html: html(flush + dialogCss, inTheMiddle + dialog) });
+    const hidden: string[] = [];
+    const shown = showOn(page, {}, { wait: 80, onHidden: (why) => hidden.push(why) });
+    setDialog(page, true);
+    await nextFrame(page);
+
+    shown.tooltip.remove();
+    await new Promise((done) => setTimeout(done, 250));
+
+    expect(hidden).toEqual([]);
   });
 });
 

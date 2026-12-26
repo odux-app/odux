@@ -21,7 +21,7 @@ import {
 } from "../test/guide.ts";
 import { hostile } from "../test/hostile.ts";
 import { look, type Page } from "../test/page.ts";
-import { nextFrame, reported } from "../test/step.ts";
+import { dialog, dialogCss, flush, nextFrame, reported, setDialog } from "../test/step.ts";
 import { addInline, served } from "../test/strict.ts";
 import { mountHost } from "./host.ts";
 import { play } from "./player.ts";
@@ -1342,6 +1342,176 @@ describe("a step whose element isn't there", () => {
     expect(drawn(root)).toEqual(["tooltip"]);
     expect(root.querySelector(".tooltip")?.textContent).toContain("This is reset.");
     expect(timedOut).toHaveLength(1);
+  });
+});
+
+describe("a step whose element stays hidden", () => {
+  // Its element is on the page and the engine finds it, and its user can't
+  // see it. The player does for it what it does for an element that isn't
+  // there: it waits, and tells its caller once the wait has run out.
+  const after = (milliseconds: number) => new Promise((done) => setTimeout(done, milliseconds));
+  /** The app's page with a dialog a class opens over all of it. */
+  const openAppWithDialog = () => openApp(app + dialog, flush + dialogCss);
+
+  it("under a dialog that never closes: nothing shows, the caller is told once and why, and the guide waits at that step", async () => {
+    const page = await openAppWithDialog();
+    const flows = [
+      flowOf("tour", [tooltipOn(page, "invite"), tooltipOn(page, "export")]),
+      flowOf("news", [tooltipOn(page, "new")]),
+    ];
+    setDialog(page, true);
+    const hidden: [Place, string][] = [];
+    const timedOut: Place[] = [];
+    const store = memory();
+    const { root, player, seen } = playOn(page, flows, {
+      store,
+      wait: 40,
+      onHidden: (at, why) => hidden.push([at, why]),
+      onTimedOut: (at) => timedOut.push(at),
+    });
+    expect(hidden).toEqual([]);
+
+    await expect.poll(() => hidden).toEqual([[{ flow: "tour", step: "invite" }, "covered"]]);
+    await after(200);
+
+    // Told once, and as hidden: its element is there, so no wait for one ran out.
+    expect(hidden).toHaveLength(1);
+    expect(timedOut).toEqual([]);
+    // Not skipped to the step after it, not ended, and no other guide started.
+    expect(drawn(root)).toEqual([]);
+    expect(player.at).toEqual({ flow: "tour", step: "invite" });
+    expect(seen).toEqual(["invite"]);
+    expect(store.kept()).toEqual({ at: { flow: "tour", step: "invite" }, ended: [] });
+  });
+
+  it("under a dialog that closes after its wait has run out: it shows then, and the caller was told once", async () => {
+    const page = await openAppWithDialog();
+    const step = tooltipOn(page, "invite");
+    setDialog(page, true);
+    const hidden: string[] = [];
+    const { root, player } = playOn(page, [flowOf("tour", [step])], {
+      wait: 40,
+      onHidden: (_, why) => hidden.push(why),
+    });
+    await expect.poll(() => hidden).toEqual(["covered"]);
+    expect(drawn(root)).toEqual([]);
+
+    setDialog(page, false);
+    await nextFrame(page);
+
+    expect(drawn(root)).toEqual(["tooltip"]);
+    expect(player.at).toEqual({ flow: "tour", step: "invite" });
+    expect(hidden).toEqual(["covered"]);
+  });
+
+  it("under a menu that opens and closes: it hides and shows with it, and no wait runs out while it keeps coming back", async () => {
+    const page = await openAppWithDialog();
+    const hidden: string[] = [];
+    const wait = 1000;
+    const { root } = playOn(page, [flowOf("tour", [tooltipOn(page, "invite")])], {
+      wait,
+      onHidden: (_, why) => hidden.push(why),
+    });
+    expect(drawn(root)).toEqual(["tooltip"]);
+
+    // Covered for a sixth of its wait, eight times over: longer in all than
+    // the wait, and never that long at once.
+    for (let turn = 0; turn < 8; turn++) {
+      setDialog(page, true);
+      await nextFrame(page);
+      expect(drawn(root)).toEqual([]);
+      await after(wait / 6);
+
+      setDialog(page, false);
+      await nextFrame(page);
+      expect(drawn(root)).toEqual(["tooltip"]);
+    }
+    expect(hidden).toEqual([]);
+
+    // Covered for good: this wait does run out, and the caller is told of it.
+    setDialog(page, true);
+    await expect.poll(() => hidden, { timeout: 3 * wait }).toEqual(["covered"]);
+  });
+
+  it("in a section that is collapsed: the caller is told it is clipped, and the step shows once the section opens", async () => {
+    const page = await openApp();
+    const step = tooltipOn(page, "invite");
+    const section = the(page, "invite").parentElement;
+    if (!section) throw new Error("The button is in no section.");
+    section.style.cssText += "; height: 0; overflow: hidden";
+    const hidden: string[] = [];
+    const { root } = playOn(page, [flowOf("tour", [step])], {
+      wait: 40,
+      onHidden: (_, why) => hidden.push(why),
+    });
+
+    await expect.poll(() => hidden).toEqual(["clipped"]);
+    expect(drawn(root)).toEqual([]);
+
+    section.style.height = "auto";
+    await nextFrame(page);
+    expect(drawn(root)).toEqual(["tooltip"]);
+  });
+
+  it("a beacon's element under a dialog: its caller is told the same", async () => {
+    const page = await openAppWithDialog();
+    const step = beaconOn(page, "invite");
+    setDialog(page, true);
+    const hidden: [Place, string][] = [];
+    const { root } = playOn(page, [flowOf("tour", [step])], {
+      wait: 40,
+      onHidden: (at, why) => hidden.push([at, why]),
+    });
+
+    await expect.poll(() => hidden).toEqual([[{ flow: "tour", step: "invite" }, "covered"]]);
+    expect(drawn(root)).toEqual([]);
+
+    setDialog(page, false);
+    await nextFrame(page);
+    expect(drawn(root)).toEqual(["beacon"]);
+  });
+
+  it("is never scrolled to under the dialog, and is once the dialog closes", async () => {
+    // The button is half out of the window's bottom edge, on a page that scrolls.
+    const page = await openApp(
+      `<div style="height: 3000px"><button id="invite" style="position: absolute; left: 400px; top: 748px; height: 40px">Invite a teammate</button></div>${dialog}`,
+      flush + dialogCss,
+    );
+    const step = tooltipOn(page, "invite");
+    setDialog(page, true);
+    const { root } = playOn(page, [flowOf("tour", [step])], { wait: 40 });
+
+    await after(150);
+    expect(drawn(root)).toEqual([]);
+    expect(page.window.scrollY).toBe(0);
+
+    setDialog(page, false);
+    await nextFrame(page);
+    expect(drawn(root)).toEqual(["tooltip"]);
+    expect(page.window.scrollY).toBeGreaterThan(0);
+  });
+
+  it("stopped while its element is hidden: nothing more is told of it, and nothing is left running", async () => {
+    const page = await openAppWithDialog();
+    const step = tooltipOn(page, "invite");
+    setDialog(page, true);
+    const left = running(page);
+    const hidden: string[] = [];
+    const { player } = playOn(page, [flowOf("tour", [step])], {
+      wait: 80,
+      onHidden: (_, why) => hidden.push(why),
+    });
+    await nextFrame(page);
+    // The wait is counted in the step's own frames: no timer runs for it.
+    expect(left()).toMatchObject({ timers: 0 });
+    expect(left().frames).toBeGreaterThan(0);
+
+    player.stop();
+
+    expect(left()).toEqual(nothing);
+    await after(250);
+    expect(hidden).toEqual([]);
+    expect(left()).toEqual(nothing);
   });
 });
 

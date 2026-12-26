@@ -21,6 +21,7 @@ So far it holds the host, the player that starts the flow that is for this page 
 - **Only one step is on the page.** The step before is taken off, and its search for its element stopped, before the next shows. When the guide ends nothing of it is left: no element, no observer, no timer, no listener.
 - **It carries on across pages.** The user's place is kept in the tab's session storage, written before the click that moved the guide on reaches the page, so the page a link loads carries on at the same step. Where a router changes the page without a load, the next step shows as soon as its element is there.
 - **A step whose element isn't on the page waits for it** and shows nothing meanwhile, for as long as it takes: the guide never skips the step, never ends over it, and never scrolls the page to find it. `onTimedOut` hears when a step has waited its whole `wait` out, once for each wait that ran out.
+- **A step whose element the user can't see waits the same way.** Nothing is drawn while a dialog is over the element, its section is collapsed or its list has scrolled it away, and the step is back in the frame it can be seen again. Covered in part, it shows. `onHidden` hears, with `covered` or `clipped`, when the element has been hidden its whole `wait`, and never of one the user scrolled away from. `src/hidden.ts` says what counts.
 - **One guide plays at a time.** The one the user is in the middle of carries on. Otherwise the first of `flows` starts that hasn't ended and whose rules all hold, and the rest wait for another page. A flow that holds anything this runtime doesn't know is left out whole.
 - **Keyboard focus follows the guide** from a step to the next when the user pressed a button of the guide, and stays where it is when they clicked the page.
 - **The buttons' words are the caller's:** `labels: { next, done, close }`, in English where left out.
@@ -54,8 +55,8 @@ The line is the same before the snippet has loaded and after, and an app that si
 
 - **It stays beside its element.** Where the element is gets read before every paint, so the tooltip is beside it in the same frame after a scroll of the page or of a list inside it, a resize, a banner opening above or a panel sliding in.
 - **It stays inside the window.** It goes on the side the step asks for, on another side where that one has no room, and its arrow keeps pointing at the element when the tooltip has to move off centre. A step that names no side goes below.
-- **It shows only on the right element.** While the engine can't tell which element the step means, nothing is drawn. When a framework replaces the element with a new node, the tooltip moves to it.
-- **The element is scrolled into view** the first time the step finds it, unless all of it already shows.
+- **It shows only on the right element, and only where the user can see it.** While the engine can't tell which element the step means, nothing is drawn, nor while something covers the element or a box around it clips all of it away. When a framework replaces the element with a new node, the tooltip moves to it.
+- **The element is scrolled into view** the first time the step finds it with nothing over it, unless all of it already shows. A page is never scrolled behind the dialog that covers it.
 - **A step's title and body are text**, never HTML, so a flow can't put markup into the page.
 - **It holds the guide's buttons when it is given them** (`controls`): the one that moves on under its words, and a cross in its corner. With them a screen reader hears a dialog named by the step's title, and the page stays in reach.
 - **Its look comes from custom properties** set on the host, `--odux-bg`, `--odux-ink` and the rest in `src/tokens.ts`, which the page's CSS can't change.
@@ -77,7 +78,7 @@ Placing it and following its element take 0.8 kB gzipped and no dependency.
 
 `showBeacon(host, step)` shows a beacon step: a small pulsing marker on the corner of the step's element, which shows the step's title and body when the user asks.
 
-- **It stays on its element,** as a tooltip stays beside its own, and is gone while the engine can't tell which element the step means. It never scrolls the page to itself.
+- **It stays on its element,** as a tooltip stays beside its own, and is gone while the engine can't tell which element the step means or the user can't see that element. It is never hidden by its own marker, which lies on the element. It never scrolls the page to itself.
 - **It opens on a click, and from the keyboard** with Enter or Space. The same again closes it, and so do Escape and a click anywhere else, both of which the page still gets.
 - **Its hint doesn't cover its element.** It opens above the marker, or under the element where there is no room above. It holds the guide's buttons when the beacon is given them.
 - **It doesn't pulse for a user who asked their system for less motion,** and stops for everyone once it has been opened.

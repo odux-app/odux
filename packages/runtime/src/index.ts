@@ -2,6 +2,7 @@ export { showBeacon, type Beacon, type BeaconOptions } from "./beacon.ts";
 export { takeCalls, type Calls } from "./calls.ts";
 export type { Control, Controls } from "./controls.ts";
 export type { StepOptions } from "./follow.ts";
+export type { Hidden } from "./hidden.ts";
 export { hostTag, mountHost, type Host } from "./host.ts";
 export { showModal, type Modal, type ModalOptions } from "./modal.ts";
 export { play, type HeldBack, type Labels, type PlayOptions, type Player } from "./player.ts";

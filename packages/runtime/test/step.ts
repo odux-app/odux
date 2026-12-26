@@ -6,6 +6,23 @@ import type { Page } from "./page.ts";
 /** A page whose body starts at the viewport's corner, so an element is where its own style puts it. */
 export const flush = `body { margin: 0; }`;
 
+/**
+ * A dialog over the whole page, as a library draws one: in the page from
+ * the start, and closed until its class says open.
+ */
+export const dialog = `<div id="dialog" class="dialog"><div role="dialog" aria-label="Share" class="sheet">Share this report</div></div>`;
+export const dialogCss = `
+  .dialog { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); }
+  .dialog.open { display: block; }
+  .sheet { position: absolute; left: 300px; top: 200px; width: 400px; height: 300px; background: white; }`;
+
+/** Opens or closes the page's dialog, by its class. */
+export function setDialog({ document }: Page, open: boolean): void {
+  const element = document.getElementById("dialog");
+  if (!element) throw new Error("The page has no dialog.");
+  element.classList.toggle("open", open);
+}
+
 /** The element marked data-target, in the document or in an iframe inside it. */
 export function targetIn(document: Document): Element {
   const target = document.querySelector("[data-target]");

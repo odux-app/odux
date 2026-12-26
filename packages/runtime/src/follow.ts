@@ -1,8 +1,9 @@
 // Keeping what odux draws beside an element of the customer's page: which
 // element a step means, as the engine reports it, and where that element
-// is, read again before every paint.
+// is and whether the user can see it, read again before every paint.
 import { anchor, type AnchorOptions, type Anchoring } from "@odux/engine-web";
 import type { Fingerprint } from "@odux/flow-schema";
+import { hiddenBy, type Hidden } from "./hidden.ts";
 import type { Box } from "./place.ts";
 
 /**
@@ -67,6 +68,13 @@ export interface StepOptions extends AnchorOptions {
    */
   readonly onOutcome?: (outcome: Anchoring["outcome"]) => void;
   /**
+   * Told when the step has had its element for its wait, `wait`, and the
+   * user still can't see it, and why (hidden.ts): once for each wait that
+   * ran out. The step goes on following its element, and shows once the
+   * user can see it. Never told of an element the user scrolled away from.
+   */
+  readonly onHidden?: (why: Hidden) => void;
+  /**
    * Told when the user clicks the step's element, or anything inside it,
    * with a pointer, a finger or the keyboard. It is heard before the page
    * hears it, and the page still gets it: a guide takes none of its clicks.
@@ -74,8 +82,22 @@ export interface StepOptions extends AnchorOptions {
   readonly onTargetClick?: () => void;
 }
 
-/** What a step draws with: called with where its element is, and which element that is. */
+/**
+ * What a step draws with: called with where its element is, and which
+ * element that is. No box while there is nothing to draw beside: no
+ * element, or one the user can't see.
+ */
 export type Draw = (box: Box | undefined, element: Element | undefined) => void;
+
+/** How long a step's element may be hidden before its caller is told, where `wait` is left out: `anchor`'s own. */
+const defaultWait = 10_000;
+
+/**
+ * The most one frame adds to how long an element has been hidden, in
+ * milliseconds. A tab in the background gets no frames, and the minutes it
+ * spent there are no part of a wait its user sat through.
+ */
+const longestFrame = 1_000;
 
 /**
  * Follows a step's element for as long as the step shows, and returns what
@@ -94,8 +116,16 @@ export type Draw = (box: Box | undefined, element: Element | undefined) => void;
  * never left pointing at where it was. While the engine abstains no frame
  * is asked for: a step with no element costs a still page nothing.
  *
- * `found` is called once, the first time the step has an element, before it
- * is drawn.
+ * The engine finds an element in the page's structure. Whether the user can
+ * see it is read here, before every paint (hidden.ts), and `draw` gets no
+ * box while they can't: a dialog is open over it, its section is collapsed,
+ * or its list has scrolled it away. A step whose element stays hidden waits
+ * as one whose element isn't there does, and `onHidden` is told once its
+ * wait has run out.
+ *
+ * `found` is called once, before the step is first drawn: the first time it
+ * has an element with nothing over it. A tooltip scrolls to its element
+ * then, and a page isn't scrolled behind the dialog that covers it.
  *
  * A click on the step's element is heard on the element's own document, as
  * the click starts down the page and before any handler of the app's can
@@ -113,6 +143,11 @@ export function followStep(
   let seen = false;
   let stopped = false;
   let stopFrames: (() => void) | undefined;
+  const wait = options?.wait ?? defaultWait;
+  /** How long the element has been hidden, when its last frame was, and whether the caller has been told. */
+  let hiddenFor = 0;
+  let last: number | undefined;
+  let told = false;
   /** The document clicks are heard on: the one the step's element is in. */
   let heardOn: Document | undefined;
 
@@ -126,7 +161,31 @@ export function followStep(
     heardOn?.addEventListener("click", clicked, true);
   };
   const frame = (): void => {
-    draw(element && boxOf(element, page), element);
+    let box = element && boxOf(element, page);
+    let why = element && box ? hiddenBy(element, page) : undefined;
+    if (element && box && !seen && why !== "covered") {
+      seen = true;
+      if (found) {
+        found(element);
+        // It may have scrolled the page.
+        box = boxOf(element, page);
+        why = box && hiddenBy(element, page);
+      }
+    }
+    if (why === undefined || why === "scrolled") {
+      hiddenFor = 0;
+      last = undefined;
+      told = false;
+    } else {
+      const now = view.performance.now();
+      if (last !== undefined) hiddenFor += Math.min(now - last, longestFrame);
+      last = now;
+      if (!told && hiddenFor >= wait) {
+        told = true;
+        options?.onHidden?.(why);
+      }
+    }
+    draw(why ? undefined : box, element);
   };
   const follow = (outcome: Anchoring["outcome"]): void => {
     element = outcome.status === "resolved" ? outcome.match.candidate.handle : undefined;
@@ -134,10 +193,6 @@ export function followStep(
     options?.onOutcome?.(outcome);
     // Whoever heard the outcome may have ended the step on hearing it.
     if (stopped) return;
-    if (element && !seen) {
-      seen = true;
-      found?.(element);
-    }
     frame();
     if (!element) {
       stopFrames?.();

@@ -36,7 +36,9 @@ export interface PlayOptions extends AnchorOptions {
   readonly onChange?: (at: Place | undefined) => void;
   /**
    * Told when the step on screen has gone its wait without its element, and
-   * so may never show (`timed_out` in engine-core's outcome.ts).
+   * so may never show (`timed_out` in engine-core's outcome.ts): once for
+   * each wait that ran out. The guide goes on waiting at that step. This is
+   * how its author gets to hear that it did.
    */
   readonly onTimedOut?: (at: Place) => void;
 }
@@ -92,9 +94,26 @@ interface Shown {
  * takes focus, since that button is gone. A step reached any other way
  * leaves focus where the user has it.
  *
- * A step whose element isn't on the page shows nothing and waits for it.
- * What the guide does when it never comes is decided in one place,
- * `timedOut` below.
+ * **A step whose element isn't there** shows nothing and waits for it, for
+ * as long as it takes. The guide never skips the step and never ends over
+ * it, and the player never scrolls the page to look for it:
+ * - The user may only be on another page. A step on the invoices page has
+ *   no element on the customers page, and looks from here exactly as a step
+ *   whose button the app removed. A guide that skipped or ended once a wait
+ *   ran out would run through its steps, or end, while its user read
+ *   another page for ten seconds.
+ * - A skipped step shows the user a later instruction without the one it
+ *   follows. Nothing is better than a step out of order.
+ * - Its element may come and go, as a button on a carousel's slide does:
+ *   the step shows and hides with it. Each absence has its own wait, so one
+ *   that keeps coming back never runs its wait out.
+ * - Its element may not be drawn yet, as a row of a long list isn't until
+ *   the user scrolls to it. The step shows when they do. Scrolling a list
+ *   to find a row would move the user's page under them.
+ *
+ * Once a wait has run out the caller is told, so that the guide's author
+ * can be (`onTimedOut`). The cost: a guide waiting at a step that never
+ * comes holds back the guides behind it in that tab.
  */
 export function play(host: Host, flows: readonly unknown[], options: PlayOptions = {}): Player {
   const view = host.element.ownerDocument.defaultView;
@@ -130,15 +149,6 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
     onChange?.(undefined);
   };
 
-  /**
-   * The one place a step whose element never comes is dealt with. The step
-   * keeps waiting, and shows if its element does come: the engine goes on
-   * looking after it reports the step timed out.
-   */
-  const timedOut = (place: Place): void => {
-    onTimedOut?.(place);
-  };
-
   const show = (index: number, focus: boolean): void => {
     const step = flow.steps[index];
     if (!step) {
@@ -160,6 +170,8 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
     const endHere = (): void => {
       if (at === place) end();
     };
+    // Whether the step's wait has run out and its element hasn't come since.
+    let late = false;
     const last = index === flow.steps.length - 1;
     const next: Control = { label: last ? labels.done : labels.next, press: moveOn };
     const close: Control = { label: labels.close, press: endHere };
@@ -170,7 +182,12 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       close,
       focus,
       heard: (outcome) => {
-        if (outcome.status === "abstained" && outcome.reason === "timed_out") timedOut(place);
+        // The step goes on waiting, and shows if its element does come: the
+        // engine keeps looking after a wait has run out. It says so at every
+        // look until then, and the caller is told once.
+        const out = outcome.status === "abstained" && outcome.reason === "timed_out";
+        if (out && !late) onTimedOut?.(place);
+        late = out;
       },
     });
     onChange?.(place);

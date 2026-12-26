@@ -802,6 +802,90 @@ describe("nothing of a guide is left running", () => {
     expect(left()).toEqual(nothing);
   });
 
+  /** Each way a step ends: what the user, or the player's caller, does. */
+  const routes: {
+    route: string;
+    advance?: "target_click";
+    end: (playing: Playing) => void | Promise<void>;
+  }[] = [
+    {
+      route: "its button",
+      end: ({ root }: Playing) => {
+        button(root, "next").click();
+      },
+    },
+    {
+      route: "a click on its element",
+      advance: "target_click",
+      end: ({ page }: Playing) => {
+        the(page, "new").click();
+      },
+    },
+    {
+      route: "its cross",
+      end: ({ root }: Playing) => {
+        button(root, "close").click();
+      },
+    },
+    {
+      route: "Escape",
+      end: async ({ root }: Playing) => {
+        root.querySelector<HTMLElement>(".tooltip")?.focus();
+        await userEvent.keyboard("{Escape}");
+      },
+    },
+    {
+      route: "the player being stopped",
+      end: ({ player }: Playing) => {
+        player.stop();
+      },
+    },
+  ];
+
+  it.each(routes)("once a step has ended by $route", async ({ end, advance }) => {
+    const page = await openApp();
+    const left = running(page);
+    const playing = playOn(page, [flowOf("tour", [tooltipOn(page, "new", { advance })])]);
+    expect(drawn(playing.root)).toEqual(["tooltip"]);
+    expect(left().observers).toBeGreaterThan(0);
+
+    await end(playing);
+
+    expect(drawn(playing.root)).toEqual([]);
+    expect(left()).toEqual(nothing);
+    // And nothing starts again when the page changes.
+    the(page, "new").replaceWith(the(page, "new").cloneNode(true));
+    await new Promise((done) => setTimeout(done, 100));
+    expect(left()).toEqual(nothing);
+  });
+
+  it("once the player is stopped after a step's wait has run out: nothing more is told of it", async () => {
+    const page = await openApp();
+    const step = tooltipOn(page, "invite");
+    const panel = the(page, "invite").parentElement;
+    const invite = the(page, "invite");
+    invite.remove();
+    const left = running(page);
+    const timedOut: Place[] = [];
+    const { root, player } = playOn(page, [flowOf("tour", [step])], {
+      wait: 40,
+      onTimedOut: (at) => timedOut.push(at),
+    });
+    await expect.poll(() => timedOut).toHaveLength(1);
+    // Its wait is over, and it is still watching the page for its element.
+    expect(left()).toMatchObject({ timers: 0 });
+    expect(left().observers).toBeGreaterThan(0);
+
+    player.stop();
+
+    expect(left()).toEqual(nothing);
+    panel?.append(invite);
+    await reported(page);
+    expect(drawn(root)).toEqual([]);
+    expect(timedOut).toHaveLength(1);
+    expect(left()).toEqual(nothing);
+  });
+
   it("once the player is stopped while a step waits for an element that hasn't come", async () => {
     const page = await openApp();
     const step = tooltipOn(page, "invite");
@@ -1271,8 +1355,53 @@ describe("keyboard focus", () => {
   });
 });
 
-describe("a step whose element never comes", () => {
-  it("is reported once its wait is over, goes on waiting, and shows when its element comes after all", async () => {
+describe("a step whose element isn't there", () => {
+  /** Lets this long pass, on the clock the engine's own wait runs on. */
+  const after = (milliseconds: number) => new Promise((done) => setTimeout(done, milliseconds));
+
+  it("and never comes: nothing shows, the caller is told once, and the guide waits at that step", async () => {
+    const page = await openApp();
+    const missing = tooltipOn(page, "invite");
+    the(page, "invite").remove();
+    const timedOut: Place[] = [];
+    const store = memory();
+    // A step after it whose element is on the page, and a second guide.
+    const flows = [
+      flowOf("tour", [missing, tooltipOn(page, "export")]),
+      flowOf("news", [tooltipOn(page, "new")]),
+    ];
+    const { root, player, seen } = playOn(page, flows, {
+      store,
+      wait: 40,
+      onTimedOut: (at) => timedOut.push(at),
+    });
+    expect(timedOut).toEqual([]);
+
+    await expect.poll(() => timedOut).toEqual([{ flow: "tour", step: "invite" }]);
+    // The page goes on changing, and the engine looks again each time. A
+    // button of the step's name comes and goes in another part of the page:
+    // not the step's, and near enough that the engine has something new to
+    // say of the step each time, with its wait still over.
+    for (const turn of [1, 2, 3]) {
+      const namesake = page.document.createElement("button");
+      namesake.textContent = "Invite a teammate";
+      namesake.dataset.turn = String(turn);
+      the(page, "toolbar").append(namesake);
+      await reported(page);
+      expect(drawn(root)).toEqual([]);
+      namesake.remove();
+      await reported(page);
+    }
+
+    // Told once. Not skipped to the step after it, not ended, and no other guide started.
+    expect(timedOut).toEqual([{ flow: "tour", step: "invite" }]);
+    expect(drawn(root)).toEqual([]);
+    expect(player.at).toEqual({ flow: "tour", step: "invite" });
+    expect(seen).toEqual(["invite"]);
+    expect(store.kept()).toEqual({ at: { flow: "tour", step: "invite" }, ended: [] });
+  });
+
+  it("and comes after its wait has run out: it shows then, and the caller was told once", async () => {
     const page = await openApp();
     const step = tooltipOn(page, "invite");
     const panel = the(page, "invite").parentElement;
@@ -1283,15 +1412,123 @@ describe("a step whose element never comes", () => {
       wait: 40,
       onTimedOut: (at) => timedOut.push(at),
     });
-    expect(timedOut).toEqual([]);
-
-    await expect.poll(() => timedOut).toEqual([{ flow: "tour", step: "invite" }]);
-    expect(player.at).toEqual({ flow: "tour", step: "invite" });
+    await expect.poll(() => timedOut).toHaveLength(1);
     expect(drawn(root)).toEqual([]);
 
     panel?.append(invite);
     await reported(page);
+
     expect(drawn(root)).toEqual(["tooltip"]);
+    expect(player.at).toEqual({ flow: "tour", step: "invite" });
+    expect(timedOut).toHaveLength(1);
+  });
+
+  it("and comes and goes, as a button on a carousel's slide does: it shows and hides with it, and no wait runs out while it keeps coming back", async () => {
+    const page = await openApp();
+    const step = tooltipOn(page, "invite");
+    const panel = the(page, "invite").parentElement;
+    const invite = the(page, "invite");
+    const timedOut: Place[] = [];
+    const wait = 1000;
+    const { root } = playOn(page, [flowOf("tour", [step])], {
+      wait,
+      onTimedOut: (at) => timedOut.push(at),
+    });
+    expect(drawn(root)).toEqual(["tooltip"]);
+
+    // Gone for a sixth of its wait, eight times over: longer in all than
+    // the wait, and never that long at once.
+    for (let turn = 0; turn < 8; turn++) {
+      invite.remove();
+      await reported(page);
+      expect(drawn(root)).toEqual([]);
+      await after(wait / 6);
+
+      panel?.append(invite);
+      await reported(page);
+      expect(drawn(root)).toEqual(["tooltip"]);
+    }
+    expect(timedOut).toEqual([]);
+
+    // Gone for good: this wait does run out, and the caller is told of it.
+    invite.remove();
+    await expect.poll(() => timedOut, { timeout: wait * 4 }).toHaveLength(1);
+    expect(drawn(root)).toEqual([]);
+
+    // Each wait that runs out is told of, once: back, and gone again.
+    panel?.append(invite);
+    await reported(page);
+    expect(drawn(root)).toEqual(["tooltip"]);
+    invite.remove();
+    await expect.poll(() => timedOut, { timeout: wait * 4 }).toHaveLength(2);
+  });
+
+  it("in a list that draws only the rows on screen: the player scrolls nothing, and the step shows once the user scrolls to its row", async () => {
+    // Two hundred settings, of which the list draws the six in view. One of
+    // them, far down, has the button the step points at.
+    const page = await openApp(
+      `<main style="position: absolute; left: 280px; top: 120px">
+        <div id="list" role="list" aria-label="Settings" style="position: relative; width: 320px; height: 240px; overflow: auto">
+          <div id="rows" style="position: relative; height: 8000px"></div>
+        </div>
+      </main>`,
+    );
+    const list = the(page, "list");
+    const rows = the(page, "rows");
+    const height = 40;
+    const draw = () => {
+      const first = Math.floor(list.scrollTop / height);
+      rows.replaceChildren(
+        ...Array.from({ length: 6 }, (_, place) => {
+          const number = first + place + 1;
+          const row = page.document.createElement("div");
+          row.setAttribute("role", "listitem");
+          row.style.cssText = `position: absolute; top: ${String((number - 1) * height)}px; height: ${String(height)}px`;
+          row.textContent = `Setting ${String(number)}`;
+          if (number === 121) {
+            const reset = page.document.createElement("button");
+            reset.id = "reset";
+            reset.textContent = "Reset the weekly digest";
+            row.append(reset);
+          }
+          return row;
+        }),
+      );
+    };
+    list.addEventListener("scroll", draw);
+    const scrollTo = async (row: number) => {
+      list.scrollTop = (row - 1) * height;
+      // The list draws on its scroll event, which comes with the next frame.
+      await nextFrame(page);
+      await nextFrame(page);
+    };
+    draw();
+
+    // The author picked the button with the list scrolled to its row.
+    await scrollTo(120);
+    const step = tooltipOn(page, "reset");
+    await scrollTo(1);
+    expect(page.document.getElementById("reset")).toBeNull();
+
+    const timedOut: Place[] = [];
+    const { root } = playOn(page, [flowOf("tour", [step])], {
+      wait: 40,
+      onTimedOut: (at) => timedOut.push(at),
+    });
+    await expect.poll(() => timedOut).toHaveLength(1);
+
+    // Nothing shows, and the list is where its user left it.
+    expect(drawn(root)).toEqual([]);
+    expect(list.scrollTop).toBe(0);
+    expect(page.window.scrollY).toBe(0);
+    expect(page.document.getElementById("reset")).toBeNull();
+
+    await scrollTo(120);
+    await reported(page);
+
+    expect(drawn(root)).toEqual(["tooltip"]);
+    expect(root.querySelector(".tooltip")?.textContent).toContain("This is reset.");
+    expect(timedOut).toHaveLength(1);
   });
 });
 

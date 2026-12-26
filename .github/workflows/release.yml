@@ -3,10 +3,10 @@
 # and nobody publishes from a machine.
 #
 # It publishes each package whose version npm doesn't have yet, and nothing
-# otherwise. So most commits publish nothing, and the merge of a version PR,
-# the one `pnpm version-packages` makes, is the go-ahead: it raises the three
-# versions. A second run on the same commit finds them on npm and publishes
-# nothing.
+# otherwise. So most commits publish nothing, and the merge of a PR that
+# changes what npm gets is the go-ahead: that PR raises the three versions
+# itself, and CI fails one that doesn't (scripts/check-release.ts). A second
+# run on the same commit finds them on npm and publishes nothing.
 #
 # Why the public repo. npm's trusted publishing lets one named workflow in one
 # named repo publish with no stored token, and npm accepts a release only from

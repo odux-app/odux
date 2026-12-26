@@ -4,7 +4,7 @@
 # On a PR, only the checks the change could make fail run (ODUX-210).
 # scripts/ci-plan.ts asks Turborepo which ones those are, from the map in
 # turbo.json of what each check reads. Prettier, the root's type-check, the
-# changeset check and the map's own test always run: they are cheap. Every
+# release check and the scripts' own tests always run: they are cheap. Every
 # check runs instead whenever that can't be shown: on master after a merge,
 # as the backstop for anything the map misses, in a run started by hand, and
 # when the PR changes the lockfile, the workflows, the setup, turbo.json or
@@ -87,7 +87,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # All of it: the plan and the changeset check compare the PR with
+          # All of it: the plan and the release check compare the PR with
           # its base.
           fetch-depth: 0
       - uses: ./.github/actions/setup
@@ -100,20 +100,19 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node scripts/ci-plan.ts
-      # The map's own test: each kind of change against what it must run.
-      - name: Check the map of what each check reads
+      # The scripts' own tests: the map's, each kind of change against what it
+      # must run, and the release check's.
+      - name: Test the map of what each check reads, and the release check
         run: pnpm exec vitest run --dir scripts
-      # A PR that changes what npm gets from a published package says so in a
-      # changeset (.changeset/README.md). A release PR has none to show: it
-      # deletes the changesets it writes into the changelogs, so it is let
-      # through.
-      - if: github.event_name == 'pull_request'
+      # Merging is what publishes, so a PR that changes what npm gets from a
+      # published package raises the version and writes the changelogs itself
+      # (.changeset/README.md). scripts/check-release.ts says what it holds a
+      # PR to.
+      - name: Check that a change to a published package comes with its release
+        if: github.event_name == 'pull_request'
         env:
           BASE: origin/${{ github.base_ref }}
-        run: |
-          if [ -z "$(git diff --name-only --diff-filter=D "$BASE...HEAD" -- .changeset)" ]; then
-            pnpm changeset status --since="$BASE"
-          fi
+        run: node scripts/check-release.ts "$BASE"
       # Cache entries can't be updated, so each run saves a new one, keyed by
       # commit and attempt, and restores the newest earlier one: from this PR
       # first, then from master. The weekly run restores nothing, so every task

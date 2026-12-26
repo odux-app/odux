@@ -11,7 +11,7 @@
 // it merges into and reports each task whose inputs changed, or whose
 // dependencies' did (`turbo query affected`). CI then runs exactly those, plus
 // what always runs because it is cheap: Prettier, the root's type-check, the
-// changeset check, the PR message check and this map's own test. Every check
+// release check, the PR message check and the scripts' own tests. Every check
 // runs instead:
 // - on master after a merge, and in a run started by hand, as the backstop
 //   for anything the map misses;

@@ -28,10 +28,13 @@ export const tokens = `:host {
   --odux-ink: #0b0f1a !important;
   --odux-ink-muted: #4b5563 !important;
   --odux-accent: #7c4dff !important;
+  --odux-accent-hover: #6a3df0 !important;
+  --odux-on-accent: #ffffff !important;
   --odux-focus: #7c4dff !important;
   --odux-scrim: rgba(11, 15, 26, 0.5) !important;
   --odux-font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
   --odux-radius-sm: 6px !important;
+  --odux-radius-md: 10px !important;
   --odux-radius-lg: 16px !important;
   --odux-radius-full: 999px !important;
   --odux-shadow-md: 0 8px 24px rgba(11, 15, 26, 0.14) !important;

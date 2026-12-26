@@ -2,7 +2,7 @@
 
 The snippet a customer installs: it draws odux's guides on their page.
 
-So far it holds the host, the three kinds of step a flow has (the tooltip, the modal and the beacon) and the check that refuses a flow it can't play. Each step is shown on its own: nothing plays a flow's steps in order yet.
+So far it holds the host, the player that plays a flow's steps in order, the three kinds of step a flow has (the tooltip, the modal and the beacon) and the check that refuses a flow it can't play. Nothing yet says which users a flow is for, how often it shows, or fetches one: `play` is given the flows.
 
 ## The host
 
@@ -11,6 +11,21 @@ So far it holds the host, the three kinds of step a flow has (the tooltip, the m
 - **The page's CSS doesn't change what is drawn there.** A reset on every element, a forced font, a rule that hides custom elements until they are defined: none of them reaches into the root, and the host puts every property it would inherit back to its initial value.
 - **odux's CSS doesn't reach the page.** Its styles belong to the root alone, and the host is out of the page's flow, so nothing of the page moves when it arrives.
 - **It runs under a strict Content Security Policy.** No `eval`, no inline script, and no `<style>` element or `style` attribute: the styles are a stylesheet made in script and adopted by the root, which a policy without `unsafe-inline` allows.
+
+## Playing a flow
+
+`play(host, flows)` plays the user's guide on the page: one flow, one step at a time, in the flow's order.
+
+- **A step moves on in the way the flow says,** and in no other. By its button, "Next", or "Done" on the last step. Or, where a tooltip or a beacon says `advance: "target_click"`, by a click on the step's own element, which the page still gets: the step that says "open your invoices" moves on when the user opens them, and has no button.
+- **Every step can be ended.** Each has a cross, and Escape ends it too while keyboard focus is in a tooltip or on a modal. In a beacon's hint Escape hides the hint, as it does without a guide. The guide stops there: no later step shows, and the flow doesn't start again in that tab.
+- **Only one step is on the page.** The step before is taken off, and its search for its element stopped, before the next shows. When the guide ends nothing of it is left: no element, no observer, no timer, no listener.
+- **It carries on across pages.** The user's place is kept in the tab's session storage, written before the click that moved the guide on reaches the page, so the page a link loads carries on at the same step. Where a router changes the page without a load, the next step shows as soon as its element is there.
+- **A step whose element isn't on the page waits for it** and shows nothing meanwhile. `onTimedOut` hears when a step has waited its whole `wait` out.
+- **One guide plays at a time.** The one the user is in the middle of carries on. Otherwise the first of `flows` that hasn't ended starts, and the rest wait for another page. A flow that holds anything this runtime doesn't know is left out whole.
+- **Keyboard focus follows the guide** from a step to the next when the user pressed a button of the guide, and stays where it is when they clicked the page.
+- **The buttons' words are the caller's:** `labels: { next, done, close }`, in English where left out.
+
+The place is kept for the tab only: a link that opens a new tab starts there from what that tab has kept, which is nothing. `store` takes another place to keep it, and `null` keeps it nowhere.
 
 ## The tooltip
 
@@ -21,19 +36,21 @@ So far it holds the host, the three kinds of step a flow has (the tooltip, the m
 - **It shows only on the right element.** While the engine can't tell which element the step means, nothing is drawn. When a framework replaces the element with a new node, the tooltip moves to it.
 - **The element is scrolled into view** the first time the step finds it, unless all of it already shows.
 - **A step's title and body are text**, never HTML, so a flow can't put markup into the page.
+- **It holds the guide's buttons when it is given them** (`controls`): the one that moves on under its words, and a cross in its corner. With them a screen reader hears a dialog named by the step's title, and the page stays in reach.
 - **Its look comes from custom properties** set on the host, `--odux-bg`, `--odux-ink` and the rest in `src/tokens.ts`, which the page's CSS can't change.
 
 Placing it and following its element take 0.8 kB gzipped and no dependency.
 
 ## The modal
 
-`showModal(host, step, { onClose })` shows a modal step: a box in the middle of the window with the step's title and body, over the page, until the user closes it or `remove()` is called.
+`showModal(host, step, { onClose, next })` shows a modal step: a box in the middle of the window with the step's title and body, over the page, until the user closes it or `remove()` is called.
 
 - **It is above everything on the page.** It is the browser's own modal dialog, drawn in the top layer: above a header fixed at any `z-index`, and above the page's own dialogs that were open before it.
 - **The page is out of reach while it is open.** It takes no click and no key, and gets them back when the modal goes.
 - **Keyboard focus moves into it, stays there, and goes back.** Tab and Shift+Tab go round inside the modal, in Safari as in the others, and when it closes focus is where it was.
 - **The user closes it** with its close button or Escape. `onClose` hears of it, and what that means for the guide is the caller's to say.
-- **It fits the window.** 480 pixels wide at most, 16 from the window's edges on a phone, and no taller than the window: a long body scrolls inside it.
+- **Its button moves the guide on** when it is given one (`next`). It sits under the words, is the first stop on Tab, and what a press does is the caller's to say.
+- **It fits the window.** 480 pixels wide at most, 16 from the window's edges on a phone, and no taller than the window: a long body scrolls inside it, above the button.
 
 ## The beacon
 
@@ -41,7 +58,7 @@ Placing it and following its element take 0.8 kB gzipped and no dependency.
 
 - **It stays on its element,** as a tooltip stays beside its own, and is gone while the engine can't tell which element the step means. It never scrolls the page to itself.
 - **It opens on a click, and from the keyboard** with Enter or Space. The same again closes it, and so do Escape and a click anywhere else, both of which the page still gets.
-- **Its hint doesn't cover its element.** It opens above the marker, or under the element where there is no room above.
+- **Its hint doesn't cover its element.** It opens above the marker, or under the element where there is no room above. It holds the guide's buttons when the beacon is given them.
 - **It doesn't pulse for a user who asked their system for less motion,** and stops for everyone once it has been opened.
 - **A screen reader hears a button,** named by the step's title, and whether it is open.
 
@@ -53,7 +70,7 @@ A runtime stays installed for years, bundled into a customer's app or pinned to 
 
 - **It refuses the whole flow.** Playing the rest would show a guide with a step missing, and skipping a rule would show it to users it wasn't meant for.
 - **It says what it didn't know and where:** `{ at: "steps[3].type", value: "checklist" }`.
-- **It checks every place the schema allows only named values:** the flow's `schemaVersion`, each targeting rule's type and operator, each step's type, a tooltip's placement, and how the rows of a step's element are counted.
+- **It checks every place the schema allows only named values:** the flow's `schemaVersion`, each targeting rule's type and operator, each step's type, a tooltip's placement, how a tooltip or a beacon moves on, and how the rows of a step's element are counted.
 - **A field it doesn't know is ignored,** so a flow can gain optional fields without leaving old runtimes behind.
 - **It is not a validation.** odux's API validates a flow against the whole schema when it is published. This reads the schema's plain values and no Zod, which is twice the runtime's size budget.
 

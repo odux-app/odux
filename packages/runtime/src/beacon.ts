@@ -1,9 +1,9 @@
 // A beacon step: a small pulsing marker on an element, which shows what it
 // has to say when the user asks for it.
-import type { AnchorOptions } from "@odux/engine-web";
 import type { BeaconStep } from "@odux/flow-schema";
 import { bubble, cornerOf } from "./bubble.ts";
-import { followStep } from "./follow.ts";
+import type { Controls } from "./controls.ts";
+import { followStep, type StepOptions } from "./follow.ts";
 import type { Host } from "./host.ts";
 import { mark, type Box } from "./place.ts";
 import { adopt } from "./sheet.ts";
@@ -16,6 +16,17 @@ export interface Beacon {
    * element, leaving nothing running. Safe to call more than once.
    */
   remove(): void;
+}
+
+/** What a beacon takes on top of what following its element takes (follow.ts). */
+export interface BeaconOptions extends StepOptions {
+  /** The buttons its hint holds for the user to move the guide with. None when left out. */
+  readonly controls?: Controls;
+  /**
+   * Whether its marker takes keyboard focus when it is first drawn. For a
+   * step the user reached with a button of the step before it.
+   */
+  readonly focus?: boolean;
 }
 
 /**
@@ -124,8 +135,11 @@ let made = 0;
  * anywhere else on the page: a hint left open would cover what the user
  * went on to. And Escape, wherever keyboard focus is: Safari leaves focus
  * where it was when a button is clicked.
+ *
+ * Given `controls`, the hint holds their buttons. Escape still only hides
+ * the hint: ending the guide takes the cross.
  */
-export function showBeacon(host: Host, step: BeaconStep, options?: AnchorOptions): Beacon {
+export function showBeacon(host: Host, step: BeaconStep, options: BeaconOptions = {}): Beacon {
   const page = host.element.ownerDocument;
   const view = page.defaultView;
   // A document with no window draws nothing.
@@ -135,7 +149,7 @@ export function showBeacon(host: Host, step: BeaconStep, options?: AnchorOptions
   adopt(host.root, styles);
   made += 1;
 
-  const hint = bubble(host, "hint", step, "top");
+  const hint = bubble(host, "hint", step, "top", options.controls);
   hint.element.id = `odux-hint-${String(made)}`;
   hint.element.setAttribute("role", "note");
 
@@ -163,6 +177,7 @@ export function showBeacon(host: Host, step: BeaconStep, options?: AnchorOptions
   /** The element whose text direction was last read, and what it was. */
   let read: Element | undefined;
   let rightToLeft = false;
+  let focusDue = options.focus === true;
 
   const drawHint = (): void => {
     hint.draw(open ? beside : undefined);
@@ -227,6 +242,10 @@ export function showBeacon(host: Host, step: BeaconStep, options?: AnchorOptions
     if (!marker.isConnected) {
       host.root.append(marker);
       moved = undefined;
+      if (focusDue) {
+        focusDue = false;
+        marker.focus({ preventScroll: true });
+      }
     }
     if (!moved || moved.left !== next.left || moved.top !== next.top) {
       moved = next;

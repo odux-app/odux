@@ -1,0 +1,1420 @@
+import { captureFingerprint } from "@odux/engine-web";
+import type { BeaconStep, Flow, ModalStep, Step, TooltipStep } from "@odux/flow-schema";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { server, userEvent } from "vitest/browser";
+import { hostile } from "../test/hostile.ts";
+import { html, look, open, type Page } from "../test/page.ts";
+import { flush, nextFrame, reported } from "../test/step.ts";
+import { addInline, served } from "../test/strict.ts";
+import { mountHost } from "./host.ts";
+import { play, type PlayOptions, type Player } from "./player.ts";
+import { key, readKept, type Place, type Store } from "./progress.ts";
+
+// A guide played on a customer's page, 1024 by 768. Each test opens a page of
+// a small app, makes a flow from its controls as an author's picks would,
+// plays it, then does what a user does and reads which step is on screen.
+
+/**
+ * An app's page: a sidebar, a toolbar and a panel further down, each with a
+ * control a step can point at, and room for a tooltip beside every one.
+ */
+const app = `
+  <nav aria-label="Main" style="position: absolute; left: 0; top: 0; width: 200px; padding: 16px">
+    <a id="invoices" href="#invoices">Invoices</a>
+    <a id="customers" href="#customers">Customers</a>
+  </nav>
+  <main style="position: absolute; left: 280px; top: 120px">
+    <h1 id="heading">Invoices</h1>
+    <div id="toolbar" role="toolbar" aria-label="Invoices">
+      <button id="new"><span id="plus">+</span> New invoice</button>
+      <button id="export">Export</button>
+    </div>
+    <section aria-label="Team" style="margin-top: 200px">
+      <button id="invite">Invite a teammate</button>
+    </section>
+  </main>`;
+
+/**
+ * Opens the app's page. Its links are a router's: a click on one changes the
+ * page without loading another, as a single-page app's do.
+ */
+async function openApp(body = app, css = flush): Promise<Page> {
+  const page = await open({ html: html(css, body) });
+  page.document.addEventListener("click", (event) => {
+    if (event.target instanceof page.window.Element && event.target.closest("a")) {
+      event.preventDefault();
+    }
+  });
+  return page;
+}
+
+/** A control of the page, by its id. */
+function the(page: Page, id: string): HTMLElement {
+  const element = page.document.getElementById(id);
+  if (!element) throw new Error(`The page has no #${id}.`);
+  return element;
+}
+
+/** A tooltip step on a control of the page, with its fingerprint captured as a pick would. */
+const tooltipOn = (page: Page, id: string, more: Partial<TooltipStep> = {}): TooltipStep => ({
+  type: "tooltip",
+  id,
+  body: `This is ${id}.`,
+  target: captureFingerprint(the(page, id)),
+  ...more,
+});
+
+const beaconOn = (page: Page, id: string, more: Partial<BeaconStep> = {}): BeaconStep => ({
+  type: "beacon",
+  id,
+  body: `This is ${id}.`,
+  target: captureFingerprint(the(page, id)),
+  ...more,
+});
+
+const welcome: ModalStep = {
+  type: "modal",
+  id: "welcome",
+  title: "Welcome to Pennywell",
+  body: "Let's look around.",
+};
+
+const flowOf = (id: string, steps: readonly Step[]): Flow => ({
+  schemaVersion: 1,
+  id,
+  name: id,
+  targeting: [],
+  steps: [...steps],
+});
+
+/** A store that lives as long as the test, as the tab's storage lives as long as the tab. */
+function memory(held: string | null = null) {
+  return {
+    getItem: () => held,
+    setItem: (_: string, value: string) => {
+      held = value;
+    },
+    /** What the player has kept in it. */
+    kept: (): unknown => (held === null ? undefined : (JSON.parse(held) as unknown)),
+  };
+}
+
+interface Playing {
+  page: Page;
+  player: Player;
+  /** The host's root, where the guide is drawn. */
+  root: ShadowRoot;
+  /** Each step the player said was on screen, in order, and undefined once the guide ended. */
+  seen: (string | undefined)[];
+}
+
+/** Plays these flows on the page. Stopped when the test ends. */
+function playOn(page: Page, flows: readonly unknown[], options: PlayOptions = {}): Playing {
+  const host = mountHost(page.document);
+  const seen: (string | undefined)[] = [];
+  const player = play(host, flows, {
+    store: memory(),
+    ...options,
+    onChange: (at) => {
+      seen.push(at?.step);
+      options.onChange?.(at);
+    },
+  });
+  onTestFinished(() => {
+    player.stop();
+  });
+  return { page, player, root: host.root, seen };
+}
+
+/** What the guide has drawn: the class of each thing in the host's root, in order. */
+function drawn(root: ShadowRoot): string[] {
+  return Array.from(root.children, (element) =>
+    element.classList.contains("bubble")
+      ? (Array.from(element.classList).find((name) => name === "tooltip" || name === "hint") ?? "")
+      : (element.classList.item(0) ?? element.localName),
+  );
+}
+
+/** A button of the step on screen, or a failed test. */
+function button(root: ShadowRoot, name: "next" | "close" | "beacon"): HTMLButtonElement {
+  const found = root.querySelector<HTMLButtonElement>(`button.${name}`);
+  if (!found) throw new Error(`The step on screen has no ${name} button.`);
+  return found;
+}
+
+/** The tooltip on screen, or a failed test. */
+function theTooltip(root: ShadowRoot): HTMLElement {
+  const tooltip = root.querySelector<HTMLElement>(".tooltip");
+  if (!tooltip) throw new Error("No tooltip is on screen.");
+  return tooltip;
+}
+
+/** The key that moves keyboard focus to the next control, in Safari too (beacon.test.ts). */
+const toNext = server.browser === "webkit" ? "{Alt>}{Tab}{/Alt}" : "{Tab}";
+
+describe("a flow of a tooltip, a modal and a beacon", () => {
+  it("plays from its first step to its last, one step at a time, and then is gone", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [tooltipOn(page, "new"), welcome, beaconOn(page, "invite")]);
+    const { root, player, seen } = playOn(page, [flow]);
+
+    expect(drawn(root)).toEqual(["tooltip"]);
+    expect(theTooltip(root).textContent).toContain("This is new.");
+    expect(player.at).toEqual({ flow: "tour", step: "new" });
+
+    button(root, "next").click();
+    expect(drawn(root)).toEqual(["modal"]);
+    expect(root.querySelector("dialog")?.textContent).toContain("Welcome to Pennywell");
+    expect(player.at).toEqual({ flow: "tour", step: "welcome" });
+
+    button(root, "next").click();
+    expect(drawn(root)).toEqual(["beacon"]);
+    button(root, "beacon").click();
+    expect(drawn(root)).toEqual(["beacon", "hint"]);
+    expect(root.querySelector(".hint")?.textContent).toContain("This is invite.");
+    expect(player.at).toEqual({ flow: "tour", step: "invite" });
+
+    button(root, "next").click();
+    expect(drawn(root)).toEqual([]);
+    expect(player.at).toBeUndefined();
+    expect(seen).toEqual(["new", "welcome", "invite", undefined]);
+
+    // Gone for good: the page going on changing brings nothing back.
+    the(page, "new").replaceWith(the(page, "new").cloneNode(true));
+    await reported(page);
+    expect(drawn(root)).toEqual([]);
+  });
+
+  it("says Next on every step but the last, and Done there", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [tooltipOn(page, "new"), welcome, beaconOn(page, "invite")]);
+    const { root } = playOn(page, [flow]);
+
+    expect(button(root, "next").textContent).toBe("Next");
+    button(root, "next").click();
+    expect(button(root, "next").textContent).toBe("Next");
+    button(root, "next").click();
+    button(root, "beacon").click();
+    expect(button(root, "next").textContent).toBe("Done");
+  });
+
+  it("says what it is given in place of Next, Done and Close", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [welcome, tooltipOn(page, "new")]);
+    const labels = { next: "Weiter", done: "Fertig", close: "Schließen" };
+    const { root } = playOn(page, [flow], { labels });
+
+    expect(button(root, "next").textContent).toBe("Weiter");
+    expect(button(root, "close").getAttribute("aria-label")).toBe("Schließen");
+    button(root, "next").click();
+    expect(button(root, "next").textContent).toBe("Fertig");
+    expect(button(root, "close").getAttribute("aria-label")).toBe("Schließen");
+  });
+
+  it("shows markup in a label as the words it is, and adds no element for it", async () => {
+    const page = await openApp();
+    const labels = { next: "<b>Next</b> <img src=x>", close: '"><i>Close</i>' };
+    const { root } = playOn(page, [flowOf("tour", [tooltipOn(page, "new"), welcome])], { labels });
+
+    expect(button(root, "next").textContent).toBe(labels.next);
+    expect(button(root, "close").getAttribute("aria-label")).toBe(labels.close);
+    expect(root.querySelector("b, img, i")).toBeNull();
+  });
+
+  it("keeps the tooltip beside its element with its buttons in it, the cross clear of its words", async () => {
+    const page = await openApp();
+    const step = tooltipOn(page, "new", { title: "Invoices", placement: "bottom" });
+    const { root } = playOn(page, [flowOf("tour", [step, welcome])]);
+
+    const tooltip = theTooltip(root).getBoundingClientRect();
+    const element = the(page, "new").getBoundingClientRect();
+    expect(theTooltip(root).dataset.side).toBe("bottom");
+    expect(tooltip.top - element.bottom).toBeGreaterThan(0);
+    expect(tooltip.top - element.bottom).toBeLessThan(16);
+
+    const cross = button(root, "close").getBoundingClientRect();
+    const next = button(root, "next").getBoundingClientRect();
+    const title = root.querySelector(".title");
+    if (!title) throw new Error("The tooltip has no title.");
+    const words = page.document.createRange();
+    words.selectNodeContents(title);
+    // Inside the box, the cross in its top corner and the button under its words.
+    expect(cross.right).toBeLessThan(tooltip.right);
+    expect(cross.top).toBeGreaterThan(tooltip.top);
+    expect(words.getBoundingClientRect().right).toBeLessThanOrEqual(cross.left);
+    expect(next.bottom).toBeLessThan(tooltip.bottom);
+    // Three steps of the spacing scale under its words.
+    expect(
+      next.top - (root.querySelector(".body")?.getBoundingClientRect().bottom ?? 0),
+    ).toBeCloseTo(12, 1);
+    // Large enough to press.
+    expect([cross.width, cross.height]).toEqual([24, 24]);
+    expect(next.height).toBe(28);
+  });
+
+  it("breaks a title longer than the tooltip is wide, such as an address, short of the cross", async () => {
+    const page = await openApp();
+    // No space to wrap at, so every line is as long as the tooltip lets it be.
+    const title =
+      "https://app.pennywell.example/settings/billing/invoices/reminders/overdue-notices";
+    const { root } = playOn(page, [flowOf("tour", [tooltipOn(page, "new", { title }), welcome])]);
+
+    const cross = button(root, "close").getBoundingClientRect();
+    const words = page.document.createRange();
+    words.selectNodeContents(root.querySelector(".title") ?? root);
+    const lines = Array.from(words.getClientRects());
+    expect(new Set(lines.map((line) => line.top)).size).toBeGreaterThan(1);
+    for (const line of lines) expect(line.right).toBeLessThanOrEqual(cross.left);
+  });
+
+  it("puts the cross and the button at the other side on a right-to-left page", async () => {
+    const page = await openApp();
+    page.document.documentElement.dir = "rtl";
+    const step = tooltipOn(page, "export", { title: "Invoices", placement: "bottom" });
+    const { root } = playOn(page, [flowOf("tour", [step, welcome])]);
+
+    const tooltip = theTooltip(root).getBoundingClientRect();
+    const cross = button(root, "close").getBoundingClientRect();
+    const next = button(root, "next").getBoundingClientRect();
+    const title = root.querySelector(".title");
+    if (!title) throw new Error("The tooltip has no title.");
+    const words = page.document.createRange();
+    words.selectNodeContents(title);
+    // Where a line ends, the left: 8px inside the tooltip's 1px border.
+    expect(cross.left - tooltip.left).toBeCloseTo(8 + 1, 1);
+    expect(words.getBoundingClientRect().left).toBeGreaterThanOrEqual(cross.right);
+    expect(next.left - tooltip.left).toBeLessThan(tooltip.right - next.right);
+  });
+});
+
+describe("moving on by the step's button", () => {
+  it("moves on when its button is pressed, and at nothing else the user does", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [tooltipOn(page, "new"), tooltipOn(page, "invite")]);
+    const { root, player, seen } = playOn(page, [flow]);
+    const here = { flow: "tour", step: "new" };
+
+    // A click on the step's own element, on another control, on the page and
+    // on the tooltip's words; a key with focus on the page; the page changing.
+    the(page, "new").click();
+    the(page, "export").click();
+    page.document.body.click();
+    theTooltip(root).click();
+    the(page, "export").focus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.keyboard("n");
+    the(page, "heading").textContent = "All invoices";
+    await reported(page);
+    expect(player.at).toEqual(here);
+    expect(seen).toEqual(["new"]);
+
+    button(root, "next").click();
+    expect(player.at).toEqual({ flow: "tour", step: "invite" });
+    expect(theTooltip(root).textContent).toContain("This is invite.");
+  });
+
+  it("moves on once when the button is pressed twice", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [
+      tooltipOn(page, "new"),
+      tooltipOn(page, "export"),
+      tooltipOn(page, "invite"),
+    ]);
+    const { root, player, seen } = playOn(page, [flow]);
+
+    const next = button(root, "next");
+    next.click();
+    // The button has gone with its step, and a press still in flight lands on it.
+    next.click();
+
+    expect(player.at).toEqual({ flow: "tour", step: "export" });
+    expect(seen).toEqual(["new", "export"]);
+    expect(drawn(root)).toEqual(["tooltip"]);
+  });
+
+  it("is what a step does that doesn't say, and what one that says button does", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [
+      tooltipOn(page, "new"),
+      tooltipOn(page, "export", { advance: "button" }),
+      beaconOn(page, "invite"),
+    ]);
+    const { root, player } = playOn(page, [flow]);
+
+    button(root, "next").click();
+    button(root, "next").click();
+    expect(player.at?.step).toBe("invite");
+    button(root, "beacon").click();
+    expect(button(root, "next").textContent).toBe("Done");
+  });
+
+  it("a modal moves on by its button and not by a click on it or on the page behind it", async () => {
+    const page = await openApp();
+    const { root, player } = playOn(page, [flowOf("tour", [welcome, tooltipOn(page, "new")])]);
+
+    root.querySelector<HTMLElement>(".sheet")?.click();
+    root.querySelector<HTMLElement>("dialog")?.click();
+    the(page, "new").click();
+    expect(player.at?.step).toBe("welcome");
+
+    button(root, "next").click();
+    expect(player.at?.step).toBe("new");
+    expect(drawn(root)).toEqual(["tooltip"]);
+  });
+
+  it("a beacon moves on by the button in its hint, and opening and closing the hint moves nothing", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [beaconOn(page, "invite"), tooltipOn(page, "new")]);
+    const { root, player } = playOn(page, [flow]);
+
+    button(root, "beacon").click();
+    button(root, "beacon").click();
+    button(root, "beacon").click();
+    the(page, "export").focus();
+    await userEvent.keyboard("{Escape}");
+    the(page, "invite").click();
+    expect(player.at?.step).toBe("invite");
+    expect(drawn(root)).toEqual(["beacon"]);
+
+    button(root, "beacon").click();
+    button(root, "next").click();
+    expect(player.at?.step).toBe("new");
+  });
+});
+
+describe("moving on by a click on the step's element", () => {
+  /** A flow whose first step moves on when the user clicks New invoice. */
+  const byClick = (page: Page, more: Partial<TooltipStep> = {}) =>
+    flowOf("tour", [
+      tooltipOn(page, "new", { advance: "target_click", ...more }),
+      tooltipOn(page, "invite"),
+    ]);
+
+  it("moves on when the user clicks the element, and the page still gets the click", async () => {
+    const page = await openApp();
+    const { root, player } = playOn(page, [byClick(page)]);
+    const got: boolean[] = [];
+    the(page, "new").addEventListener("click", (event) => got.push(event.defaultPrevented));
+
+    the(page, "new").click();
+
+    expect(player.at).toEqual({ flow: "tour", step: "invite" });
+    expect(theTooltip(root).textContent).toContain("This is invite.");
+    expect(got).toEqual([false]);
+  });
+
+  it("has no button for moving on, and moves at nothing else the user does", async () => {
+    const page = await openApp();
+    const { root, player, seen } = playOn(page, [byClick(page)]);
+
+    expect(root.querySelector("button.next")).toBeNull();
+    expect(root.querySelector("button.close")).not.toBeNull();
+    the(page, "export").click();
+    the(page, "invoices").click();
+    page.document.body.click();
+    theTooltip(root).click();
+    the(page, "new").focus();
+    await userEvent.keyboard("n");
+    await userEvent.keyboard("{Escape}");
+    the(page, "new").dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+    the(page, "new").dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+    the(page, "heading").textContent = "All invoices";
+    await reported(page);
+
+    expect(player.at).toEqual({ flow: "tour", step: "new" });
+    expect(seen).toEqual(["new"]);
+  });
+
+  it("moves on at a click on something inside the element, as on a button's icon", async () => {
+    const page = await openApp();
+    const { player } = playOn(page, [byClick(page)]);
+
+    the(page, "plus").click();
+
+    expect(player.at?.step).toBe("invite");
+  });
+
+  it.each([
+    { key: "Enter", keys: "{Enter}" },
+    { key: "Space", keys: " " },
+  ])("moves on when the element is pressed from the keyboard with $key", async ({ keys }) => {
+    const page = await openApp();
+    const { player } = playOn(page, [byClick(page)]);
+
+    the(page, "new").focus();
+    await userEvent.keyboard(keys);
+
+    expect(player.at?.step).toBe("invite");
+  });
+
+  it("moves on one step at one click, where the next step is on the same element and moves on by a click too", async () => {
+    // "Open the menu", then "close it again": the click that ends the first
+    // step is not the second step's click.
+    const page = await openApp();
+    const flow = flowOf("tour", [
+      tooltipOn(page, "new", { advance: "target_click" }),
+      tooltipOn(page, "new", { id: "new-again", advance: "target_click" }),
+      tooltipOn(page, "invite"),
+    ]);
+    const { player, seen } = playOn(page, [flow]);
+
+    the(page, "plus").click();
+    expect(player.at?.step).toBe("new-again");
+
+    the(page, "new").click();
+    expect(player.at?.step).toBe("invite");
+    expect(seen).toEqual(["new", "new-again", "invite"]);
+  });
+
+  it("hears the click though the app's own handler stops it going further", async () => {
+    const page = await openApp();
+    const { player } = playOn(page, [byClick(page)]);
+    the(page, "new").addEventListener("click", (event) => {
+      event.stopImmediatePropagation();
+      event.preventDefault();
+    });
+
+    the(page, "new").click();
+
+    expect(player.at?.step).toBe("invite");
+  });
+
+  it("hears the click on the identical node a framework put in the element's place", async () => {
+    const page = await openApp();
+    const { player } = playOn(page, [byClick(page)]);
+    const old = the(page, "new");
+    const replacement = old.cloneNode(true) as HTMLElement;
+    old.replaceWith(replacement);
+    await reported(page);
+
+    // The node the step first found is no longer the step's element.
+    old.click();
+    expect(player.at?.step).toBe("new");
+
+    replacement.click();
+    expect(player.at?.step).toBe("invite");
+  });
+
+  it("hears a click on an element inside an iframe, which the page's own document never hears", async () => {
+    // An embedded editor or report: a click inside a frame is an event of the
+    // frame's document, and stops there.
+    const inner = `<body style='margin: 0'><button id='insert' style='position: absolute; left: 40px; top: 30px'>Insert image</button></body>`;
+    const page = await openApp(
+      `${app}<iframe srcdoc="${inner}" style="position: absolute; left: 500px; top: 420px; width: 300px; height: 200px"></iframe>`,
+    );
+    const frame = page.document.querySelector("iframe");
+    await expect.poll(() => frame?.contentDocument?.getElementById("insert")).toBeTruthy();
+    const insert = frame?.contentDocument?.getElementById("insert");
+    if (!insert) throw new Error("The frame has no #insert.");
+    const step: TooltipStep = {
+      type: "tooltip",
+      id: "insert",
+      body: "Add a picture.",
+      target: captureFingerprint(insert),
+      advance: "target_click",
+    };
+    const { player } = playOn(page, [flowOf("tour", [step, tooltipOn(page, "invite")])]);
+    expect(player.at?.step).toBe("insert");
+    const heardByThePage = vi.fn();
+    page.document.addEventListener("click", heardByThePage, true);
+
+    insert.click();
+
+    expect(heardByThePage).not.toHaveBeenCalled();
+    expect(player.at?.step).toBe("invite");
+  });
+
+  it("hears a click on an element inside a component's shadow root", async () => {
+    // A design system's web component: the page's document hears the click
+    // as one on the component, not on the button inside it.
+    const page = await openApp(
+      `${app}<div id="widget" style="position: absolute; left: 500px; top: 420px"></div>`,
+    );
+    const inside = the(page, "widget").attachShadow({ mode: "open" });
+    inside.innerHTML = `<button id="upload">Upload a logo</button><button id="remove">Remove</button>`;
+    const upload = inside.getElementById("upload");
+    if (!upload) throw new Error("The component has no #upload.");
+    const step: TooltipStep = {
+      type: "tooltip",
+      id: "upload",
+      body: "Your logo goes on every invoice.",
+      target: captureFingerprint(upload),
+      advance: "target_click",
+    };
+    const { player } = playOn(page, [flowOf("tour", [step, tooltipOn(page, "invite")])]);
+    expect(player.at?.step).toBe("upload");
+
+    // Its neighbour in the same component is another element.
+    inside.getElementById("remove")?.click();
+    expect(player.at?.step).toBe("upload");
+
+    upload.click();
+    expect(player.at?.step).toBe("invite");
+  });
+
+  it("a beacon moves on at a click on its element, with no button in its hint", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [
+      beaconOn(page, "invite", { advance: "target_click" }),
+      tooltipOn(page, "new"),
+    ]);
+    const { root, player } = playOn(page, [flow]);
+
+    button(root, "beacon").click();
+    expect(drawn(root)).toEqual(["beacon", "hint"]);
+    expect(root.querySelector("button.next")).toBeNull();
+    expect(player.at?.step).toBe("invite");
+
+    the(page, "invite").click();
+    expect(player.at?.step).toBe("new");
+    expect(drawn(root)).toEqual(["tooltip"]);
+  });
+
+  it("ends the guide when its last step's element is clicked", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [welcome, tooltipOn(page, "new", { advance: "target_click" })]);
+    const { root, player, seen } = playOn(page, [flow]);
+    button(root, "next").click();
+
+    the(page, "new").click();
+
+    expect(player.at).toBeUndefined();
+    expect(drawn(root)).toEqual([]);
+    expect(seen).toEqual(["welcome", "new", undefined]);
+  });
+});
+
+describe("ending the guide", () => {
+  /** Whether a guide plays on a page opened next in the same tab. */
+  async function playsNext(flow: Flow, store: Store): Promise<boolean> {
+    const next = await openApp();
+    const again = playOn(next, [flow], { store });
+    return again.player.at !== undefined || drawn(again.root).length > 0;
+  }
+
+  it("the cross on a tooltip ends it: no later step shows, here or on the next page", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [tooltipOn(page, "new"), tooltipOn(page, "invite")]);
+    const store = memory();
+    const { root, player, seen } = playOn(page, [flow], { store });
+
+    button(root, "close").click();
+
+    expect(drawn(root)).toEqual([]);
+    expect(player.at).toBeUndefined();
+    expect(seen).toEqual(["new", undefined]);
+    the(page, "invite").click();
+    await reported(page);
+    expect(drawn(root)).toEqual([]);
+    expect(await playsNext(flow, store)).toBe(false);
+  });
+
+  it("Escape ends it while keyboard focus is in the tooltip, and the page doesn't hear that key", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [tooltipOn(page, "new"), tooltipOn(page, "invite")]);
+    const { root, player } = playOn(page, [flow]);
+    const heard = vi.fn();
+    page.document.addEventListener("keydown", heard);
+
+    button(root, "next").focus();
+    await userEvent.keyboard("{Escape}");
+
+    expect(player.at).toBeUndefined();
+    expect(drawn(root)).toEqual([]);
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it("Escape with keyboard focus on the page ends nothing, and the page hears it", async () => {
+    const page = await openApp();
+    const { player } = playOn(page, [flowOf("tour", [tooltipOn(page, "new")])]);
+    const heard = vi.fn();
+    page.document.addEventListener("keydown", heard);
+
+    the(page, "export").focus();
+    await userEvent.keyboard("{Escape}");
+
+    expect(player.at?.step).toBe("new");
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    {
+      how: "its cross",
+      close: (root: ShadowRoot) => {
+        button(root, "close").click();
+        return Promise.resolve();
+      },
+    },
+    { how: "Escape", close: () => userEvent.keyboard("{Escape}") },
+  ])("closing a modal with $how ends it, and gives the page back", async ({ close }) => {
+    const page = await openApp();
+    const flow = flowOf("tour", [welcome, tooltipOn(page, "new")]);
+    const store = memory();
+    const { root, player, seen } = playOn(page, [flow], { store });
+    the(page, "export").focus();
+
+    await close(root);
+
+    expect(drawn(root)).toEqual([]);
+    expect(player.at).toBeUndefined();
+    expect(seen).toEqual(["welcome", undefined]);
+    expect(await playsNext(flow, store)).toBe(false);
+  });
+
+  it("the cross in a beacon's hint ends it, and Escape there only hides the hint", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [beaconOn(page, "invite"), tooltipOn(page, "new")]);
+    const { root, player } = playOn(page, [flow]);
+
+    button(root, "beacon").click();
+    the(page, "export").focus();
+    await userEvent.keyboard("{Escape}");
+    expect(drawn(root)).toEqual(["beacon"]);
+    expect(player.at?.step).toBe("invite");
+
+    button(root, "beacon").click();
+    button(root, "close").click();
+    expect(drawn(root)).toEqual([]);
+    expect(player.at).toBeUndefined();
+  });
+
+  it("Done on the last step ends it the same way: it doesn't start again on the next page", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [tooltipOn(page, "new")]);
+    const store = memory();
+    const { root, player } = playOn(page, [flow], { store });
+
+    button(root, "next").click();
+
+    expect(player.at).toBeUndefined();
+    expect(store.kept()).toEqual({ ended: ["tour"] });
+    expect(await playsNext(flow, store)).toBe(false);
+  });
+});
+
+/**
+ * Counts what is running that a guide could have started: observers and
+ * timers, which the engine starts in this script's own window, and frames
+ * asked of that window and of the page's.
+ */
+function running(page: Page) {
+  // An observer is watching from its latest observe() until its next disconnect().
+  const observed = vi.spyOn(MutationObserver.prototype, "observe");
+  const disconnected = vi.spyOn(MutationObserver.prototype, "disconnect");
+  const latest = (spy: typeof observed | typeof disconnected) => {
+    const order = new Map<unknown, number>();
+    spy.mock.contexts.forEach((observer, call) => {
+      order.set(observer, spy.mock.invocationCallOrder[call] ?? 0);
+    });
+    return order;
+  };
+  const observers = (): number => {
+    const stopped = latest(disconnected);
+    return Array.from(latest(observed)).filter(
+      ([observer, started]) => (stopped.get(observer) ?? -1) < started,
+    ).length;
+  };
+
+  const timers = new Set<unknown>();
+  const set = globalThis.setTimeout;
+  const clear = globalThis.clearTimeout;
+  const setTracked = (run: () => void, after?: number) => {
+    const id = set(() => {
+      timers.delete(id);
+      run();
+    }, after);
+    timers.add(id);
+    return id;
+  };
+  vi.spyOn(globalThis, "setTimeout").mockImplementation(setTracked);
+  vi.spyOn(globalThis, "clearTimeout").mockImplementation((id) => {
+    timers.delete(id);
+    clear(id);
+  });
+
+  const frames = new Set<string>();
+  for (const [name, view] of [
+    ["script", window],
+    ["page", page.window],
+  ] as const) {
+    const request = view.requestAnimationFrame.bind(view);
+    const cancel = view.cancelAnimationFrame.bind(view);
+    vi.spyOn(view, "requestAnimationFrame").mockImplementation((run) => {
+      const id = request((time) => {
+        frames.delete(`${name} ${String(id)}`);
+        run(time);
+      });
+      frames.add(`${name} ${String(id)}`);
+      return id;
+    });
+    vi.spyOn(view, "cancelAnimationFrame").mockImplementation((id) => {
+      frames.delete(`${name} ${String(id)}`);
+      cancel(id);
+    });
+  }
+  onTestFinished(() => {
+    vi.restoreAllMocks();
+  });
+
+  return () => ({ observers: observers(), timers: timers.size, frames: frames.size });
+}
+
+const nothing = { observers: 0, timers: 0, frames: 0 };
+
+describe("nothing of a guide is left running", () => {
+  it("once the user has ended it: no observer, no timer and no frame, and no click is heard", async () => {
+    const page = await openApp();
+    const left = running(page);
+    const flow = flowOf("tour", [
+      tooltipOn(page, "new", { advance: "target_click" }),
+      tooltipOn(page, "invite"),
+    ]);
+    const { root, player, seen } = playOn(page, [flow]);
+    expect(left().observers).toBeGreaterThan(0);
+    expect(left().frames).toBeGreaterThan(0);
+    // The page changes just before, so the engine has work queued when the guide ends.
+    the(page, "toolbar").append(page.document.createElement("button"));
+    await Promise.resolve();
+
+    button(root, "close").click();
+
+    expect(left()).toEqual(nothing);
+    the(page, "new").click();
+    the(page, "new").replaceWith(the(page, "new").cloneNode(true));
+    await new Promise((done) => setTimeout(done, 100));
+    expect(left()).toEqual(nothing);
+    expect(player.at).toBeUndefined();
+    expect(seen).toEqual(["new", undefined]);
+  });
+
+  it("once it has played to its end", async () => {
+    const page = await openApp();
+    const left = running(page);
+    const flow = flowOf("tour", [tooltipOn(page, "new"), welcome, beaconOn(page, "invite")]);
+    const { root } = playOn(page, [flow]);
+
+    button(root, "next").click();
+    button(root, "next").click();
+    button(root, "beacon").click();
+    button(root, "next").click();
+
+    expect(left()).toEqual(nothing);
+  });
+
+  it("once the player is stopped while a step waits for an element that hasn't come", async () => {
+    const page = await openApp();
+    const step = tooltipOn(page, "invite");
+    the(page, "invite").remove();
+    const left = running(page);
+    const { root, player } = playOn(page, [flowOf("tour", [step])]);
+    // Waiting: watching the page, with the step's wait running.
+    expect(drawn(root)).toEqual([]);
+    expect(left().observers).toBeGreaterThan(0);
+    expect(left().timers).toBe(1);
+
+    player.stop();
+    player.stop();
+
+    expect(left()).toEqual(nothing);
+    expect(player.at).toBeUndefined();
+  });
+});
+
+describe("one step at a time", () => {
+  it("only the step on screen is anchored: moving on stops one anchoring and starts one", async () => {
+    const page = await openApp();
+    const left = running(page);
+    const flow = flowOf("tour", [
+      tooltipOn(page, "new"),
+      tooltipOn(page, "export"),
+      welcome,
+      tooltipOn(page, "invite"),
+    ]);
+    const { root } = playOn(page, [flow]);
+    const one = left();
+    expect(one.observers).toBe(1);
+
+    button(root, "next").click();
+    expect(root.querySelectorAll(".tooltip")).toHaveLength(1);
+    expect(left()).toEqual(one);
+
+    // A modal points at nothing, and anchors nothing.
+    button(root, "next").click();
+    expect(left()).toEqual(nothing);
+
+    button(root, "next").click();
+    expect(root.querySelectorAll(".tooltip")).toHaveLength(1);
+    expect(left()).toEqual(one);
+  });
+
+  it("draws one step, never the one before with it", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [
+      tooltipOn(page, "new"),
+      beaconOn(page, "export"),
+      tooltipOn(page, "invite"),
+    ]);
+    const { root } = playOn(page, [flow]);
+
+    button(root, "next").click();
+    await reported(page);
+    expect(drawn(root)).toEqual(["beacon"]);
+
+    button(root, "beacon").click();
+    button(root, "next").click();
+    await reported(page);
+    expect(drawn(root)).toEqual(["tooltip"]);
+    expect(theTooltip(root).textContent).toContain("This is invite.");
+  });
+});
+
+describe("across pages", () => {
+  it("carries on at the same step on the next page loaded in the tab", async () => {
+    const first = await openApp();
+    const flow = flowOf("tour", [welcome, tooltipOn(first, "new"), tooltipOn(first, "invite")]);
+    const store = memory();
+    const before = playOn(first, [flow], { store });
+    button(before.root, "next").click();
+    button(before.root, "next").click();
+    expect(store.kept()).toEqual({ at: { flow: "tour", step: "invite" }, ended: [] });
+
+    // The page goes, with everything the snippet held in memory.
+    before.player.stop();
+    const second = await openApp();
+    const after = playOn(second, [flow], { store });
+
+    expect(after.player.at).toEqual({ flow: "tour", step: "invite" });
+    expect(drawn(after.root)).toEqual(["tooltip"]);
+    expect(theTooltip(after.root).textContent).toContain("This is invite.");
+    expect(after.seen).toEqual(["invite"]);
+  });
+
+  it("keeps its place in the tab's own storage unless told otherwise", async () => {
+    const first = await openApp();
+    first.window.sessionStorage.removeItem(key);
+    onTestFinished(() => {
+      first.window.sessionStorage.removeItem(key);
+    });
+    const flow = flowOf("tour", [welcome, tooltipOn(first, "new")]);
+    const host = mountHost(first.document);
+    const before = play(host, [flow]);
+    button(host.root, "next").click();
+    before.stop();
+
+    expect(JSON.parse(first.window.sessionStorage.getItem(key) ?? "null")).toEqual({
+      at: { flow: "tour", step: "new" },
+      ended: [],
+    });
+    const second = await openApp();
+    const again = mountHost(second.document);
+    const after = play(again, [flow]);
+    onTestFinished(() => {
+      after.stop();
+    });
+    expect(after.at).toEqual({ flow: "tour", step: "new" });
+    expect(drawn(again.root)).toEqual(["tooltip"]);
+  });
+
+  it("has written its place down before the page hears the click that moved it on, as a link that loads a page needs", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [
+      tooltipOn(page, "invoices", { advance: "target_click" }),
+      tooltipOn(page, "new"),
+    ]);
+    const store = memory();
+    playOn(page, [flow], { store });
+    const atTheClick: unknown[] = [];
+    the(page, "invoices").addEventListener("click", () => atTheClick.push(store.kept()));
+
+    the(page, "invoices").click();
+
+    expect(atTheClick).toEqual([{ at: { flow: "tour", step: "new" }, ended: [] }]);
+  });
+
+  it("shows the next step when its element arrives with no page load, as a router's change of page brings it", async () => {
+    const page = await openApp();
+    const onTheNextPage = tooltipOn(page, "invite");
+    const panel = the(page, "invite").parentElement;
+    the(page, "invite").remove();
+    const flow = flowOf("tour", [
+      tooltipOn(page, "invoices", { advance: "target_click" }),
+      onTheNextPage,
+    ]);
+    const { root, player } = playOn(page, [flow]);
+
+    the(page, "invoices").click();
+    await reported(page);
+    expect(player.at?.step).toBe("invite");
+    expect(drawn(root)).toEqual([]);
+
+    // The router draws the page the link leads to.
+    const arrived = page.document.createElement("button");
+    arrived.id = "invite";
+    arrived.textContent = "Invite a teammate";
+    panel?.append(arrived);
+    await reported(page);
+
+    expect(drawn(root)).toEqual(["tooltip"]);
+    expect(theTooltip(root).textContent).toContain("This is invite.");
+  });
+
+  it("starts from the top when the step it was on has left the flow", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [tooltipOn(page, "new"), tooltipOn(page, "invite")]);
+    const store = memory(JSON.stringify({ at: { flow: "tour", step: "removed" }, ended: [] }));
+
+    const { player } = playOn(page, [flow], { store });
+
+    expect(player.at).toEqual({ flow: "tour", step: "new" });
+  });
+
+  it("plays what it is given where the place kept is in a flow no longer played", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [tooltipOn(page, "new")]);
+    const store = memory(JSON.stringify({ at: { flow: "taken-down", step: "s" }, ended: ["old"] }));
+
+    const { player } = playOn(page, [flow], { store });
+
+    expect(player.at).toEqual({ flow: "tour", step: "new" });
+    expect(store.kept()).toEqual({ at: { flow: "tour", step: "new" }, ended: ["old"] });
+  });
+
+  it.each([
+    { held: "not JSON at all" },
+    { held: JSON.stringify("a string") },
+    { held: JSON.stringify({ at: { flow: 3 }, ended: "tour" }) },
+    { held: JSON.stringify({ at: "tour", ended: [3, null] }) },
+  ])("plays from the first step where the store holds $held", async ({ held }) => {
+    const page = await openApp();
+    const flow = flowOf("tour", [tooltipOn(page, "new"), tooltipOn(page, "invite")]);
+
+    const { player } = playOn(page, [flow], { store: memory(held) });
+
+    expect(player.at).toEqual({ flow: "tour", step: "new" });
+  });
+
+  it("plays on within the page where the store refuses every read and write", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [tooltipOn(page, "new"), tooltipOn(page, "invite")]);
+    const refusing: Store = {
+      getItem: () => {
+        throw new DOMException("The operation is insecure.", "SecurityError");
+      },
+      setItem: () => {
+        throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+      },
+    };
+
+    const { root, player } = playOn(page, [flow], { store: refusing });
+    button(root, "next").click();
+
+    expect(player.at).toEqual({ flow: "tour", step: "invite" });
+  });
+
+  it("plays on within the page where the browser refuses the tab's storage, as in a sandboxed frame", async () => {
+    const page = await openApp();
+    Object.defineProperty(page.window, "sessionStorage", {
+      get: () => {
+        throw new DOMException("The operation is insecure.", "SecurityError");
+      },
+    });
+    const flow = flowOf("tour", [tooltipOn(page, "new"), tooltipOn(page, "invite")]);
+    const host = mountHost(page.document);
+
+    const player = play(host, [flow]);
+    onTestFinished(() => {
+      player.stop();
+    });
+    button(host.root, "next").click();
+
+    expect(player.at).toEqual({ flow: "tour", step: "invite" });
+  });
+
+  it.each([
+    { held: "not JSON at all", kept: { ended: [] } },
+    { held: "null", kept: { ended: [] } },
+    { held: JSON.stringify("a string"), kept: { ended: [] } },
+    { held: JSON.stringify([1, 2]), kept: { ended: [] } },
+    {
+      held: JSON.stringify({ at: { flow: "tour", step: 7 }, ended: [3, "first", null, "second"] }),
+      kept: { ended: ["first", "second"] },
+    },
+    {
+      held: JSON.stringify({ at: { flow: "tour", step: "new", more: 1 }, ended: "tour" }),
+      kept: { at: { flow: "tour", step: "new" }, ended: [] },
+    },
+  ])("reads $held from the store as $kept", ({ held, kept }) => {
+    expect(readKept(memory(held))).toEqual(kept);
+  });
+
+  it("plays on within the page with nowhere to keep its place, and starts again on the next", async () => {
+    const first = await openApp();
+    const flow = flowOf("tour", [tooltipOn(first, "new"), tooltipOn(first, "invite")]);
+    const before = playOn(first, [flow], { store: null });
+    button(before.root, "next").click();
+    expect(before.player.at?.step).toBe("invite");
+    before.player.stop();
+
+    const after = playOn(await openApp(), [flow], { store: null });
+
+    expect(after.player.at?.step).toBe("new");
+  });
+});
+
+describe("which flow plays", () => {
+  it("plays the first of two, and the second waits: not where the first ended, but on the next page", async () => {
+    const page = await openApp();
+    const first = flowOf("first", [tooltipOn(page, "new")]);
+    const second = flowOf("second", [tooltipOn(page, "invite")]);
+    const store = memory();
+    const { root, player, seen } = playOn(page, [first, second], { store });
+    expect(player.at).toEqual({ flow: "first", step: "new" });
+    expect(root.querySelectorAll(".tooltip")).toHaveLength(1);
+
+    button(root, "next").click();
+    await reported(page);
+    expect(player.at).toBeUndefined();
+    expect(drawn(root)).toEqual([]);
+    expect(seen).toEqual(["new", undefined]);
+
+    const next = playOn(await openApp(), [first, second], { store });
+    expect(next.player.at).toEqual({ flow: "second", step: "invite" });
+
+    // Both have ended now, and neither starts again.
+    button(next.root, "next").click();
+    expect(store.kept()).toEqual({ ended: ["first", "second"] });
+    const last = playOn(await openApp(), [first, second], { store });
+    expect(last.player.at).toBeUndefined();
+    expect(drawn(last.root)).toEqual([]);
+  });
+
+  it("carries on the flow the user is in the middle of, ahead of one before it in the list", async () => {
+    const page = await openApp();
+    const first = flowOf("first", [tooltipOn(page, "new")]);
+    const second = flowOf("second", [tooltipOn(page, "export"), tooltipOn(page, "invite")]);
+    const store = memory(JSON.stringify({ at: { flow: "second", step: "invite" }, ended: [] }));
+
+    const { player } = playOn(page, [first, second], { store });
+
+    expect(player.at).toEqual({ flow: "second", step: "invite" });
+  });
+
+  it("leaves out whole a flow that holds something this runtime doesn't know, and plays the next", async () => {
+    const page = await openApp();
+    const later = {
+      ...flowOf("later", [tooltipOn(page, "new")]),
+      steps: [tooltipOn(page, "new"), { type: "checklist", id: "todo", body: "Three things." }],
+    };
+    const known = flowOf("known", [tooltipOn(page, "invite")]);
+
+    const { root, player } = playOn(page, [later, known]);
+
+    expect(player.at).toEqual({ flow: "known", step: "invite" });
+    expect(root.querySelectorAll(".tooltip")).toHaveLength(1);
+  });
+
+  it("plays nothing and starts nothing where there is no flow to play", async () => {
+    const page = await openApp();
+    const left = running(page);
+
+    const none = playOn(page, []);
+    const refused = playOn(page, [{ schemaVersion: 99 }, "not a flow", null]);
+
+    expect(none.player.at).toBeUndefined();
+    expect(refused.player.at).toBeUndefined();
+    expect(drawn(none.root)).toEqual([]);
+    expect(none.seen).toEqual([]);
+    expect(left()).toEqual(nothing);
+  });
+});
+
+describe("keyboard focus", () => {
+  it("goes to the next step when the user pressed the button of the step before it", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [
+      tooltipOn(page, "new"),
+      tooltipOn(page, "invite", { title: "Your team" }),
+    ]);
+    const { root } = playOn(page, [flow]);
+
+    button(root, "next").focus();
+    await userEvent.keyboard("{Enter}");
+
+    const tooltip = theTooltip(root);
+    expect(tooltip.textContent).toContain("Your team");
+    expect(root.activeElement).toBe(tooltip);
+    // Where focus went shows, as it came there by the keyboard.
+    const ring = page.window.getComputedStyle(tooltip);
+    expect([ring.outlineStyle, ring.outlineWidth, ring.outlineOffset]).toEqual([
+      "solid",
+      "2px",
+      "2px",
+    ]);
+    expect(ring.outlineColor).toBe("rgb(124, 77, 255)");
+    // It takes focus from script, and is no stop of its own for the Tab key.
+    expect(tooltip.tabIndex).toBe(-1);
+    // A screen reader hears a dialog, by its title and then its body.
+    expect(tooltip.getAttribute("role")).toBe("dialog");
+    const named = (attribute: string) =>
+      root.getElementById(tooltip.getAttribute(attribute) ?? "")?.textContent;
+    expect(named("aria-labelledby")).toBe("Your team");
+    expect(named("aria-describedby")).toBe("This is invite.");
+  });
+
+  it("names a tooltip with no title by its body", async () => {
+    const page = await openApp();
+    const { root } = playOn(page, [flowOf("tour", [tooltipOn(page, "new")])]);
+
+    const tooltip = theTooltip(root);
+    expect(root.getElementById(tooltip.getAttribute("aria-labelledby") ?? "")?.textContent).toBe(
+      "This is new.",
+    );
+    expect(tooltip.hasAttribute("aria-describedby")).toBe(false);
+  });
+
+  it("reaches the button that moves on and then the cross, with the design system's focus ring", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [tooltipOn(page, "new"), tooltipOn(page, "invite")]);
+    const { root } = playOn(page, [flow]);
+    button(root, "next").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(root.activeElement).toBe(theTooltip(root));
+
+    await userEvent.keyboard(toNext);
+    expect(root.activeElement).toBe(button(root, "next"));
+    const ring = page.window.getComputedStyle(button(root, "next"));
+    expect([ring.outlineStyle, ring.outlineWidth, ring.outlineOffset]).toEqual([
+      "solid",
+      "2px",
+      "2px",
+    ]);
+    expect(ring.outlineColor).toBe("rgb(124, 77, 255)");
+
+    await userEvent.keyboard(toNext);
+    expect(root.activeElement).toBe(button(root, "close"));
+    const onCross = page.window.getComputedStyle(button(root, "close"));
+    expect([onCross.outlineStyle, onCross.outlineWidth, onCross.outlineOffset]).toEqual([
+      "solid",
+      "2px",
+      "2px",
+    ]);
+    expect(onCross.outlineColor).toBe("rgb(124, 77, 255)");
+  });
+
+  it("goes to a beacon's marker when the step before it was left by its button", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [tooltipOn(page, "new"), beaconOn(page, "invite")]);
+    const { root } = playOn(page, [flow]);
+
+    button(root, "next").focus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(root.activeElement).toBe(button(root, "beacon"));
+  });
+
+  it("goes from a modal to the step after it", async () => {
+    const page = await openApp();
+    const { root } = playOn(page, [flowOf("tour", [welcome, tooltipOn(page, "new")])]);
+    expect(root.activeElement).toBe(root.querySelector("dialog"));
+
+    button(root, "next").click();
+
+    expect(root.activeElement).toBe(theTooltip(root));
+  });
+
+  it("waits for a step whose element isn't there yet, and goes to it when it shows", async () => {
+    const page = await openApp();
+    const late = tooltipOn(page, "invite");
+    const panel = the(page, "invite").parentElement;
+    const invite = the(page, "invite");
+    invite.remove();
+    const { root } = playOn(page, [flowOf("tour", [tooltipOn(page, "new"), late])]);
+    button(root, "next").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(drawn(root)).toEqual([]);
+
+    panel?.append(invite);
+    await reported(page);
+
+    expect(root.activeElement).toBe(theTooltip(root));
+  });
+
+  it("stays on the page when the guide moved on by a click on the page", async () => {
+    const page = await openApp();
+    const flow = flowOf("tour", [
+      tooltipOn(page, "new", { advance: "target_click" }),
+      tooltipOn(page, "invite"),
+    ]);
+    const { root } = playOn(page, [flow]);
+
+    the(page, "new").focus();
+    the(page, "new").click();
+
+    expect(theTooltip(root).textContent).toContain("This is invite.");
+    expect(root.activeElement).toBeNull();
+    expect(page.document.activeElement).toBe(the(page, "new"));
+  });
+
+  it.each([
+    { kind: "tooltip", step: tooltipOn },
+    { kind: "beacon", step: beaconOn },
+  ])("is left alone by a $kind that shows as the page loads", async ({ kind, step }) => {
+    const page = await openApp();
+    the(page, "export").focus();
+
+    const { root } = playOn(page, [flowOf("tour", [step(page, "new")])]);
+
+    expect(drawn(root)).toEqual([kind]);
+    expect(root.activeElement).toBeNull();
+    expect(page.document.activeElement).toBe(the(page, "export"));
+  });
+});
+
+describe("a step whose element never comes", () => {
+  it("is reported once its wait is over, goes on waiting, and shows when its element comes after all", async () => {
+    const page = await openApp();
+    const step = tooltipOn(page, "invite");
+    const panel = the(page, "invite").parentElement;
+    const invite = the(page, "invite");
+    invite.remove();
+    const timedOut: Place[] = [];
+    const { root, player } = playOn(page, [flowOf("tour", [step])], {
+      wait: 40,
+      onTimedOut: (at) => timedOut.push(at),
+    });
+    expect(timedOut).toEqual([]);
+
+    await expect.poll(() => timedOut).toEqual([{ flow: "tour", step: "invite" }]);
+    expect(player.at).toEqual({ flow: "tour", step: "invite" });
+    expect(drawn(root)).toEqual([]);
+
+    panel?.append(invite);
+    await reported(page);
+    expect(drawn(root)).toEqual(["tooltip"]);
+  });
+});
+
+describe("under a policy that allows scripts and styles from the page's own origin only", () => {
+  it("plays a flow with its buttons, and the browser reports no violation", async () => {
+    const { page, test } = await served();
+    const target = page.document.querySelector("#text");
+    if (!target) throw new Error("The page has no text.");
+    const flow = flowOf("tour", [
+      { type: "tooltip", id: "text", body: "A step.", target: captureFingerprint(target) },
+      welcome,
+      { type: "beacon", id: "mark", body: "A hint.", target: captureFingerprint(target) },
+    ]);
+    const player = test.play([flow], { store: null });
+    onTestFinished(() => {
+      player.stop();
+    });
+    const { root } = test.host;
+
+    expect(drawn(root)).toEqual(["tooltip"]);
+    button(root, "next").click();
+    expect(drawn(root)).toEqual(["modal"]);
+    button(root, "next").click();
+    button(root, "beacon").click();
+    expect(drawn(root)).toEqual(["beacon", "hint"]);
+    await nextFrame(page);
+    button(root, "next").click();
+    expect(player.at).toBeUndefined();
+
+    // All the browser has to report is what this test adds now.
+    const { added } = await addInline(page, test);
+    const others = test.refused.filter(({ on }) => on === null || !added.includes(on));
+    expect(others.map(({ what }) => what)).toEqual([]);
+  });
+});
+
+describe("the page's CSS doesn't change how its buttons look", () => {
+  /**
+   * A customer's page: the kinds of element an app's screen is made of, one
+   * of them a custom element. The step's element stays visible under CSS
+   * that hides the page around it.
+   */
+  const content = `
+    <main>
+      <h1>Invoices</h1>
+      <div id="note">3 invoices are overdue.</div>
+      <p>INV-001 <x-badge>Paid</x-badge></p>
+      <button id="new" style="visibility: visible">New invoice</button>
+    </main>`;
+
+  /** How the buttons of a tooltip and of a modal look on a page with this CSS, and the page's own content. */
+  async function appearance(css: string) {
+    const page = await openApp(content, css);
+    const flow = flowOf("tour", [tooltipOn(page, "new", { title: "Invoices" }), welcome]);
+    const { root } = playOn(page, [flow]);
+    const size = (element: HTMLElement) => {
+      const { transform, "drawn at": at, ...rest } = look(element);
+      return {
+        ...rest,
+        at: at !== undefined,
+        moved: transform !== "none",
+        size: [element.offsetWidth, element.offsetHeight],
+      };
+    };
+    const inTooltip = [button(root, "next"), button(root, "close")].map(size);
+    // What a button is drawn from and no test here can see drawn: its colour under a pointer.
+    const read = page.window.getComputedStyle(button(root, "next"));
+    const tokens = ["--odux-accent-hover", "--odux-on-accent", "--odux-radius-md"].map((name) =>
+      read.getPropertyValue(name).trim(),
+    );
+    button(root, "next").click();
+    const inModal = [button(root, "next"), button(root, "close")].map(size);
+    return {
+      buttons: [...inTooltip, ...inModal],
+      tokens,
+      page: Array.from(page.document.querySelectorAll("main, main *"), look),
+    };
+  }
+
+  const cases = [
+    ...hostile,
+    {
+      case: "custom properties by odux's own names, on the page and on odux's own element",
+      css: `:root { --odux-accent: rgb(255, 0, 0); --odux-on-accent: rgb(255, 0, 0); }
+        odux-root {
+          --odux-accent: rgb(255, 0, 0) !important;
+          --odux-accent-hover: rgb(255, 0, 0) !important;
+          --odux-on-accent: rgb(0, 0, 0) !important;
+          --odux-radius-md: 0 !important;
+          --odux-radius-sm: 0 !important;
+        }
+        button { margin: 3px; }`,
+    },
+  ];
+
+  it.each(cases)("$case", async ({ css }) => {
+    const plain = await appearance("");
+    const styled = await appearance(css);
+
+    // The CSS does bite: the page's own content looks different with it.
+    expect(styled.page).not.toEqual(plain.page);
+    expect(styled.buttons).toEqual(plain.buttons);
+    expect(styled.tokens).toEqual(plain.tokens);
+    expect(plain.tokens).toEqual(["#6a3df0", "#ffffff", "10px"]);
+  });
+
+  it("draws them from the design system's tokens", async () => {
+    const page = await openApp();
+    const { root } = playOn(page, [flowOf("tour", [tooltipOn(page, "new"), welcome])]);
+    const next = page.window.getComputedStyle(button(root, "next"));
+    const cross = page.window.getComputedStyle(button(root, "close"));
+
+    // The one filled button of the step: accent, with the text that goes on it.
+    expect(next.backgroundColor).toBe("rgb(124, 77, 255)");
+    expect(next.color).toBe("rgb(255, 255, 255)");
+    expect(next.borderTopLeftRadius).toBe("10px");
+    expect([next.fontSize, next.lineHeight, next.fontWeight]).toEqual(["14px", "20px", "500"]);
+    expect(cross.color).toBe("rgb(75, 85, 99)");
+    expect(cross.borderTopLeftRadius).toBe("6px");
+
+    button(root, "next").click();
+    const inModal = page.window.getComputedStyle(button(root, "next"));
+    expect([inModal.fontSize, inModal.lineHeight]).toEqual(["16px", "24px"]);
+    expect(button(root, "next").offsetHeight).toBe(40);
+  });
+});

@@ -1,6 +1,7 @@
 // A modal step: a box in the middle of the window, over the page, with no
 // element to point at.
 import type { ModalStep } from "@odux/flow-schema";
+import { nextButton, type Control } from "./controls.ts";
 import type { Host } from "./host.ts";
 import { adopt } from "./sheet.ts";
 import { tokens } from "./tokens.ts";
@@ -20,6 +21,10 @@ export interface ModalOptions {
    * Escape key, after it is gone. Not called when `remove` takes it away.
    */
   onClose?: () => void;
+  /** What a screen reader hears its close button called. "Close" when left out. */
+  closeLabel?: string;
+  /** The button that moves the guide on, under its words. None when left out. */
+  next?: Control;
 }
 
 /** The widest a modal gets, in pixels: about 55 characters a line of its body. */
@@ -36,8 +41,8 @@ const edge = 16;
  *
  * Every length is in pixels, for the reason a bubble's are (bubble.ts). The
  * sheet is as wide as the window allows up to its widest, and no taller than
- * the window: longer words scroll inside it, under a close button that stays
- * put.
+ * the window: longer words scroll inside it, under a close button and over a
+ * row of buttons that both stay put.
  *
  * The close button's cross is two bars of its own, so the page loads no icon.
  */
@@ -70,6 +75,7 @@ const styles = `.modal {
 .modal > .sheet {
   position: relative;
   display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   width: 100%;
   max-width: ${String(widest)}px;
@@ -81,8 +87,8 @@ const styles = `.modal {
   overflow: hidden;
 }
 .modal .words {
-  flex: 1;
-  min-width: 0;
+  flex: 0 1 auto;
+  min-height: 0;
   padding: 24px;
   overflow: auto;
   overflow-wrap: anywhere;
@@ -101,6 +107,10 @@ const styles = `.modal {
 .modal .title + .body {
   margin-top: 8px;
   color: var(--odux-ink-muted);
+}
+.modal .actions {
+  flex: none;
+  padding: 0 24px 24px;
 }
 .modal .close {
   position: absolute;
@@ -163,6 +173,8 @@ let made = 0;
  *
  * The user closes it with the close button or the Escape key. Either tells
  * `onClose`, and what closing means for the guide is the caller's to say.
+ * Given `next`, it holds that button too, and pressing it is the caller's
+ * to act on: the modal stays until it is removed.
  *
  * The title and the body are set as text, never as HTML, so a flow can't put
  * markup into a customer's page.
@@ -207,8 +219,11 @@ export function showModal(host: Host, step: ModalStep, options: ModalOptions = {
   const close = page.createElement("button");
   close.type = "button";
   close.className = "close";
-  close.setAttribute("aria-label", "Close");
-  sheet.append(words, close);
+  close.setAttribute("aria-label", options.closeLabel ?? "Close");
+  sheet.append(words);
+  // Before the close button, so that Tab from the modal's words reaches it first.
+  if (options.next) sheet.append(nextButton(host, options.next));
+  sheet.append(close);
   dialog.append(sheet);
 
   let gone = false;

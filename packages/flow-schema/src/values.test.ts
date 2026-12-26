@@ -4,6 +4,7 @@ import { expect, expectTypeOf, it } from "vitest";
 import { z } from "zod";
 import { Flow, type StepType, type TargetingRule } from "./index.ts";
 import {
+  advanceConditions,
   attributeOperators,
   placements,
   rowIndexKinds,
@@ -20,6 +21,7 @@ const inFlow: readonly (readonly (string | number)[])[] = [
   [schemaVersion],
   stepTypes,
   placements,
+  advanceConditions,
   targetingRuleTypes,
   attributeOperators,
   rowIndexKinds,

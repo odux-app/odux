@@ -97,6 +97,17 @@ describe("a flow that holds something this runtime doesn't know is refused whole
       refusal: { at: "steps[1].placement", value: "top-start" },
     },
     {
+      // A step that would never move on, or would move on at the wrong moment.
+      case: "an unknown way of moving on from a tooltip",
+      later: withStep(1, { advance: "after_5_seconds" }),
+      refusal: { at: "steps[1].advance", value: "after_5_seconds" },
+    },
+    {
+      case: "an unknown way of moving on from a beacon",
+      later: withStep(2, { advance: "target_hover" }),
+      refusal: { at: "steps[2].advance", value: "target_hover" },
+    },
+    {
       case: "an unknown operator",
       later: withRule(1, { operator: "greater_than", value: 5 }),
       refusal: { at: "targeting[1].operator", value: "greater_than" },
@@ -171,6 +182,8 @@ describe("a field this runtime doesn't know is ignored, and the flow plays", () 
     // Only a tooltip has a placement, and only a user attribute rule an operator.
     { case: "a placement on a modal", later: withStep(0, { placement: "centre" }) },
     { case: "a placement on a beacon", later: withStep(2, { placement: "top-start" }) },
+    // A modal has no element to click, and always moves on by its button.
+    { case: "a way of moving on from a modal", later: withStep(0, { advance: "target_hover" }) },
     { case: "an operator on a route rule", later: withRule(0, { operator: "matches" }) },
     {
       case: "a target on a modal",
@@ -294,6 +307,7 @@ describe("every place the schema allows only named values", () => {
 
   it("is one refusalOf reads", () => {
     expect(places.sort()).toEqual([
+      "Advance",
       "BeaconStep.type",
       "Flow.schemaVersion",
       "FlowCompletionRule.type",
@@ -309,6 +323,7 @@ describe("every place the schema allows only named values", () => {
 
   it("is reached only the ways refusalOf follows", () => {
     expect(ways.sort()).toEqual([
+      "BeaconStep.advance -> Advance",
       "BeaconStep.target -> Fingerprint",
       "Fingerprint.signals -> Signals",
       "Flow.steps -> Step",
@@ -321,6 +336,7 @@ describe("every place the schema allows only named values", () => {
       "TargetingRule -> FlowCompletionRule",
       "TargetingRule -> RouteRule",
       "TargetingRule -> UserAttributeRule",
+      "TooltipStep.advance -> Advance",
       "TooltipStep.placement -> Placement",
       "TooltipStep.target -> Fingerprint",
     ]);

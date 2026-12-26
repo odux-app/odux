@@ -1,9 +1,9 @@
 // A tooltip step: a small box with an arrow, drawn beside the element the
 // step points at, and kept there whatever the page does.
-import type { AnchorOptions } from "@odux/engine-web";
 import type { TooltipStep } from "@odux/flow-schema";
 import { bubble } from "./bubble.ts";
-import { boxOf, followStep } from "./follow.ts";
+import type { Controls } from "./controls.ts";
+import { boxOf, followStep, type StepOptions } from "./follow.ts";
 import type { Host } from "./host.ts";
 
 /** A tooltip on the page. */
@@ -13,6 +13,18 @@ export interface Tooltip {
    * leaving nothing running. Safe to call more than once.
    */
   remove(): void;
+}
+
+/** What a tooltip takes on top of what following its element takes (follow.ts). */
+export interface TooltipOptions extends StepOptions {
+  /** The buttons it holds for the user to move the guide with. None when left out. */
+  readonly controls?: Controls;
+  /**
+   * Whether it takes keyboard focus when it is first drawn. For a step the
+   * user reached with a button of the step before it: that button went with
+   * its step, and focus would be left on nothing.
+   */
+  readonly focus?: boolean;
 }
 
 /**
@@ -28,14 +40,36 @@ export interface Tooltip {
  * not at all if all of it already shows. Only the first time: once the user
  * has seen where the step is, scrolling away is theirs to do, and an element
  * a framework re-renders doesn't pull them back.
+ *
+ * With buttons in it, a tooltip is a dialog the page stays usable beside: a
+ * screen reader hears it by its title, or by its body where it has none, and
+ * Escape ends the guide while keyboard focus is inside it. It takes focus
+ * only where it is asked to. A step that shows as a page loads, or after a
+ * click on the page, leaves focus where the user has it.
  */
-export function showTooltip(host: Host, step: TooltipStep, options?: AnchorOptions): Tooltip {
+export function showTooltip(host: Host, step: TooltipStep, options: TooltipOptions = {}): Tooltip {
   const page = host.element.ownerDocument;
   const view = page.defaultView;
   // A document with no window draws nothing.
   if (!view) return { remove: () => undefined };
 
-  const drawn = bubble(host, "tooltip", step, step.placement);
+  const { controls } = options;
+  const drawn = bubble(host, "tooltip", step, step.placement, controls);
+  if (controls) {
+    const { title, body } = drawn.ids;
+    drawn.element.setAttribute("role", "dialog");
+    drawn.element.setAttribute("aria-labelledby", title ?? body);
+    if (title !== undefined) drawn.element.setAttribute("aria-describedby", body);
+    // Focusable from script, and no stop of its own for the Tab key.
+    drawn.element.tabIndex = -1;
+    drawn.element.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !controls.close) return;
+      // The key was pressed in the tooltip, so it is the tooltip's alone.
+      event.stopPropagation();
+      controls.close.press();
+    });
+  }
+  let focusDue = options.focus === true;
   const stop = followStep(
     page,
     view,
@@ -43,6 +77,10 @@ export function showTooltip(host: Host, step: TooltipStep, options?: AnchorOptio
     options,
     (box) => {
       drawn.draw(box);
+      if (focusDue && box) {
+        focusDue = false;
+        drawn.element.focus({ preventScroll: true });
+      }
     },
     (element) => {
       bringIntoView(element, page);

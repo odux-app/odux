@@ -58,6 +58,22 @@ export function everyFrame(view: Window, run: () => void): () => void {
   };
 }
 
+/** What following a step takes on top of what `anchor` takes: what its caller hears of it. */
+export interface StepOptions extends AnchorOptions {
+  /**
+   * Told each outcome the engine reports for the step, the first one
+   * included: resolved, abstained and why, or `timed_out` once the step has
+   * gone its wait without its element.
+   */
+  readonly onOutcome?: (outcome: Anchoring["outcome"]) => void;
+  /**
+   * Told when the user clicks the step's element, or anything inside it,
+   * with a pointer, a finger or the keyboard. It is heard before the page
+   * hears it, and the page still gets it: a guide takes none of its clicks.
+   */
+  readonly onTargetClick?: () => void;
+}
+
 /** What a step draws with: called with where its element is, and which element that is. */
 export type Draw = (box: Box | undefined, element: Element | undefined) => void;
 
@@ -80,24 +96,44 @@ export type Draw = (box: Box | undefined, element: Element | undefined) => void;
  *
  * `found` is called once, the first time the step has an element, before it
  * is drawn.
+ *
+ * A click on the step's element is heard on the element's own document, as
+ * the click starts down the page and before any handler of the app's can
+ * stop it, and only while `onTargetClick` asks for it.
  */
 export function followStep(
   page: Document,
   view: Window,
   target: Fingerprint,
-  options: AnchorOptions | undefined,
+  options: StepOptions | undefined,
   draw: Draw,
   found?: (element: Element) => void,
 ): () => void {
   let element: Element | undefined;
   let seen = false;
+  let stopped = false;
   let stopFrames: (() => void) | undefined;
+  /** The document clicks are heard on: the one the step's element is in. */
+  let heardOn: Document | undefined;
 
+  const clicked = (event: Event): void => {
+    if (element && event.composedPath().includes(element)) options?.onTargetClick?.();
+  };
+  const hearClicksOn = (document: Document | undefined): void => {
+    if (document === heardOn) return;
+    heardOn?.removeEventListener("click", clicked, true);
+    heardOn = document;
+    heardOn?.addEventListener("click", clicked, true);
+  };
   const frame = (): void => {
     draw(element && boxOf(element, page), element);
   };
   const follow = (outcome: Anchoring["outcome"]): void => {
     element = outcome.status === "resolved" ? outcome.match.candidate.handle : undefined;
+    hearClicksOn(options?.onTargetClick ? element?.ownerDocument : undefined);
+    options?.onOutcome?.(outcome);
+    // Whoever heard the outcome may have ended the step on hearing it.
+    if (stopped) return;
     if (element && !seen) {
       seen = true;
       found?.(element);
@@ -114,7 +150,9 @@ export function followStep(
   const anchoring = anchor(target, page, follow, options);
   follow(anchoring.outcome);
   return () => {
+    stopped = true;
     anchoring.stop();
+    hearClicksOn(undefined);
     stopFrames?.();
     stopFrames = undefined;
   };

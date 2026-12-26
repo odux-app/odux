@@ -2,6 +2,7 @@
 // kept inside the window. A tooltip step is one beside its element, and a
 // beacon opens one beside itself.
 import type { Placement } from "@odux/flow-schema";
+import { closeButton, nextButton, type Controls } from "./controls.ts";
 import type { Host } from "./host.ts";
 import { edge, place, type Box, type Placed } from "./place.ts";
 import { adopt } from "./sheet.ts";
@@ -11,6 +12,8 @@ import { tokens } from "./tokens.ts";
 export interface Bubble {
   /** The box itself. */
   readonly element: HTMLElement;
+  /** The ids of its title, where it has one, and of its body, for whatever names the box by them. */
+  readonly ids: { readonly title: string | undefined; readonly body: string };
   /**
    * Draws the bubble beside this box of the viewport, or takes it off the
    * page where there is none.
@@ -58,6 +61,13 @@ const styles = `.bubble {
   font: 400 14px/20px var(--odux-font-sans);
   overflow-wrap: anywhere;
 }
+.bubble:focus {
+  outline: none;
+}
+.bubble:focus-visible {
+  outline: 2px solid var(--odux-focus);
+  outline-offset: 2px;
+}
 .bubble > .title {
   font-weight: 600;
 }
@@ -82,6 +92,9 @@ const styles = `.bubble {
   display: none;
 }`;
 
+/** How many bubbles this script has made, so that each one's title and body have ids of their own. */
+let made = 0;
+
 /**
  * Makes a bubble with a step's words in it, drawn in the host once `draw` is
  * given a box. `kind` names what it is, as a class of its own: a tooltip, a
@@ -93,6 +106,10 @@ const styles = `.bubble {
  * The title and the body are set as text, never as HTML, so a flow can't put
  * markup into a customer's page.
  *
+ * Given `controls`, it holds their buttons (controls.ts): the one that moves
+ * the guide on in a row under the words, and the cross that ends it in the
+ * corner, where the first line of the words leaves it room.
+ *
  * Under a strict Content Security Policy the bubble is moved by setting
  * properties of its `style` object. The policy refuses a `style` attribute
  * in markup or set with `setAttribute`, and doesn't refuse this.
@@ -102,21 +119,37 @@ export function bubble(
   kind: string,
   words: { title?: string | undefined; body: string },
   placement?: Placement,
+  controls: Controls = {},
 ): Bubble {
   const page = host.element.ownerDocument;
   adopt(host.root, tokens);
   adopt(host.root, styles);
+  made += 1;
+  const named = `odux-bubble-${String(made)}`;
   const element = page.createElement("div");
   element.className = `bubble ${kind}`;
-  if (words.title !== undefined) element.append(part(page, "title", words.title));
+  const title = words.title === undefined ? undefined : part(page, "title", words.title);
+  if (title) {
+    title.id = `${named}-title`;
+    element.append(title);
+  }
+  const body = part(page, "body", words.body);
+  body.id = `${named}-body`;
+  element.append(body);
+  if (controls.next) element.append(nextButton(host, controls.next));
+  if (controls.close) {
+    element.classList.add("closable");
+    element.append(closeButton(host, controls.close));
+  }
   const arrow = part(page, "arrow");
-  element.append(part(page, "body", words.body), arrow);
+  element.append(arrow);
 
   let drawn: Placed | undefined;
   let limit = widest;
 
   return {
     element,
+    ids: { title: title?.id, body: body.id },
     draw(beside) {
       if (!beside) {
         element.remove();

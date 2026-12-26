@@ -1,6 +1,6 @@
 {
   "name": "@odux/flow-schema",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "The cross-platform contract for flows, steps and element fingerprints.",
   "license": "BUSL-1.1",
   "homepage": "https://github.com/odux-app/odux/tree/master/packages/flow-schema#readme",

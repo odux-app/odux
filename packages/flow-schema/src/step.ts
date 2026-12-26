@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Fingerprint } from "./fingerprint.ts";
-import { placements } from "./values.ts";
+import { advanceConditions, placements } from "./values.ts";
 
 // Only tooltip, modal and beacon. Other step types are out of scope.
 
@@ -15,12 +15,24 @@ const content = {
 export const Placement = z.enum(placements).meta({ id: "Placement" });
 export type Placement = z.infer<typeof Placement>;
 
+export const Advance = z
+  .enum(advanceConditions)
+  .describe(
+    "What moves the guide on from a step. `button`: the step shows a button, and pressing it moves the guide on. `target_click`: the user clicking the step's element moves the guide on, with a pointer, a finger or the keyboard, and the step shows no button for it. The click still does in the app what it does without a guide.",
+  )
+  .meta({ id: "Advance" });
+export type Advance = z.infer<typeof Advance>;
+
+/** On each step that has an element. A modal has none, and always has the button. */
+const advance = Advance.optional().describe("Omit for `button`.");
+
 export const TooltipStep = z
   .object({
     type: z.literal("tooltip"),
     ...content,
     target: Fingerprint,
     placement: Placement.optional().describe("Preferred side. Omit to let the renderer choose."),
+    advance,
   })
   .describe("Anchored to an element.")
   .meta({ id: "TooltipStep" });
@@ -31,7 +43,9 @@ export const ModalStep = z
     type: z.literal("modal"),
     ...content,
   })
-  .describe("Centered over the page; no target element.")
+  .describe(
+    "Centered over the page; no target element. It always has a button that moves the guide on.",
+  )
   .meta({ id: "ModalStep" });
 export type ModalStep = z.infer<typeof ModalStep>;
 
@@ -40,6 +54,7 @@ export const BeaconStep = z
     type: z.literal("beacon"),
     ...content,
     target: Fingerprint,
+    advance,
   })
   .describe("A pulsing marker on an element that reveals its content when clicked.")
   .meta({ id: "BeaconStep" });

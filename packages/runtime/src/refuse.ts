@@ -1,6 +1,7 @@
 // Whether this runtime can play a flow: a flow that holds anything it has
 // never heard of is refused whole.
 import {
+  advanceConditions,
   attributeOperators,
   placements,
   rowIndexKinds,
@@ -41,7 +42,8 @@ const known = (values: readonly unknown[], value: unknown): boolean => values.in
  * What is checked is every place the flow's schema allows only named values:
  * the flow's `schemaVersion`, each targeting rule's `type` and a user
  * attribute rule's `operator`, each step's `type`, a tooltip's `placement`,
- * and what the number on its element's row counts
+ * what moves the guide on from a step (`advance`), and what the number on
+ * its element's row counts
  * (`target.signals.row.index.kind`). Each is held against the values this
  * runtime was built with (`@odux/flow-schema/values`).
  *
@@ -100,6 +102,10 @@ function inStep(step: Fields, at: string): Refusal | undefined {
     if (!known(placements, step.placement)) return { at: `${at}.placement`, value: step.placement };
   }
   if (step.type === "tooltip" || step.type === "beacon") {
+    // What moves the guide on from the step, where it says.
+    if (step.advance !== undefined && !known(advanceConditions, step.advance)) {
+      return { at: `${at}.advance`, value: step.advance };
+    }
     // What the number on the element's row counts, where its fingerprint has one.
     const index = fieldsOf(fieldsOf(fieldsOf(fieldsOf(step.target)?.signals)?.row)?.index);
     if (index && !known(rowIndexKinds, index.kind)) {

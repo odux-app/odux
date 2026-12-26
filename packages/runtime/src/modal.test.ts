@@ -335,6 +335,97 @@ describe("keyboard focus", () => {
   });
 });
 
+describe("with a button that moves the guide on", () => {
+  /** The button, or a failed test. */
+  function nextIn(root: ShadowRoot): HTMLButtonElement {
+    const next = root.querySelector<HTMLButtonElement>("button.next");
+    if (!next) throw new Error("The modal has no button to move on with.");
+    return next;
+  }
+
+  it("holds it under its words, tells the caller of a press, and stays until it is taken away", async () => {
+    const press = vi.fn();
+    const onClose = vi.fn();
+    const { root, modal } = await show({}, { next: { label: "Next", press }, onClose });
+
+    const next = nextIn(root);
+    expect(next.textContent).toBe("Next");
+    const sheet = the(root, "sheet").getBoundingClientRect();
+    const button = next.getBoundingClientRect();
+    expect(button.top).toBeGreaterThanOrEqual(the(root, "body").getBoundingClientRect().bottom);
+    // 24 pixels from the box's foot and its side, inside its border of one.
+    expect(sheet.bottom - button.bottom).toBeCloseTo(24 + 1, 1);
+    expect(sheet.right - button.right).toBeCloseTo(24 + 1, 1);
+
+    next.click();
+    expect(press).toHaveBeenCalledTimes(1);
+    // Moving on is the caller's to do, and isn't the user closing it.
+    expect(drawnIn(root)).toBeDefined();
+    expect(onClose).not.toHaveBeenCalled();
+
+    modal.remove();
+    expect(drawnIn(root)).toBeUndefined();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("has none when it is given none", async () => {
+    const { root } = await show();
+
+    expect(root.querySelector("button.next")).toBeNull();
+    expect(root.querySelector(".actions")).toBeNull();
+  });
+
+  it("is reached on Tab before the close button, and Tab goes round the two", async () => {
+    const { root } = await show({}, { next: { label: "Next", press: () => undefined } });
+
+    await userEvent.keyboard("{Tab}");
+    expect(root.activeElement).toBe(nextIn(root));
+    await userEvent.keyboard("{Tab}");
+    expect(root.activeElement).toBe(the(root, "close"));
+    await userEvent.keyboard("{Tab}");
+    expect(root.activeElement).toBe(nextIn(root));
+    await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(root.activeElement).toBe(the(root, "close"));
+  });
+
+  it("is pressed from the keyboard with Enter", async () => {
+    const press = vi.fn();
+    await show({}, { next: { label: "Next", press } });
+
+    await userEvent.keyboard("{Tab}");
+    await userEvent.keyboard("{Enter}");
+
+    expect(press).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays in view under a long body, which scrolls above it", async () => {
+    const { page, root } = await show(
+      { body: "Every invoice you send is listed here, with who has paid. ".repeat(120) },
+      { next: { label: "Next", press: () => undefined } },
+    );
+
+    const sheet = the(root, "sheet").getBoundingClientRect();
+    expect(sheet.bottom).toBeLessThanOrEqual(viewportOf(page).height - 16 + 0.5);
+    const words = the(root, "words");
+    expect(words.scrollHeight).toBeGreaterThan(words.clientHeight);
+    const before = nextIn(root).getBoundingClientRect();
+    expect(before.bottom).toBeLessThan(sheet.bottom);
+    expect(before.top).toBeGreaterThanOrEqual(words.getBoundingClientRect().bottom);
+
+    words.scrollTop = 300;
+    expect(words.scrollTop).toBe(300);
+    expect(nextIn(root).getBoundingClientRect().top).toBe(before.top);
+  });
+
+  it("calls its close button what it is told to, and Close otherwise", async () => {
+    const named = await show({}, { closeLabel: "Schließen" });
+    expect(the(named.root, "close").getAttribute("aria-label")).toBe("Schließen");
+
+    const plain = await show();
+    expect(the(plain.root, "close").getAttribute("aria-label")).toBe("Close");
+  });
+});
+
 describe("closed or taken away", () => {
   it("is closed by a click on its close button", async () => {
     const onClose = vi.fn();

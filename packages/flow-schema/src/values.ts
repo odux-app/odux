@@ -16,6 +16,15 @@ export const stepTypes = ["tooltip", "modal", "beacon"] as const;
 
 export const placements = ["top", "right", "bottom", "left"] as const;
 
+/**
+ * What moves a guide on from a step (a step's `advance`):
+ * - `button`: the step shows a button, and pressing it moves the guide on.
+ * - `target_click`: the user clicking the step's element moves the guide
+ *   on, with a pointer, a finger or the keyboard, and the step shows no
+ *   button for it.
+ */
+export const advanceConditions = ["button", "target_click"] as const;
+
 export const targetingRuleTypes = ["route", "user_attribute", "flow_completion"] as const;
 
 export const attributeOperators = ["equals", "not_equals"] as const;

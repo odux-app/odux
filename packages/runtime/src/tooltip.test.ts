@@ -16,7 +16,7 @@ import {
 import { addInline, served } from "../test/strict.ts";
 import { mountHost } from "./host.ts";
 import { edge, gap } from "./place.ts";
-import { showTooltip, type Tooltip } from "./tooltip.ts";
+import { showTooltip, type Tooltip, type TooltipOptions } from "./tooltip.ts";
 
 // A tooltip step on a customer's page, 1024 by 768. Each test marks the
 // step's element with data-target, captures its fingerprint as an author's
@@ -40,16 +40,20 @@ interface Shown {
 }
 
 /** Shows a tooltip step for the page's marked element. Taken away when the test ends. */
-function showOn(page: Page, step: Partial<TooltipStep> = {}): Shown {
+function showOn(page: Page, step: Partial<TooltipStep> = {}, options?: TooltipOptions): Shown {
   const target = targetIn(page.document);
   const host = mountHost(page.document);
-  const tooltip = showTooltip(host, {
-    type: "tooltip",
-    id: "new-invoice",
-    body: "Start a new invoice from here.",
-    target: captureFingerprint(target),
-    ...step,
-  });
+  const tooltip = showTooltip(
+    host,
+    {
+      type: "tooltip",
+      id: "new-invoice",
+      body: "Start a new invoice from here.",
+      target: captureFingerprint(target),
+      ...step,
+    },
+    options,
+  );
   onTestFinished(() => {
     tooltip.remove();
   });
@@ -561,6 +565,43 @@ describe("following what the engine reports", () => {
     await reported(page);
 
     expectBeside({ page, target, tooltip, root: host.root }, "bottom");
+  });
+});
+
+describe("shown on its own, or with what a guide gives it", () => {
+  it("is no dialog, takes no focus and holds no button where it is given none", async () => {
+    const page = await open({ html: html(flush, inTheMiddle) });
+    const { root } = showOn(page, { title: "Invoices" });
+
+    const tooltip = theTooltip(root);
+    expect(tooltip.hasAttribute("role")).toBe(false);
+    expect(tooltip.hasAttribute("aria-labelledby")).toBe(false);
+    expect(tooltip.hasAttribute("tabindex")).toBe(false);
+    expect(root.querySelector("button")).toBeNull();
+    expect(root.activeElement).toBeNull();
+  });
+
+  it("tells of a click on its element while it is shown, and of none once it is taken away", async () => {
+    const page = await open({ html: html(flush, inTheMiddle) });
+    const onTargetClick = vi.fn();
+    const { target, tooltip } = showOn(page, {}, { onTargetClick });
+
+    (target as HTMLElement).click();
+    expect(onTargetClick).toHaveBeenCalledTimes(1);
+
+    tooltip.remove();
+    (target as HTMLElement).click();
+    expect(onTargetClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("listens for no click on the page where nobody asked to hear of one", async () => {
+    const page = await open({ html: html(flush, inTheMiddle) });
+    const added = vi.spyOn(page.document, "addEventListener");
+
+    const { root } = showOn(page);
+
+    expect(drawnIn(root)).toBeDefined();
+    expect(added.mock.calls.filter(([type]) => type === "click")).toEqual([]);
   });
 });
 

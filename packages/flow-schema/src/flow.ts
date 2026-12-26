@@ -17,6 +17,8 @@ export const Flow = z
       .describe("All rules must match for the flow to show. Empty means everywhere."),
     steps: z.array(Step).min(1),
   })
-  .describe("A guide: steps shown in order to users who match its targeting rules.")
+  .describe(
+    "A guide: steps shown one at a time, in order, to users who match its targeting rules. Every step has a control that ends the guide.",
+  )
   .meta({ id: "Flow" });
 export type Flow = z.infer<typeof Flow>;

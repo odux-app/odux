@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "flow_first_invoice",
+  "name": "Send your first invoice",
+  "targeting": [],
+  "steps": [
+    {
+      "type": "modal",
+      "id": "welcome",
+      "title": "Welcome",
+      "body": "Let's send your first invoice."
+    },
+    {
+      "type": "tooltip",
+      "id": "open-invoices",
+      "body": "Your invoices live here.",
+      "target": {
+        "signals": {
+          "role": "link",
+          "accessibleName": "Invoices",
+          "containerChain": [
+            {
+              "role": "navigation",
+              "name": "Main"
+            }
+          ],
+          "textNormalized": "invoices",
+          "routePattern": "/"
+        },
+        "locale": "en-GB"
+      },
+      "placement": "right",
+      "advance": "target_click"
+    },
+    {
+      "type": "tooltip",
+      "id": "choose-customer",
+      "title": "Who is it for?",
+      "body": "Pick the customer to bill.",
+      "target": {
+        "signals": {
+          "stableIds": [
+            {
+              "attribute": "id",
+              "value": "customer"
+            }
+          ],
+          "role": "combobox",
+          "accessibleName": "Customer",
+          "routePattern": "/invoices/new"
+        },
+        "locale": "en-GB"
+      },
+      "advance": "button"
+    },
+    {
+      "type": "beacon",
+      "id": "invite",
+      "body": "Invite a teammate, so they can send invoices too.",
+      "target": {
+        "signals": {
+          "role": "button",
+          "accessibleName": "Invite a teammate",
+          "textNormalized": "invite a teammate",
+          "routePattern": "/settings/team"
+        },
+        "locale": "en-GB"
+      },
+      "advance": "target_click"
+    }
+  ]
+}

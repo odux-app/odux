@@ -40,7 +40,7 @@
         "targeting",
         "steps"
       ],
-      "description": "A guide: steps shown in order to users who match its targeting rules."
+      "description": "A guide: steps shown one at a time, in order, to users who match its targeting rules. Every step has a control that ends the guide."
     },
     "TargetingRule": {
       "oneOf": [
@@ -168,6 +168,10 @@
         "placement": {
           "description": "Preferred side. Omit to let the renderer choose.",
           "$ref": "#/$defs/Placement"
+        },
+        "advance": {
+          "description": "Omit for `button`.",
+          "$ref": "#/$defs/Advance"
         }
       },
       "required": [
@@ -604,6 +608,14 @@
         "left"
       ]
     },
+    "Advance": {
+      "type": "string",
+      "enum": [
+        "button",
+        "target_click"
+      ],
+      "description": "What moves the guide on from a step. `button`: the step shows a button, and pressing it moves the guide on. `target_click`: the user clicking the step's element moves the guide on, with a pointer, a finger or the keyboard, and the step shows no button for it. The click still does in the app what it does without a guide."
+    },
     "ModalStep": {
       "type": "object",
       "properties": {
@@ -629,7 +641,7 @@
         "id",
         "body"
       ],
-      "description": "Centered over the page; no target element."
+      "description": "Centered over the page; no target element. It always has a button that moves the guide on."
     },
     "BeaconStep": {
       "type": "object",
@@ -652,6 +664,10 @@
         },
         "target": {
           "$ref": "#/$defs/Fingerprint"
+        },
+        "advance": {
+          "description": "Omit for `button`.",
+          "$ref": "#/$defs/Advance"
         }
       },
       "required": [

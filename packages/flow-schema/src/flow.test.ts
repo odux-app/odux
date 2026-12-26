@@ -56,6 +56,29 @@ describe("Step", () => {
     expect(Step.safeParse({ ...tooltip, placement: "top" }).success).toBe(true);
     expect(Step.safeParse({ ...tooltip, placement: "top-start" }).success).toBe(false);
   });
+
+  it.each(["tooltip", "beacon"])(
+    "accepts a %s that moves on by its button or by a click on its element, and one that doesn't say",
+    (type) => {
+      const step = { type, id: "s", body: "Hi", target };
+      expect(Step.safeParse(step).success).toBe(true);
+      expect(Step.parse({ ...step, advance: "button" })).toEqual({ ...step, advance: "button" });
+      expect(Step.parse({ ...step, advance: "target_click" })).toEqual({
+        ...step,
+        advance: "target_click",
+      });
+    },
+  );
+
+  it("rejects a way of moving on the player doesn't have", () => {
+    const tooltip = { type: "tooltip", id: "t", body: "Hi", target };
+    expect(Step.safeParse({ ...tooltip, advance: "after_5_seconds" }).success).toBe(false);
+  });
+
+  it("drops a way of moving on from a modal, which has no element and always has its button", () => {
+    const modal = { type: "modal", id: "m", body: "Hi" };
+    expect(Step.parse({ ...modal, advance: "target_click" })).toEqual(modal);
+  });
 });
 
 describe("TargetingRule", () => {

@@ -4,6 +4,7 @@
 import type { BeaconStep, ModalStep, TooltipStep } from "@odux/flow-schema";
 import {
   mountHost,
+  play,
   showBeacon,
   showModal,
   showTooltip,
@@ -11,6 +12,8 @@ import {
   type Host,
   type Modal,
   type ModalOptions,
+  type PlayOptions,
+  type Player,
   type Tooltip,
 } from "../../src/index.ts";
 
@@ -35,6 +38,8 @@ export interface TestPage {
   showModal(step: ModalStep, options?: ModalOptions): Modal;
   /** Shows a beacon step with the page's own copy of the runtime. */
   showBeacon(step: BeaconStep): Beacon;
+  /** Plays flows with the page's own copy of the runtime. */
+  play(flows: readonly unknown[], options?: PlayOptions): Player;
   /**
    * The modal asked for from the `<head>`, before the page had a `<body>`,
    * on a page whose address ends `?welcome`.
@@ -63,6 +68,7 @@ window.oduxTest = {
   show: (step) => showTooltip(host, step),
   showModal: (step, options) => showModal(host, step, options),
   showBeacon: (step) => showBeacon(host, step),
+  play: (flows, options) => play(host, flows, options),
 };
 if (location.search === "?welcome") {
   window.oduxTest.early = showModal(host, {

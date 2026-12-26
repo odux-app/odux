@@ -14,7 +14,9 @@ export const RouteRule = z
         "Same syntax as the routePattern signal: a path, then the query parameters the page must have (?page=billing), then the route in the URL's hash (#/settings/billing, or #settings/billing for a hash with no slash, which only such a pattern counts as a route). In the path and in the hash's route, :name matches one segment and * matches the rest, so #/* matches whatever the hash routes to, and no hash. Inside a segment, :name after a character that is no letter, digit or colon matches one or more characters: PurchaseOrders(:key) matches PurchaseOrders('4500000001'). Screen name on mobile.",
       ),
   })
-  .describe("Show only on matching routes or screens.")
+  .describe(
+    "Start only on a matching route or screen. It says where the flow starts, not where its steps are: a flow that has started plays on across pages, and each step is looked for on its own.",
+  )
   .meta({ id: "RouteRule" });
 export type RouteRule = z.infer<typeof RouteRule>;
 
@@ -25,7 +27,9 @@ export const UserAttributeRule = z
     operator: z.enum(attributeOperators),
     value: z.union([z.string(), z.number(), z.boolean()]),
   })
-  .describe("Compare an attribute the host app passes in for the current user.")
+  .describe(
+    'Compare an attribute the host app passes in for the current user. equals holds when the app passed the attribute with this value, of the same type and case: the text "5" is not the number 5, and Pro is not pro. not_equals holds when it passed the attribute with any other value. Neither holds for an attribute the app never passed, or while it hasn\'t said who the user is.',
+  )
   .meta({ id: "UserAttributeRule" });
 export type UserAttributeRule = z.infer<typeof UserAttributeRule>;
 

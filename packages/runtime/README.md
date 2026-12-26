@@ -2,7 +2,7 @@
 
 The snippet a customer installs: it draws odux's guides on their page.
 
-So far it holds the host, the player that plays a flow's steps in order, the three kinds of step a flow has (the tooltip, the modal and the beacon) and the check that refuses a flow it can't play. Nothing yet says which users a flow is for, how often it shows, or fetches one: `play` is given the flows.
+So far it holds the host, the player that starts the flow that is for this page and this user and plays its steps in order, the three kinds of step a flow has (the tooltip, the modal and the beacon) and the check that refuses a flow it can't play. Nothing yet says how often a flow shows, or fetches one: `play` is given the flows.
 
 ## The host
 
@@ -21,11 +21,32 @@ So far it holds the host, the player that plays a flow's steps in order, the thr
 - **Only one step is on the page.** The step before is taken off, and its search for its element stopped, before the next shows. When the guide ends nothing of it is left: no element, no observer, no timer, no listener.
 - **It carries on across pages.** The user's place is kept in the tab's session storage, written before the click that moved the guide on reaches the page, so the page a link loads carries on at the same step. Where a router changes the page without a load, the next step shows as soon as its element is there.
 - **A step whose element isn't on the page waits for it** and shows nothing meanwhile, for as long as it takes: the guide never skips the step, never ends over it, and never scrolls the page to find it. `onTimedOut` hears when a step has waited its whole `wait` out, once for each wait that ran out.
-- **One guide plays at a time.** The one the user is in the middle of carries on. Otherwise the first of `flows` that hasn't ended starts, and the rest wait for another page. A flow that holds anything this runtime doesn't know is left out whole.
+- **One guide plays at a time.** The one the user is in the middle of carries on. Otherwise the first of `flows` starts that hasn't ended and whose rules all hold, and the rest wait for another page. A flow that holds anything this runtime doesn't know is left out whole.
 - **Keyboard focus follows the guide** from a step to the next when the user pressed a button of the guide, and stays where it is when they clicked the page.
 - **The buttons' words are the caller's:** `labels: { next, done, close }`, in English where left out.
 
 The place is kept for the tab only: a link that opens a new tab starts there from what that tab has kept, which is nothing. `store` takes another place to keep it, and `null` keeps it nowhere.
+
+## Who a flow is for
+
+A flow's `targeting` rules say where it starts and for whom. All of them must hold, and a flow with none is for everyone, everywhere.
+
+- **A route rule** holds on a page its pattern matches: `/invoices`, `/settings/*`, `/admin.php?page=billing`, `/app/#/settings/billing`. The pattern is in the syntax of a step's own route, and is held against the page as a step's is.
+- **A user attribute rule** compares what the app says of its signed-in user. `equals` holds when the app passed the attribute with that value, of the same type and case, and `not_equals` when it passed it with any other. Neither holds for an attribute the app never passed.
+- **A flow completion rule** holds once the user has completed another flow, or until they have. Moving on from a flow's last step completes it. Ending it with its cross does not.
+- **The rules are held again when what they read changes:** the page's address, with or without a page load, and what the app says of its user. A flow for the settings starts when the user gets there.
+- **They decide whether a guide starts.** One that has started plays to its end, wherever its steps are.
+- **`player.heldBack` says why a flow isn't showing:** each flow a rule keeps from starting, with the first of its rules that fails, and whether the app never passed its attribute.
+
+**The app says who its user is** with one line of its own code, wherever it knows:
+
+```js
+(window.odux ||= []).push(["identify", { name: "Dana Kim", plan: "pro", seats: 5 }]);
+```
+
+The line is the same before the snippet has loaded and after, and an app that signs a user in with no page load runs it again. `takeCalls(window, { identify })` is what the snippet takes it with, and `player.identify(user)` what it hands it to. What the app passes is taken whole each time, so `{}` says nobody is signed in. An attribute is text, a number, or true or false. The ones that are text are also what a step's label may be made of: a step on the account menu is looked for under the viewer's own name.
+
+**Completed flows are kept in the browser,** in the site's `localStorage` under `odux:completed`, as the flows' ids and nothing of the user. So a completed flow counts in every tab and on a later visit, and not on another device. Nothing of it is sent anywhere. `completed` takes another place to keep them, and `null` keeps them until the page is left.
 
 ## The tooltip
 

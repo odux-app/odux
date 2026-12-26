@@ -1,4 +1,4 @@
-import { readsAsId, type ServedTemplate } from "@odux/engine-core";
+import { readsAsId, routeMatches, type ServedTemplate } from "@odux/engine-core";
 import { frameOf } from "./dom.ts";
 import {
   fitStatedRoute,
@@ -221,6 +221,22 @@ export function templateFor(document: Document): () => ServedTemplate | undefine
 export function routeFor(document: Document): string | undefined {
   const frame = frameOf(document);
   return routeOf(document, frame ? routeFor(frame.ownerDocument) : undefined);
+}
+
+/**
+ * Whether the document's page is on a route the pattern matches: what a
+ * flow's route rule asks before the flow starts (RouteRule in flow-schema).
+ *
+ * The pattern is in the syntax of a fingerprint's routePattern (routeMatches
+ * in engine-core), and is held against the route a step on this page is
+ * looked for on (routeFor above). So a rule and a step say "this page" the
+ * same way: /settings/* is every page under the settings, /admin.php?page=billing
+ * the one page that parameter names, and /app/#/invoices a page of an app
+ * that routes in the hash. A document with no address is on no route.
+ */
+export function pageOnRoute(document: Document, pattern: string): boolean {
+  const route = routeFor(document);
+  return route !== undefined && routeMatches(pattern, route);
 }
 
 /**

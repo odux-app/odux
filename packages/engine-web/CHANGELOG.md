@@ -1,5 +1,17 @@
 # @odux/engine-web
 
+## 0.5.0
+
+### Minor Changes
+
+- `pageOnRoute(document, pattern)` is a new export: whether the page is on a route the pattern matches. The pattern is in the syntax of a fingerprint's `routePattern`, and is held against the route a step on that page is looked for on, so a rule and a step say "this page" the same way: `/settings/*`, `/projects/:id/settings`, `/admin.php?page=billing`, `/app/#/settings/billing`. It is what a flow's route rule asks before the flow starts. A document with no address is on no route.
+
+### Patch Changes
+
+- Updated dependencies
+  - @odux/flow-schema@0.5.0
+  - @odux/engine-core@0.5.0
+
 ## 0.4.0
 
 ### Patch Changes

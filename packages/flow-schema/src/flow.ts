@@ -14,7 +14,9 @@ export const Flow = z
     name: z.string().min(1),
     targeting: z
       .array(TargetingRule)
-      .describe("All rules must match for the flow to show. Empty means everywhere."),
+      .describe(
+        "All rules must match for the flow to start. Empty means everywhere, for everyone. A client holds them again when what they read changes, and not once the flow has started: it then plays to its end.",
+      ),
     steps: z.array(Step).min(1),
   })
   .describe(

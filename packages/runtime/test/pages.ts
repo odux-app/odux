@@ -2,10 +2,14 @@ import { join } from "node:path";
 import { build } from "esbuild";
 import type { Plugin } from "vitest/config";
 
-// The pages a test loads in an iframe from the test server, each under a real
-// Content-Security-Policy header. A policy is the page's own, so the tests'
-// page can't hold one for the runtime alone, and one set in a `<meta>` tag
-// isn't what a customer's server sends.
+// The pages a test loads in an iframe from the test server.
+//
+// One is under a real Content-Security-Policy header. A policy is the page's
+// own, so the tests' page can't hold one for the runtime alone, and one set
+// in a `<meta>` tag isn't what a customer's server sends.
+//
+// The other is an app's page with an address of its own, for what reads the
+// address: a page a test writes into an iframe has none.
 
 /** Where the pages are served, below the test server's own address. */
 const base = "/odux-test-pages/";
@@ -48,13 +52,36 @@ const strictPage = `<!doctype html>
 </html>
 `;
 
+/**
+ * An empty page, served at every address under `app/`, as a single-page
+ * app's server answers every route with the one page. A test fills it in and
+ * moves it from route to route, and a reload finds it again.
+ */
+const appPage = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>An app</title>
+  </head>
+  <body></body>
+</html>
+`;
+
+interface Served {
+  readonly type: string;
+  readonly body: string;
+  /** The page's Content Security Policy, where it has one. */
+  readonly policy?: string;
+}
+
 /** What each path serves, or undefined for a path that isn't one of the pages. */
-async function serve(path: string): Promise<{ type: string; body: string } | undefined> {
+async function serve(path: string): Promise<Served | undefined> {
+  if (path.startsWith(`${base}app/`)) return { type: "text/html", body: appPage };
   switch (path) {
     case `${base}boot.js`:
-      return { type: "text/javascript", body: await bootScript() };
+      return { type: "text/javascript", body: await bootScript(), policy: strictPolicy };
     case `${base}strict.html`:
-      return { type: "text/html", body: strictPage };
+      return { type: "text/html", body: strictPage, policy: strictPolicy };
     default:
       return undefined;
   }
@@ -73,7 +100,9 @@ export function testPages(): Plugin {
           }
           response.statusCode = 200;
           response.setHeader("Content-Type", `${served.type}; charset=utf-8`);
-          response.setHeader("Content-Security-Policy", strictPolicy);
+          if (served.policy !== undefined) {
+            response.setHeader("Content-Security-Policy", served.policy);
+          }
           response.setHeader("Cache-Control", "no-store");
           response.end(served.body);
         }, next);

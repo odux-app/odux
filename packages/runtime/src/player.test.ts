@@ -1,153 +1,35 @@
 import { captureFingerprint } from "@odux/engine-web";
-import type { BeaconStep, Flow, ModalStep, Step, TooltipStep } from "@odux/flow-schema";
+import type { Flow, TooltipStep } from "@odux/flow-schema";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { server, userEvent } from "vitest/browser";
+import {
+  app,
+  beaconOn,
+  button,
+  drawn,
+  flowOf,
+  memory,
+  nothing,
+  openApp,
+  playOn,
+  running,
+  the,
+  theTooltip,
+  tooltipOn,
+  welcome,
+  type Playing,
+} from "../test/guide.ts";
 import { hostile } from "../test/hostile.ts";
-import { html, look, open, type Page } from "../test/page.ts";
-import { flush, nextFrame, reported } from "../test/step.ts";
+import { look, type Page } from "../test/page.ts";
+import { nextFrame, reported } from "../test/step.ts";
 import { addInline, served } from "../test/strict.ts";
 import { mountHost } from "./host.ts";
-import { play, type PlayOptions, type Player } from "./player.ts";
+import { play } from "./player.ts";
 import { key, readKept, type Place, type Store } from "./progress.ts";
 
 // A guide played on a customer's page, 1024 by 768. Each test opens a page of
 // a small app, makes a flow from its controls as an author's picks would,
 // plays it, then does what a user does and reads which step is on screen.
-
-/**
- * An app's page: a sidebar, a toolbar and a panel further down, each with a
- * control a step can point at, and room for a tooltip beside every one.
- */
-const app = `
-  <nav aria-label="Main" style="position: absolute; left: 0; top: 0; width: 200px; padding: 16px">
-    <a id="invoices" href="#invoices">Invoices</a>
-    <a id="customers" href="#customers">Customers</a>
-  </nav>
-  <main style="position: absolute; left: 280px; top: 120px">
-    <h1 id="heading">Invoices</h1>
-    <div id="toolbar" role="toolbar" aria-label="Invoices">
-      <button id="new"><span id="plus">+</span> New invoice</button>
-      <button id="export">Export</button>
-    </div>
-    <section aria-label="Team" style="margin-top: 200px">
-      <button id="invite">Invite a teammate</button>
-    </section>
-  </main>`;
-
-/**
- * Opens the app's page. Its links are a router's: a click on one changes the
- * page without loading another, as a single-page app's do.
- */
-async function openApp(body = app, css = flush): Promise<Page> {
-  const page = await open({ html: html(css, body) });
-  page.document.addEventListener("click", (event) => {
-    if (event.target instanceof page.window.Element && event.target.closest("a")) {
-      event.preventDefault();
-    }
-  });
-  return page;
-}
-
-/** A control of the page, by its id. */
-function the(page: Page, id: string): HTMLElement {
-  const element = page.document.getElementById(id);
-  if (!element) throw new Error(`The page has no #${id}.`);
-  return element;
-}
-
-/** A tooltip step on a control of the page, with its fingerprint captured as a pick would. */
-const tooltipOn = (page: Page, id: string, more: Partial<TooltipStep> = {}): TooltipStep => ({
-  type: "tooltip",
-  id,
-  body: `This is ${id}.`,
-  target: captureFingerprint(the(page, id)),
-  ...more,
-});
-
-const beaconOn = (page: Page, id: string, more: Partial<BeaconStep> = {}): BeaconStep => ({
-  type: "beacon",
-  id,
-  body: `This is ${id}.`,
-  target: captureFingerprint(the(page, id)),
-  ...more,
-});
-
-const welcome: ModalStep = {
-  type: "modal",
-  id: "welcome",
-  title: "Welcome to Pennywell",
-  body: "Let's look around.",
-};
-
-const flowOf = (id: string, steps: readonly Step[]): Flow => ({
-  schemaVersion: 1,
-  id,
-  name: id,
-  targeting: [],
-  steps: [...steps],
-});
-
-/** A store that lives as long as the test, as the tab's storage lives as long as the tab. */
-function memory(held: string | null = null) {
-  return {
-    getItem: () => held,
-    setItem: (_: string, value: string) => {
-      held = value;
-    },
-    /** What the player has kept in it. */
-    kept: (): unknown => (held === null ? undefined : (JSON.parse(held) as unknown)),
-  };
-}
-
-interface Playing {
-  page: Page;
-  player: Player;
-  /** The host's root, where the guide is drawn. */
-  root: ShadowRoot;
-  /** Each step the player said was on screen, in order, and undefined once the guide ended. */
-  seen: (string | undefined)[];
-}
-
-/** Plays these flows on the page. Stopped when the test ends. */
-function playOn(page: Page, flows: readonly unknown[], options: PlayOptions = {}): Playing {
-  const host = mountHost(page.document);
-  const seen: (string | undefined)[] = [];
-  const player = play(host, flows, {
-    store: memory(),
-    ...options,
-    onChange: (at) => {
-      seen.push(at?.step);
-      options.onChange?.(at);
-    },
-  });
-  onTestFinished(() => {
-    player.stop();
-  });
-  return { page, player, root: host.root, seen };
-}
-
-/** What the guide has drawn: the class of each thing in the host's root, in order. */
-function drawn(root: ShadowRoot): string[] {
-  return Array.from(root.children, (element) =>
-    element.classList.contains("bubble")
-      ? (Array.from(element.classList).find((name) => name === "tooltip" || name === "hint") ?? "")
-      : (element.classList.item(0) ?? element.localName),
-  );
-}
-
-/** A button of the step on screen, or a failed test. */
-function button(root: ShadowRoot, name: "next" | "close" | "beacon"): HTMLButtonElement {
-  const found = root.querySelector<HTMLButtonElement>(`button.${name}`);
-  if (!found) throw new Error(`The step on screen has no ${name} button.`);
-  return found;
-}
-
-/** The tooltip on screen, or a failed test. */
-function theTooltip(root: ShadowRoot): HTMLElement {
-  const tooltip = root.querySelector<HTMLElement>(".tooltip");
-  if (!tooltip) throw new Error("No tooltip is on screen.");
-  return tooltip;
-}
 
 /** The key that moves keyboard focus to the next control, in Safari too (beacon.test.ts). */
 const toNext = server.browser === "webkit" ? "{Alt>}{Tab}{/Alt}" : "{Tab}";
@@ -692,75 +574,6 @@ describe("ending the guide", () => {
     expect(await playsNext(flow, store)).toBe(false);
   });
 });
-
-/**
- * Counts what is running that a guide could have started: observers and
- * timers, which the engine starts in this script's own window, and frames
- * asked of that window and of the page's.
- */
-function running(page: Page) {
-  // An observer is watching from its latest observe() until its next disconnect().
-  const observed = vi.spyOn(MutationObserver.prototype, "observe");
-  const disconnected = vi.spyOn(MutationObserver.prototype, "disconnect");
-  const latest = (spy: typeof observed | typeof disconnected) => {
-    const order = new Map<unknown, number>();
-    spy.mock.contexts.forEach((observer, call) => {
-      order.set(observer, spy.mock.invocationCallOrder[call] ?? 0);
-    });
-    return order;
-  };
-  const observers = (): number => {
-    const stopped = latest(disconnected);
-    return Array.from(latest(observed)).filter(
-      ([observer, started]) => (stopped.get(observer) ?? -1) < started,
-    ).length;
-  };
-
-  const timers = new Set<unknown>();
-  const set = globalThis.setTimeout;
-  const clear = globalThis.clearTimeout;
-  const setTracked = (run: () => void, after?: number) => {
-    const id = set(() => {
-      timers.delete(id);
-      run();
-    }, after);
-    timers.add(id);
-    return id;
-  };
-  vi.spyOn(globalThis, "setTimeout").mockImplementation(setTracked);
-  vi.spyOn(globalThis, "clearTimeout").mockImplementation((id) => {
-    timers.delete(id);
-    clear(id);
-  });
-
-  const frames = new Set<string>();
-  for (const [name, view] of [
-    ["script", window],
-    ["page", page.window],
-  ] as const) {
-    const request = view.requestAnimationFrame.bind(view);
-    const cancel = view.cancelAnimationFrame.bind(view);
-    vi.spyOn(view, "requestAnimationFrame").mockImplementation((run) => {
-      const id = request((time) => {
-        frames.delete(`${name} ${String(id)}`);
-        run(time);
-      });
-      frames.add(`${name} ${String(id)}`);
-      return id;
-    });
-    vi.spyOn(view, "cancelAnimationFrame").mockImplementation((id) => {
-      frames.delete(`${name} ${String(id)}`);
-      cancel(id);
-    });
-  }
-  onTestFinished(() => {
-    vi.restoreAllMocks();
-  });
-
-  return () => ({ observers: observers(), timers: timers.size, frames: frames.size });
-}
-
-const nothing = { observers: 0, timers: 0, frames: 0 };
 
 describe("nothing of a guide is left running", () => {
   it("once the user has ended it: no observer, no timer and no frame, and no click is heard", async () => {

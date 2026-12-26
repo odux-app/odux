@@ -4,7 +4,7 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { mount, render } from "../test/render.ts";
 import { domCandidateProvider } from "./candidates.ts";
 import { captureFingerprint } from "./capture.ts";
-import { parameterizeRoute, routeOf, routePatternFor } from "./route.ts";
+import { pageOnRoute, parameterizeRoute, routeOf, routePatternFor } from "./route.ts";
 
 // Paths from real SaaS apps. Each fixture is the path a PM captured a step on
 // and the pattern the fingerprint stores.
@@ -1020,5 +1020,60 @@ describe("the home page of an app that routes by path", () => {
       const pattern = routePatternFor(await render(`<main data-odux-route="/#/*">${save}</main>`));
       expect(pattern, url).not.toContain("*");
     }
+  });
+});
+
+// What a flow's route rule asks before the flow starts: is this page one the
+// rule names. A rule's pattern is an author's, written in the syntax of a
+// step's own, and is held against the page as a step's is.
+describe("a page held against a route rule's pattern", () => {
+  it.each([
+    {
+      case: "a path: the invoices, and no other page",
+      pattern: "/invoices",
+      on: ["/invoices", "/invoices/", "/invoices?status=open", "/invoices#totals"],
+      off: ["/", "/customers", "/invoices/new", "/Invoices"],
+    },
+    {
+      case: "every page under the settings",
+      pattern: "/settings/*",
+      on: ["/settings", "/settings/team", "/settings/billing/invoices"],
+      off: ["/", "/invoices", "/account/settings"],
+    },
+    {
+      case: "any one project's settings",
+      pattern: "/projects/:id/settings",
+      on: ["/projects/8f3a9c2b/settings", "/projects/acme-website/settings"],
+      off: ["/projects/settings", "/projects/8f3a9c2b", "/projects/8f3a9c2b/members"],
+    },
+    {
+      // A WordPress admin names its pages in the query.
+      case: "a page a query parameter names, whatever else the query holds",
+      pattern: "/admin.php?page=billing",
+      on: ["/admin.php?page=billing", "/admin.php?sort=asc&page=billing"],
+      off: ["/admin.php", "/admin.php?page=general", "/index.php?page=billing"],
+    },
+    {
+      // Vue Router's hash mode: one path for every page of the app.
+      case: "a page of an app that routes in the hash",
+      pattern: "/app/#/settings/billing",
+      on: ["/app/#/settings/billing", "/app#/settings/billing", "/app/#/settings/billing?tab=2"],
+      off: ["/app/", "/app/#/settings/general", "/app/#settings/billing"],
+    },
+  ])("$case", ({ pattern, on, off }) => {
+    for (const url of on) {
+      open(url);
+      expect(pageOnRoute(document, pattern), url).toBe(true);
+    }
+    for (const url of off) {
+      open(url);
+      expect(pageOnRoute(document, pattern), url).toBe(false);
+    }
+  });
+
+  it("is on no route for a document with no address, as one a parser made", () => {
+    const parsed = new DOMParser().parseFromString("<p>A page.</p>", "text/html");
+    expect(pageOnRoute(parsed, "/*")).toBe(false);
+    expect(pageOnRoute(parsed, "*")).toBe(false);
   });
 });

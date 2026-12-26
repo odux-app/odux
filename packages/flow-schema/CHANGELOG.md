@@ -1,5 +1,15 @@
 # @odux/flow-schema
 
+## 0.5.0
+
+### Patch Changes
+
+- The descriptions of a flow's targeting rules now say how a client holds them. Nothing a flow can hold changes, and `schemaVersion` stays 1.
+  
+  - All of a flow's rules must hold for it to start. A client holds them again when what they read changes, and not once the flow has started: it then plays to its end.
+  - A route rule says where a flow starts, not where its steps are.
+  - A user attribute rule compares by type and case: the text "5" is not the number 5. Neither operator holds for an attribute the app never passed.
+
 ## 0.4.0
 
 ### Minor Changes

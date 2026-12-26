@@ -231,14 +231,15 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
   },
   {
     // Nothing depends on the demo app. Its tests serve the app themselves, in
-    // Chromium, and read the flow file to hold it to the pages.
-    change: "the demo app: a page, its snippet and its flow file",
+    // all three browsers, and read the flow file to hold it to the pages.
+    change: "the demo app: a page, its snippet, its flow file and a test",
     files: [
       "apps/demo/src/pages/Invoices.tsx",
       "apps/demo/snippet/snippet.ts",
       "apps/demo/public/flows/first-invoice.json",
+      "apps/demo/test/guide.spec.ts",
     ],
-    expect: { runs: checksOf("demo"), browsers: present("demo") ? ["chromium"] : [] },
+    expect: { runs: checksOf("demo"), browsers: present("demo") ? allBrowsers : [] },
   },
   {
     // Nothing depends on the API. Its tests call it with a Request, in Node.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Fingerprint } from "./index.ts";
+import { platforms } from "./values.ts";
 
 // Real captures from every platform live in fixtures/fingerprint and are
 // checked by corpus.test.ts.
@@ -8,6 +9,22 @@ const issuePaths = (input: unknown) =>
   Fingerprint.safeParse(input).error?.issues.map((issue) => issue.path) ?? [];
 
 describe("Fingerprint", () => {
+  it.each(platforms)("says where it was made: %s", (platform) => {
+    const made = { platform, signals: { role: "button", accessibleName: "Save" } };
+    expect(Fingerprint.parse(made)).toEqual(made);
+  });
+
+  it("says nothing of where it was made on the web, as every fingerprint captured before platforms were named", () => {
+    const made = { signals: { role: "button", accessibleName: "Save" } };
+    expect(Fingerprint.parse(made)).toEqual(made);
+  });
+
+  it("rejects a platform odux has no capture for", () => {
+    const paths = issuePaths({ platform: "flutter", signals: { role: "button" } });
+    expect(paths).toEqual([["platform"]]);
+    expect(issuePaths({ platform: "", signals: { role: "button" } })).toEqual([["platform"]]);
+  });
+
   it("rejects empty values, which are not signals", () => {
     expect(issuePaths({ signals: { role: "" } })).toEqual([["signals", "role"]]);
     expect(issuePaths({ signals: { stableIds: [] } })).toEqual([["signals", "stableIds"]]);

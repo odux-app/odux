@@ -11,6 +11,7 @@ import {
   stepTypes,
   targetingRuleTypes,
 } from "@odux/flow-schema/values";
+import { ownTarget } from "./platform.ts";
 
 /** What the runtime doesn't know in a flow. */
 export interface Refusal {
@@ -123,10 +124,13 @@ function inStep(step: Fields, at: string): Refusal | undefined {
     if (step.advance !== undefined && !known(advanceConditions, step.advance)) {
       return { at: `${at}.advance`, value: step.advance };
     }
-    // What the number on the element's row counts, where its fingerprint has one.
-    const index = fieldsOf(fieldsOf(fieldsOf(fieldsOf(step.target)?.signals)?.row)?.index);
-    if (index && !known(rowIndexKinds, index.kind)) {
-      return { at: `${at}.target.signals.row.index.kind`, value: index.kind };
+    // What the number on the element's row counts, where the fingerprint the
+    // step is played by has one: the one made on the web (platform.ts).
+    // Another platform's is never read, whatever it holds.
+    const own = ownTarget(step);
+    const index = fieldsOf(fieldsOf(fieldsOf(own?.fingerprint.signals)?.row)?.index);
+    if (own && index && !known(rowIndexKinds, index.kind)) {
+      return { at: `${at}.${own.at}.signals.row.index.kind`, value: index.kind };
     }
   }
   return undefined;

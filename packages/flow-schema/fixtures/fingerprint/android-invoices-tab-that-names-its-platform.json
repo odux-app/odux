@@ -1,0 +1,21 @@
+{
+  "platform": "android",
+  "captureVersion": 1,
+  "signals": {
+    "stableIds": [
+      {
+        "attribute": "resourceId",
+        "value": "app.pennywell:id/nav_invoices"
+      }
+    ],
+    "role": "tab",
+    "accessibleName": "Invoices",
+    "containerChain": [
+      {
+        "role": "tablist"
+      }
+    ],
+    "routePattern": "HomeActivity"
+  },
+  "locale": "en-GB"
+}

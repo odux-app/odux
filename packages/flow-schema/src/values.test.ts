@@ -8,6 +8,7 @@ import {
   attributeOperators,
   bannerEdges,
   placements,
+  platforms,
   playModes,
   rowIndexKinds,
   schemaVersion,
@@ -21,6 +22,7 @@ import {
 
 const inFlow: readonly (readonly (string | number)[])[] = [
   stepTypes,
+  platforms,
   playModes,
   bannerEdges,
   placements,

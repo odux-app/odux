@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "id": "flow_first_invoice_everywhere",
+  "name": "Send your first invoice, on the web and in the apps",
+  "targeting": [],
+  "steps": [
+    {
+      "type": "modal",
+      "id": "welcome",
+      "title": "Welcome",
+      "body": "Let's send your first invoice."
+    },
+    {
+      "type": "tooltip",
+      "id": "open-invoices",
+      "body": "Your invoices live here.",
+      "target": {
+        "signals": {
+          "role": "link",
+          "accessibleName": "Invoices",
+          "containerChain": [
+            {
+              "role": "navigation",
+              "name": "Main"
+            }
+          ],
+          "textNormalized": "invoices",
+          "routePattern": "/"
+        },
+        "locale": "en-GB"
+      },
+      "alternates": [
+        {
+          "platform": "ios",
+          "captureVersion": 1,
+          "signals": {
+            "stableIds": [
+              {
+                "attribute": "accessibilityIdentifier",
+                "value": "tabbar.invoices"
+              }
+            ],
+            "role": "tab",
+            "accessibleName": "Invoices",
+            "containerChain": [
+              {
+                "role": "tablist"
+              }
+            ],
+            "routePattern": "HomeScreen"
+          },
+          "locale": "en-GB"
+        },
+        {
+          "platform": "android",
+          "captureVersion": 1,
+          "signals": {
+            "stableIds": [
+              {
+                "attribute": "resourceId",
+                "value": "app.pennywell:id/nav_invoices"
+              }
+            ],
+            "role": "tab",
+            "accessibleName": "Invoices",
+            "containerChain": [
+              {
+                "role": "tablist"
+              }
+            ],
+            "routePattern": "HomeActivity"
+          },
+          "locale": "en-GB"
+        }
+      ],
+      "advance": "target_click"
+    },
+    {
+      "type": "tooltip",
+      "id": "new-invoice",
+      "title": "Start one",
+      "body": "Every invoice starts here.",
+      "target": {
+        "signals": {
+          "role": "link",
+          "accessibleName": "New invoice",
+          "textNormalized": "new invoice",
+          "routePattern": "/invoices"
+        },
+        "locale": "en-GB"
+      },
+      "alternates": [
+        {
+          "platform": "ios",
+          "captureVersion": 1,
+          "signals": {
+            "stableIds": [
+              {
+                "attribute": "accessibilityIdentifier",
+                "value": "invoices.new"
+              }
+            ],
+            "role": "button",
+            "accessibleName": "New invoice",
+            "containerChain": [
+              {
+                "role": "navigation",
+                "name": "Invoices"
+              }
+            ],
+            "routePattern": "InvoicesScreen"
+          },
+          "locale": "en-GB"
+        }
+      ]
+    },
+    {
+      "type": "tooltip",
+      "id": "scan-a-receipt",
+      "body": "Point the camera at a receipt to attach it.",
+      "target": {
+        "platform": "ios",
+        "captureVersion": 1,
+        "signals": {
+          "stableIds": [
+            {
+              "attribute": "accessibilityIdentifier",
+              "value": "invoice.scan"
+            }
+          ],
+          "role": "button",
+          "accessibleName": "Scan a receipt",
+          "routePattern": "NewInvoiceScreen"
+        },
+        "locale": "en-GB"
+      }
+    },
+    {
+      "type": "beacon",
+      "id": "shortcuts",
+      "body": "Press N on any page to start an invoice.",
+      "target": {
+        "signals": {
+          "role": "button",
+          "accessibleName": "Keyboard shortcuts",
+          "textNormalized": "keyboard shortcuts",
+          "routePattern": "/invoices/new"
+        },
+        "locale": "en-GB"
+      }
+    }
+  ]
+}

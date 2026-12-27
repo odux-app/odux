@@ -1,5 +1,14 @@
 import { z } from "zod";
 import { Signals } from "./signals.ts";
+import { platforms } from "./values.ts";
+
+export const Platform = z
+  .enum(platforms)
+  .describe(
+    "Where a fingerprint was made: on the web, or in a mobile app through the iOS, the Android or the React Native SDK.",
+  )
+  .meta({ id: "Platform" });
+export type Platform = z.infer<typeof Platform>;
 
 export const AlikeTwins = z
   .object({
@@ -79,12 +88,15 @@ export type UserData = z.infer<typeof UserData>;
 
 export const Fingerprint = z
   .object({
+    platform: Platform.optional().describe(
+      "The platform whose capture made this fingerprint. Omit for `web`. A client looks for an element only by a fingerprint made on its own platform, and leaves any other alone: one made in the iOS app describes that app's screen, and a button named Save is on both. A client takes a value it doesn't know for another platform's, and never refuses a flow for it.",
+    ),
     captureVersion: z
       .int()
       .min(1)
       .optional()
       .describe(
-        "Which version of its platform's capture rules made this fingerprint. Each platform's capture numbers its own versions, since a flow plays only on the platform it was captured on, and bumps its version whenever it would capture the same element differently. A fingerprint made by older rules can then be compared by those rules, or its step flagged for the author to capture again, instead of silently matching nothing.",
+        "Which version of its platform's capture rules made this fingerprint. Each platform's capture numbers its own versions, since a fingerprint is compared only on the platform it was made on (`platform`), and bumps its version whenever it would capture the same element differently. A fingerprint made by older rules can then be compared by those rules, or its step flagged for the author to capture again, instead of silently matching nothing.",
       ),
     signals: Signals,
     lookalikes: z

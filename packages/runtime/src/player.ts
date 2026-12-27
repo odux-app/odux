@@ -12,6 +12,7 @@ import { addEnded, browserStoreOf, readEnded, type Ended, type How } from "./end
 import type { Hidden } from "./hidden.ts";
 import type { Host } from "./host.ts";
 import { showModal } from "./modal.ts";
+import { onThisPlatform } from "./platform.ts";
 import { readKept, storeOf, writeKept, type Kept, type Place, type Store } from "./progress.ts";
 import { refusalOf } from "./refuse.ts";
 import { failedRule, namesOf, type Audience, type FailedRule, type User } from "./targeting.ts";
@@ -269,7 +270,10 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   const labels = { ...defaultLabels, ...words };
   const store = given === undefined ? storeOf(view) : (given ?? undefined);
   const browser = givenEnded === undefined ? browserStoreOf(view) : (givenEnded ?? undefined);
-  const playable = flows.filter((flow): flow is Flow => refusalOf(flow) === undefined);
+  const playable = flows
+    .filter((flow): flow is Flow => refusalOf(flow) === undefined)
+    // Each as the web plays it: its steps on other platforms' elements left out (platform.ts).
+    .flatMap((flow) => onThisPlatform(flow) ?? []);
   /** The flows that take their turn, in the order of their priority, and the ones that play beside them. */
   const alongside = playable.filter((flow) => flow.plays === "alongside");
   const inTurn = playable.filter((flow) => flow.plays !== "alongside");

@@ -265,7 +265,16 @@
           "minLength": 1
         },
         "target": {
+          "description": "The step's element, as one platform's capture recorded it. A client plays the step by this fingerprint where it was made on the client's own platform (`platform`), and otherwise by the first of `alternates` that was.",
           "$ref": "#/$defs/Fingerprint"
+        },
+        "alternates": {
+          "description": "The same element as captured on other platforms, so that one guide plays on each of them. A client plays the step by the first fingerprint made on its own platform, of `target` and then of these in order, and leaves the others alone. A step that has none made on the client's platform isn't shown there: the guide goes from the step before it to the step after it. A flow whose steps with an element all have none isn't played there at all, since its modals and banners alone would be a guide with its body missing. Omit for a step captured on one platform.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Fingerprint"
+          }
         },
         "placement": {
           "description": "Preferred side. Omit to let the renderer choose.",
@@ -284,73 +293,15 @@
       ],
       "description": "Anchored to an element."
     },
-    "Fingerprint": {
-      "type": "object",
-      "properties": {
-        "captureVersion": {
-          "description": "Which version of its platform's capture rules made this fingerprint. Each platform's capture numbers its own versions, since a flow plays only on the platform it was captured on, and bumps its version whenever it would capture the same element differently. A fingerprint made by older rules can then be compared by those rules, or its step flagged for the author to capture again, instead of silently matching nothing.",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "signals": {
-          "$ref": "#/$defs/Signals"
-        },
-        "lookalikes": {
-          "description": "Not scored. The look of the elements that resembled this one or sat near it at capture, or that a recorded selector would find in its place once it or a row it sits in is gone, other than any that looked exactly like it, so an element still on the page with that look is known for what it is. Each look is a 32-bit FNV-1a hash, as 8 lowercase hex digits, of the role, the name with each run of whitespace made one space, trimmed and lowercased, and the class tokens sorted and joined by spaces, the three joined by U+001F, each UTF-16 code unit hashed as one value. The name is the accessible name, or textNormalized for an element that has none, as resolution names such an element by its text. For an element with neither that has an icon, U+001F and the icon follow the class tokens, as resolution names such an element by its icon. An element that looked exactly like this one and was told from it only by a stable id that no other element carried is remembered by its look with that id: the look's string as above, then U+001F, the id's attribute, = and its value, hashed the same way, one entry for each such id. Hashes only, never text. Resolution never takes an element with one of these looks, or with this element's own look and one of those ids, for this one, and against an exact match doesn't count it as the runner-up. Where userData is kept, a candidate's look is also read with the viewer's data put back as the author's (UserData).",
-          "minItems": 1,
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{8}$"
-          }
-        },
-        "twins": {
-          "description": "Not scored. How many other elements on the page at capture looked exactly like this one and scored within the uniqueness margin of it, such as the same Approve button on another record's card. No look can tell them apart, so none is in lookalikes. Left out when there were none. Resolution never takes a candidate for an element that had a twin on its score alone, even when it is the only one left on the page, since the score can't say which of them it is. Among candidates that match it exactly, it takes the one in the element's own row (signals.row's key or content, or once the record was edited its own link's target or most of its row's parts), or else the one the recorded selector finds, unless that sits in a twin's row (twinRows). Where a twin in other containers than the element's still scores within the margin, or nothing else says which candidate is the element, it follows the selectors recorded at capture, flagged for the author, or abstains.",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "twinRows": {
-          "description": "Not scored. The rows of this element's twins at capture, each as a hash, nearest to the element first and at most 32, so a twin still in one of those rows is known to be another record's, and a row that is none of them is known to be one the author never saw. Where signals.row has a key, each is a 32-bit FNV-1a hash, as 8 lowercase hex digits, each UTF-16 code unit hashed as one value, of the value of a twin's row key in the same attribute. Where it has none, each is what a twin's row showed, hashed as signals.row.content is, including what the element's own row showed where a twin's row showed the same, so no row is taken for the element's record by that alone. Rows are read at signals.row's depth. Left out when the element had no twin, or no twin's row had either. Hashes only, never a key or text.",
-          "minItems": 1,
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{8}$"
-          }
-        },
-        "listRows": {
-          "description": "Not scored. For an element with no twin whose row has a record's key (signals.row.key), such as a menu named after its invoice on a grid that keys each row: the keys of the other rows of its list at capture, each a 32-bit FNV-1a hash, as 8 lowercase hex digits, each UTF-16 code unit hashed as one value, of the value of a row's key in the same attribute, nearest to the element's row first, of two as near the one after it, at most 32. Resolution never follows a recorded selector into a row with one of these keys, since it holds another record. A row with a key none of them had holds a record the author never saw, such as one on another customer's list, and a recorded selector is followed into it, flagged, unless a row of the same list still has one of these keys, which makes the list the author's own and the row a new record in the element's place, or the number the page writes on the row says the list scrolled. Left out where the element had a twin (twinRows), where its row has no key, and where no other row of its list had one, and then any other key is taken for another record's. Hashes only, never a key.",
-          "minItems": 1,
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{8}$"
-          }
-        },
-        "alikeTwins": {
-          "description": "Deprecated, and ignored by resolution: no longer written since capture version 23 (ODUX-158). Twins nothing on the page tells apart are told by the recorded selector, as a selector-based DAP tells them.",
-          "$ref": "#/$defs/AlikeTwins"
-        },
-        "labelledIcon": {
-          "description": "Not scored. The one icon inside an element that has an accessible name, read as signals.icon is read for an element with neither a name nor text, such as a bell SVG beside a label only a screen reader gets. Resolution never scores it. Where the best candidate still holds this icon, a rival that comes within the uniqueness margin of it and holds another icon isn't counted as the runner-up, so a control reworded until its name comes close to this one's is still told from it by its icon. An icon that changed with its control's state then takes nothing away: the best candidate holds another, and every rival counts. Left out for an element with no accessible name, which signals.icon describes instead, and for one that holds no icon or more than one.",
-          "type": "string",
-          "minLength": 1
-        },
-        "userData": {
-          "$ref": "#/$defs/UserData"
-        },
-        "locale": {
-          "description": "BCP 47 locale of the page or app at capture. An engine told the locale of the page it searches compares the text signals (accessibleName, textNormalized and container names) only on a page in the same language, and skips them in another. The web engine is told none, so it compares text in every language: a translated label no longer matches, while a record's data and the words a language keeps still do (ODUX-52).",
-          "type": "string",
-          "minLength": 1
-        }
-      },
-      "required": [
-        "signals"
+    "Platform": {
+      "type": "string",
+      "enum": [
+        "web",
+        "ios",
+        "android",
+        "react_native"
       ],
-      "description": "The weighted signals that identify one element, captured at authoring time."
+      "description": "Where a fingerprint was made: on the web, or in a mobile app through the iOS, the Android or the React Native SDK."
     },
     "Signals": {
       "type": "object",
@@ -701,6 +652,78 @@
       ],
       "description": "Where the signed-in user's own data sat in a text at capture: the attribute, and the span of the text that held its value."
     },
+    "Fingerprint": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "description": "The platform whose capture made this fingerprint. Omit for `web`. A client looks for an element only by a fingerprint made on its own platform, and leaves any other alone: one made in the iOS app describes that app's screen, and a button named Save is on both. A client takes a value it doesn't know for another platform's, and never refuses a flow for it.",
+          "$ref": "#/$defs/Platform"
+        },
+        "captureVersion": {
+          "description": "Which version of its platform's capture rules made this fingerprint. Each platform's capture numbers its own versions, since a fingerprint is compared only on the platform it was made on (`platform`), and bumps its version whenever it would capture the same element differently. A fingerprint made by older rules can then be compared by those rules, or its step flagged for the author to capture again, instead of silently matching nothing.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "signals": {
+          "$ref": "#/$defs/Signals"
+        },
+        "lookalikes": {
+          "description": "Not scored. The look of the elements that resembled this one or sat near it at capture, or that a recorded selector would find in its place once it or a row it sits in is gone, other than any that looked exactly like it, so an element still on the page with that look is known for what it is. Each look is a 32-bit FNV-1a hash, as 8 lowercase hex digits, of the role, the name with each run of whitespace made one space, trimmed and lowercased, and the class tokens sorted and joined by spaces, the three joined by U+001F, each UTF-16 code unit hashed as one value. The name is the accessible name, or textNormalized for an element that has none, as resolution names such an element by its text. For an element with neither that has an icon, U+001F and the icon follow the class tokens, as resolution names such an element by its icon. An element that looked exactly like this one and was told from it only by a stable id that no other element carried is remembered by its look with that id: the look's string as above, then U+001F, the id's attribute, = and its value, hashed the same way, one entry for each such id. Hashes only, never text. Resolution never takes an element with one of these looks, or with this element's own look and one of those ids, for this one, and against an exact match doesn't count it as the runner-up. Where userData is kept, a candidate's look is also read with the viewer's data put back as the author's (UserData).",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}$"
+          }
+        },
+        "twins": {
+          "description": "Not scored. How many other elements on the page at capture looked exactly like this one and scored within the uniqueness margin of it, such as the same Approve button on another record's card. No look can tell them apart, so none is in lookalikes. Left out when there were none. Resolution never takes a candidate for an element that had a twin on its score alone, even when it is the only one left on the page, since the score can't say which of them it is. Among candidates that match it exactly, it takes the one in the element's own row (signals.row's key or content, or once the record was edited its own link's target or most of its row's parts), or else the one the recorded selector finds, unless that sits in a twin's row (twinRows). Where a twin in other containers than the element's still scores within the margin, or nothing else says which candidate is the element, it follows the selectors recorded at capture, flagged for the author, or abstains.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "twinRows": {
+          "description": "Not scored. The rows of this element's twins at capture, each as a hash, nearest to the element first and at most 32, so a twin still in one of those rows is known to be another record's, and a row that is none of them is known to be one the author never saw. Where signals.row has a key, each is a 32-bit FNV-1a hash, as 8 lowercase hex digits, each UTF-16 code unit hashed as one value, of the value of a twin's row key in the same attribute. Where it has none, each is what a twin's row showed, hashed as signals.row.content is, including what the element's own row showed where a twin's row showed the same, so no row is taken for the element's record by that alone. Rows are read at signals.row's depth. Left out when the element had no twin, or no twin's row had either. Hashes only, never a key or text.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}$"
+          }
+        },
+        "listRows": {
+          "description": "Not scored. For an element with no twin whose row has a record's key (signals.row.key), such as a menu named after its invoice on a grid that keys each row: the keys of the other rows of its list at capture, each a 32-bit FNV-1a hash, as 8 lowercase hex digits, each UTF-16 code unit hashed as one value, of the value of a row's key in the same attribute, nearest to the element's row first, of two as near the one after it, at most 32. Resolution never follows a recorded selector into a row with one of these keys, since it holds another record. A row with a key none of them had holds a record the author never saw, such as one on another customer's list, and a recorded selector is followed into it, flagged, unless a row of the same list still has one of these keys, which makes the list the author's own and the row a new record in the element's place, or the number the page writes on the row says the list scrolled. Left out where the element had a twin (twinRows), where its row has no key, and where no other row of its list had one, and then any other key is taken for another record's. Hashes only, never a key.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}$"
+          }
+        },
+        "alikeTwins": {
+          "description": "Deprecated, and ignored by resolution: no longer written since capture version 23 (ODUX-158). Twins nothing on the page tells apart are told by the recorded selector, as a selector-based DAP tells them.",
+          "$ref": "#/$defs/AlikeTwins"
+        },
+        "labelledIcon": {
+          "description": "Not scored. The one icon inside an element that has an accessible name, read as signals.icon is read for an element with neither a name nor text, such as a bell SVG beside a label only a screen reader gets. Resolution never scores it. Where the best candidate still holds this icon, a rival that comes within the uniqueness margin of it and holds another icon isn't counted as the runner-up, so a control reworded until its name comes close to this one's is still told from it by its icon. An icon that changed with its control's state then takes nothing away: the best candidate holds another, and every rival counts. Left out for an element with no accessible name, which signals.icon describes instead, and for one that holds no icon or more than one.",
+          "type": "string",
+          "minLength": 1
+        },
+        "userData": {
+          "$ref": "#/$defs/UserData"
+        },
+        "locale": {
+          "description": "BCP 47 locale of the page or app at capture. An engine told the locale of the page it searches compares the text signals (accessibleName, textNormalized and container names) only on a page in the same language, and skips them in another. The web engine is told none, so it compares text in every language: a translated label no longer matches, while a record's data and the words a language keeps still do (ODUX-52).",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "signals"
+      ],
+      "description": "The weighted signals that identify one element, captured at authoring time."
+    },
     "Placement": {
       "type": "string",
       "enum": [
@@ -765,7 +788,16 @@
           "minLength": 1
         },
         "target": {
+          "description": "The step's element, as one platform's capture recorded it. A client plays the step by this fingerprint where it was made on the client's own platform (`platform`), and otherwise by the first of `alternates` that was.",
           "$ref": "#/$defs/Fingerprint"
+        },
+        "alternates": {
+          "description": "The same element as captured on other platforms, so that one guide plays on each of them. A client plays the step by the first fingerprint made on its own platform, of `target` and then of these in order, and leaves the others alone. A step that has none made on the client's platform isn't shown there: the guide goes from the step before it to the step after it. A flow whose steps with an element all have none isn't played there at all, since its modals and banners alone would be a guide with its body missing. Omit for a step captured on one platform.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Fingerprint"
+          }
         },
         "advance": {
           "description": "Omit for `button`.",

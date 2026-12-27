@@ -144,6 +144,45 @@ describe("Step", () => {
     expect(Step.safeParse({ type: "tooltip", id: "t", body: "Hi", target }).success).toBe(true);
   });
 
+  // One guide on the web and in the mobile apps: a step's element as each
+  // platform's capture recorded it.
+  describe("an element captured on more than one platform", () => {
+    const onIos = { platform: "ios", signals: { role: "tab", accessibleName: "Invoices" } };
+    const onAndroid = { platform: "android", signals: { role: "tab", accessibleName: "Invoices" } };
+
+    it.each(["tooltip", "beacon"])("is held by a %s beside the first one captured", (type) => {
+      const step = { type, id: "s", body: "Hi", target, alternates: [onIos, onAndroid] };
+      expect(Step.parse(step)).toEqual(step);
+    });
+
+    it("may be captured first on a platform that isn't the web", () => {
+      const step = { type: "tooltip", id: "s", body: "Hi", target: onIos, alternates: [target] };
+      expect(Step.parse(step)).toEqual(step);
+    });
+
+    it("is left out for a step captured on one platform, and never an empty list", () => {
+      const step = { type: "tooltip", id: "s", body: "Hi", target };
+      expect(Step.parse(step)).toEqual(step);
+      expect(Step.safeParse({ ...step, alternates: [] }).success).toBe(false);
+    });
+
+    it("still needs the first one: a step with only others is rejected", () => {
+      const step = { type: "tooltip", id: "s", body: "Hi", alternates: [onIos] };
+      expect(Step.safeParse(step).success).toBe(false);
+    });
+
+    it("is rejected where one of them isn't a fingerprint", () => {
+      const step = { type: "tooltip", id: "s", body: "Hi", target };
+      expect(Step.safeParse({ ...step, alternates: [{ platform: "ios" }] }).success).toBe(false);
+      expect(Step.safeParse({ ...step, alternates: onIos }).success).toBe(false);
+    });
+
+    it.each(["modal", "banner"])("is dropped from a %s, which has no element", (type) => {
+      const step = { type, id: "s", body: "Hi" };
+      expect(Step.parse({ ...step, alternates: [onIos] })).toEqual(step);
+    });
+  });
+
   it("rejects a step with nothing to say", () => {
     expect(Step.safeParse({ type: "modal", id: "m", body: "" }).success).toBe(false);
   });

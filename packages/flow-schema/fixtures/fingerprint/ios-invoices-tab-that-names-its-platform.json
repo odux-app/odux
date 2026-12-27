@@ -1,0 +1,21 @@
+{
+  "platform": "ios",
+  "captureVersion": 1,
+  "signals": {
+    "stableIds": [
+      {
+        "attribute": "accessibilityIdentifier",
+        "value": "tabbar.invoices"
+      }
+    ],
+    "role": "tab",
+    "accessibleName": "Invoices",
+    "containerChain": [
+      {
+        "role": "tablist"
+      }
+    ],
+    "routePattern": "HomeScreen"
+  },
+  "locale": "en-GB"
+}

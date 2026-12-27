@@ -22,6 +22,16 @@ export const schemaVersion = 3;
 export const stepTypes = ["tooltip", "modal", "beacon", "banner"] as const;
 
 /**
+ * Where a fingerprint was made (a fingerprint's `platform`): the web, or a
+ * mobile app through the iOS, the Android or the React Native SDK. A client
+ * looks for an element only by a fingerprint made on its own platform. One
+ * that names a platform the client has never heard of is another's, and no
+ * reason to refuse its flow, so a new platform here needs no newer
+ * `schemaVersion`.
+ */
+export const platforms = ["web", "ios", "android", "react_native"] as const;
+
+/**
  * How a flow shares the screen with the others (a flow's `plays`):
  * - `in_turn`: one such flow plays at a time, and the next waits for it to
  *   end.

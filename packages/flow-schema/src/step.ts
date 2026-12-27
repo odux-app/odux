@@ -28,11 +28,30 @@ export type Advance = z.infer<typeof Advance>;
 /** On each step that has an element. A modal has none, and always has the button. */
 const advance = Advance.optional().describe("Omit for `button`.");
 
+/**
+ * Where a step with an element points: on the platform it was first
+ * captured on, and on each other platform the guide plays on. One guide then
+ * plays on the web and in the mobile apps, with its words, its order and its
+ * rules written once, and only the element of each step captured again.
+ */
+const pointing = {
+  target: Fingerprint.describe(
+    "The step's element, as one platform's capture recorded it. A client plays the step by this fingerprint where it was made on the client's own platform (`platform`), and otherwise by the first of `alternates` that was.",
+  ),
+  alternates: z
+    .array(Fingerprint)
+    .min(1)
+    .optional()
+    .describe(
+      "The same element as captured on other platforms, so that one guide plays on each of them. A client plays the step by the first fingerprint made on its own platform, of `target` and then of these in order, and leaves the others alone. A step that has none made on the client's platform isn't shown there: the guide goes from the step before it to the step after it. A flow whose steps with an element all have none isn't played there at all, since its modals and banners alone would be a guide with its body missing. Omit for a step captured on one platform.",
+    ),
+};
+
 export const TooltipStep = z
   .object({
     type: z.literal("tooltip"),
     ...content,
-    target: Fingerprint,
+    ...pointing,
     placement: Placement.optional().describe("Preferred side. Omit to let the renderer choose."),
     advance,
   })
@@ -55,7 +74,7 @@ export const BeaconStep = z
   .object({
     type: z.literal("beacon"),
     ...content,
-    target: Fingerprint,
+    ...pointing,
     advance,
   })
   .describe(

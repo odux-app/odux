@@ -1,5 +1,21 @@
 # @odux/engine-core
 
+## 0.9.0
+
+### Minor Changes
+
+- One guide can play on the web and in the mobile apps, with its words, order and rules written once:
+  
+  - **`platform` on a fingerprint** says where it was made: `web`, `ios`, `android` or `react_native` (`Platform`, and `platforms` in `@odux/flow-schema/values`). One that names none was made on the web.
+  - **`alternates` on a tooltip and a beacon step** holds the step's element as the other platforms captured it, beside `target`. A client plays the step by the first fingerprint made on its own platform and never reads another's. A step that has none isn't shown there.
+  
+  Nothing changes for a flow captured on one platform, and neither field needs a newer `schemaVersion`.
+
+### Patch Changes
+
+- Updated dependencies
+  - @odux/flow-schema@0.9.0
+
 ## 0.8.0
 
 ### Minor Changes

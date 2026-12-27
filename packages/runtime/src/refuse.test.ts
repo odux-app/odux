@@ -10,8 +10,9 @@ import { refusalOf } from "./refuse.ts";
 // schema can't come to disagree: a flow the check refuses is one today's
 // schema rejects, and a flow it plays is one the schema accepts, but for the
 // engine's delivered weights and thresholds, which are the engine's to take
-// or leave. These run in Node, as the check needs no page and the fixtures
-// are files.
+// or leave, and a fingerprint made on a platform this runtime has never
+// heard of, which it leaves alone. These run in Node, as the check needs no
+// page and the fixtures are files.
 
 const fixtures = new URL("../../flow-schema/fixtures/", import.meta.url);
 const read = (path: string | URL): unknown => JSON.parse(readFileSync(path, "utf8"));
@@ -118,6 +119,82 @@ describe("the engine's weights and thresholds, delivered with a flow", () => {
     ({ engine }) => {
       expect(schemaAccepts({ ...flow, engine })).toBe(false);
       expect(refusalOf({ ...flow, engine })).toBeUndefined();
+    },
+  );
+});
+
+// One guide on the web and in the mobile apps: a step holds its element as
+// each platform's capture recorded it, and this runtime reads the web's.
+describe("a step's element as other platforms captured it", () => {
+  const onIos = { platform: "ios", signals: { role: "tab", accessibleName: "Invoices" } };
+  /** A way of counting rows this runtime has never heard of, in a fingerprint. */
+  const counted = (platform?: string) => ({
+    ...(platform === undefined ? {} : { platform }),
+    signals: { role: "row", row: { depth: 1, index: { kind: "tree_level", value: 2 } } },
+  });
+
+  it("plays a flow whose steps hold other platforms' fingerprints beside the web's", () => {
+    const everywhere = withStep(1, { alternates: [onIos, { ...onIos, platform: "android" }] });
+    expect(schemaAccepts(everywhere)).toBe(true);
+    expect(refusalOf(everywhere)).toBeUndefined();
+  });
+
+  it("plays a flow with a step captured only on another platform, which is then not shown here", () => {
+    expect(schemaAccepts(withStep(1, { target: onIos }))).toBe(true);
+    expect(refusalOf(withStep(1, { target: onIos }))).toBeUndefined();
+  });
+
+  // The second place the check and the schema part ways. A platform added
+  // after this runtime was built is another platform's, like any other.
+  it.each([
+    { case: "first", step: { target: { ...onIos, platform: "flutter" } } },
+    { case: "beside the web's", step: { alternates: [{ ...onIos, platform: "flutter" }] } },
+  ])(
+    "plays a flow with a fingerprint made on a platform it has never heard of, $case",
+    ({ step }) => {
+      expect(schemaAccepts(withStep(1, step))).toBe(false);
+      expect(refusalOf(withStep(1, step))).toBeUndefined();
+    },
+  );
+
+  it("never reads another platform's fingerprint, whatever it holds", () => {
+    for (const platform of ["ios", "android", "react_native", "flutter"]) {
+      expect(refusalOf(withStep(1, { alternates: [counted(platform)] }))).toBeUndefined();
+      expect(
+        refusalOf(withStep(2, { target: counted(platform), alternates: [target] })),
+      ).toBeUndefined();
+      expect(refusalOf(withStep(2, { target: counted(platform) }))).toBeUndefined();
+    }
+  });
+
+  it("reads the web's fingerprint where it is held beside another platform's, and says where", () => {
+    const later = withStep(1, { target: onIos, alternates: [onIos, counted()] });
+    expect(refusalOf(later)).toEqual({
+      at: "steps[1].alternates[1].signals.row.index.kind",
+      value: "tree_level",
+    });
+    expect(refusalOf(withStep(2, { target: onIos, alternates: [counted("web")] }))).toEqual({
+      at: "steps[2].alternates[0].signals.row.index.kind",
+      value: "tree_level",
+    });
+  });
+
+  it("reads the first made on the web and no other: one after it is never played", () => {
+    expect(refusalOf(withStep(1, { alternates: [counted()] }))).toBeUndefined();
+    expect(
+      refusalOf(withStep(1, { target: onIos, alternates: [target, counted()] })),
+    ).toBeUndefined();
+  });
+
+  it.each([
+    { case: "text", alternates: "ios" },
+    { case: "a fingerprint and not a list", alternates: onIos },
+    { case: "a list of what aren't fingerprints", alternates: [null, 7, "ios", []] },
+  ])(
+    "plays a flow whose step holds $case for the others: they are never read",
+    ({ alternates }) => {
+      expect(refusalOf(withStep(1, { alternates }))).toBeUndefined();
+      expect(refusalOf(withStep(1, { target: onIos, alternates }))).toBeUndefined();
     },
   );
 });
@@ -397,15 +474,23 @@ describe("every place the schema allows only named values", () => {
     .flatMap(([to, from]) => from.map((place) => `${place} -> ${to}`));
 
   /**
-   * What refusalOf leaves unread on purpose: the engine's delivered
-   * thresholds that are a share, from 0 to 1. A top there names nothing, and
-   * a value past it is the engine's to leave out, never a reason to refuse
-   * the flow. A client that doesn't know the field ignores all of it.
+   * What refusalOf never refuses a flow for, on purpose:
+   * - The engine's delivered thresholds that are a share, from 0 to 1. A
+   *   top there names nothing, and a value past it is the engine's to leave
+   *   out. A client that doesn't know the field ignores all of it.
+   * - The platform a fingerprint was made on. One made on another platform,
+   *   or on one this runtime has never heard of, is left alone, and a step
+   *   that has no other isn't shown (platform.ts): a new platform must not
+   *   take down the guides of the ones before it.
    */
-  const unread = ["EngineThresholds.margin", "EngineThresholds.minimumNameSimilarity"];
-  const unfollowed = ["EngineTuning.thresholds -> EngineThresholds", "Flow.engine -> EngineTuning"];
+  const unread = ["EngineThresholds.margin", "EngineThresholds.minimumNameSimilarity", "Platform"];
+  const unfollowed = [
+    "EngineTuning.thresholds -> EngineThresholds",
+    "Fingerprint.platform -> Platform",
+    "Flow.engine -> EngineTuning",
+  ];
 
-  it("is one refusalOf leaves to the engine, where it is a delivered threshold's range", () => {
+  it("is one refusalOf leaves alone, where it is a delivered threshold's range or a fingerprint's platform", () => {
     expect(places.filter((place) => unread.includes(place)).sort()).toEqual(unread);
     expect(ways.filter((way) => unfollowed.includes(way)).sort()).toEqual(unfollowed);
   });
@@ -434,6 +519,7 @@ describe("every place the schema allows only named values", () => {
     expect(ways.filter((way) => !unfollowed.includes(way)).sort()).toEqual([
       "BannerStep.edge -> BannerEdge",
       "BeaconStep.advance -> Advance",
+      "BeaconStep.alternates -> Fingerprint",
       "BeaconStep.target -> Fingerprint",
       "Fingerprint.signals -> Signals",
       "Flow.plays -> Plays",
@@ -450,6 +536,7 @@ describe("every place the schema allows only named values", () => {
       "TargetingRule -> RouteRule",
       "TargetingRule -> UserAttributeRule",
       "TooltipStep.advance -> Advance",
+      "TooltipStep.alternates -> Fingerprint",
       "TooltipStep.placement -> Placement",
       "TooltipStep.target -> Fingerprint",
     ]);

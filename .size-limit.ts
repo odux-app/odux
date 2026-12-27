@@ -51,8 +51,10 @@ export default [
     // the middleware a tooltip needs is 7.1 kB and with flip and shift alone
     // 5.5 kB (measured 23 Dec 2026). The loader below gives some of the
     // engine's share back: it loads the engine only where a flow could
-    // play. One planned part gives more: the snippet loads only the route
-    // reader of the app's own router, about a fifth of what is measured here.
+    // play. Loading only the reader of the app's own router would give back
+    // about 1 kB of the 2.2 kB the routers' readers take, for one more
+    // request on every page, so the snippet carries them all (measured
+    // 27 Dec 2026).
     limit: "26 kB",
     gzip: true,
     modifyEsbuildConfig: (config: BuildOptions) => ({

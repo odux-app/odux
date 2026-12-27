@@ -1,3 +1,4 @@
+import { defaultThresholds, defaultWeights, type Tuning } from "@odux/engine-core";
 import { chromium } from "playwright";
 import { beforeAll, describe, expect, it } from "vitest";
 import { bundlePageScripts } from "./bundle.ts";
@@ -397,6 +398,47 @@ it("hands over the page once its entrance animations have finished", async () =>
   } finally {
     await browser.close();
   }
+});
+
+describe("a run that delivers weights and thresholds to the engine", () => {
+  const delivering = (tuning: Tuning) =>
+    invoices().then((fixture) =>
+      runBenchmark({ fixtures: [fixture], mutations: [identity], seed: 7, tuning }),
+    );
+  /** The engine's own rows, and whether one found its step on its score, with no flag. */
+  const ours = ({ rows }: BenchmarkResults) =>
+    rows.flatMap((row) => (row.engine === "fingerprint" ? [row] : []));
+  const onItsScore = (row: ReturnType<typeof ours>[number]) =>
+    row.verdict === "right" && row.followed === null;
+  const theirs = ({ rows }: BenchmarkResults) => rows.filter((row) => row.engine !== "fingerprint");
+
+  it("gives the rows of a run that delivers nothing where it delivers the engine's own defaults", async () => {
+    const [plain, defaults] = await Promise.all([
+      run(identity),
+      delivering({ weights: defaultWeights, thresholds: defaultThresholds }),
+    ]);
+
+    expect(defaults.rows).toEqual(plain.rows);
+    expect(defaults.engineHash).toBe(plain.engineHash);
+    // And says what it delivered, which a run of the engine by its own has no word of.
+    expect(defaults.delivered).toEqual({ weights: defaultWeights, thresholds: defaultThresholds });
+    expect("delivered" in plain).toBe(false);
+  });
+
+  it("has the engine resolve by them: with a floor of evidence out of reach, no step is found on its score", async () => {
+    const [plain, strict] = await Promise.all([
+      run(identity),
+      delivering({ weights: {}, thresholds: { minimumEvidence: 100 } }),
+    ]);
+
+    // On the page nobody changed, the engine finds every step by its own values, unflagged.
+    expect(ours(plain).every(onItsScore)).toBe(true);
+    expect(ours(plain).length).toBeGreaterThan(3);
+    // By the delivered floor, each one shows only where a recorded selector leads, or not at all.
+    expect(ours(strict).some(onItsScore)).toBe(false);
+    // The baselines look with their own selectors, which nothing was delivered to.
+    expect(theirs(strict)).toEqual(theirs(plain));
+  });
 });
 
 it("writes the same results on every run", async () => {

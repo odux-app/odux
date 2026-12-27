@@ -9,5 +9,6 @@ export * from "./score.ts";
 export { foldText } from "./similarity.ts";
 export { scoreCandidates, scoreContenders, scoredSignals, type ScoringOptions } from "./scorer.ts";
 export * from "./thresholds.ts";
+export { tuningOf, type Tuning } from "./tuning.ts";
 export { userDataOf, type UserAttributes } from "./user.ts";
 export * from "./weights.ts";

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Step } from "./step.ts";
 import { TargetingRule } from "./targeting.ts";
+import { EngineTuning } from "./tuning.ts";
 import { playModes, schemaVersion } from "./values.ts";
 
 export const Plays = z
@@ -28,6 +29,7 @@ export const Flow = z
         "All rules must match for the flow to start. Empty means everywhere, for everyone. A client holds them again when what they read changes, and not once the flow has started: it then plays to its end. A flow that plays alongside the others is the exception: it is on the screen only while its rules hold (`plays`).",
       ),
     plays: Plays.optional().describe("Omit for `in_turn`."),
+    engine: EngineTuning.optional().describe("Omit for the client's own weights and thresholds."),
     steps: z.array(Step).min(1),
   })
   .describe(

@@ -32,6 +32,7 @@ if (outcome.status === "resolved") {
 
 - **`resolve(fingerprint, provider)`** scores every candidate against the fingerprint. It shows the step on the best one only where that one carries enough evidence, leads the runner-up by the margin, and has a name close enough to the recorded one.
 - **Where a check fails, it goes by what capture recorded.** It follows the recorded selectors, as a selector-based tool would, and flags the step for its author to confirm. It abstains where they find nothing it may take.
+- **`resolve(fingerprint, provider, tuningOf(flow.engine))`** resolves by the weights and thresholds a flow delivers, in place of the ones the engine was built with. `tuningOf` takes only what the engine can use, a number in its range under a name it knows, and leaves its own value standing for anything else.
 - **Every outcome says what it is.** `exact`, `healed` with the signals that drifted, flagged (`followed`) with the check that failed, or abstained with its reason. It never returns `null` and never throws for an element it can't find.
 
 The comment on `CandidateProvider` says what a provider must and must not leave out. The one rule that matters most: never narrow the candidates by what the fingerprint looks for, since the margin check is only safe when the runner-up is in the list.

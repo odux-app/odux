@@ -1,7 +1,7 @@
 // The harness's side of each fixture page, injected as the global
 // `dapBench`. It talks to the engine only through the `dapEngine` bundle,
 // as the runtime will.
-import type { ResolveOutcome } from "@odux/engine-core";
+import type { ResolveOutcome, Tuning } from "@odux/engine-core";
 import {
   marker,
   type CapturedStep,
@@ -158,11 +158,11 @@ export function captureSteps(
  * and then with each baseline recorded in the page, and grades every
  * outcome. Playwright's rows come from Node (src/playwright.ts).
  */
-export function resolveSteps(captured: readonly CapturedStep[]): StepResult[] {
+export function resolveSteps(captured: readonly CapturedStep[], tuning?: Tuning): StepResult[] {
   const marked = markedSteps();
   const expectedFor = (step: string) => only(step, marked.get(step) ?? []);
   return [
-    ...resolveFingerprints(captured, expectedFor),
+    ...resolveFingerprints(captured, expectedFor, tuning),
     ...baselines.flatMap(({ name, find }) =>
       captured.map(({ step, selectors, frames }): SelectorResult => {
         const selector = selectors[name];
@@ -185,8 +185,9 @@ export function resolveSteps(captured: readonly CapturedStep[]): StepResult[] {
 function resolveFingerprints(
   captured: readonly CapturedStep[],
   expectedFor: (step: string) => Element | undefined,
+  tuning?: Tuning,
 ): FingerprintResult[] {
-  return resolvedSteps(captured, expectedFor).map(({ result }) => result);
+  return resolvedSteps(captured, expectedFor, tuning).map(({ result }) => result);
 }
 
 /** A step's fingerprint resolved and graded, with the engine's own outcome. */
@@ -202,16 +203,21 @@ interface Resolved {
  * order captured, and grades each outcome. `pnpm bench` records the
  * results, and `pnpm bench:explain` explains the outcomes, so the two
  * always agree.
+ *
+ * By the engine's own weights and thresholds, unless the run delivers
+ * others to measure them (`--deliver` in main.ts), which the engine then
+ * takes as it takes the ones a flow delivers.
  */
 function resolvedSteps(
   captured: readonly CapturedStep[],
   expectedFor: (step: string) => Element | undefined,
+  tuning?: Tuning,
 ): Resolved[] {
   const { domCandidateProvider, resolve } = window.dapEngine;
   const provider = domCandidateProvider(document);
   return captured.map((step) => {
     const expected = expectedFor(step.step);
-    const outcome = resolve(step.fingerprint, provider, { user });
+    const outcome = resolve(step.fingerprint, provider, { user, ...tuning });
     return { captured: step, expected, outcome, result: graded(step.step, outcome, expected) };
   });
 }

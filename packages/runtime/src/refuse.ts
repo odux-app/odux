@@ -53,6 +53,12 @@ const known = (values: readonly unknown[], value: unknown): boolean => values.in
  * fields are how a flow grows without leaving old runtimes behind, and
  * anything they can't safely ignore raises `schemaVersion` instead.
  *
+ * The engine's weights and thresholds, where a flow delivers them
+ * (`engine`), are not read here. They hold no named value, and one the
+ * engine can't use is the engine's to leave out, keeping its own (`tuningOf`
+ * in engine-core): a margin sent as text is no reason to take a customer's
+ * guides down.
+ *
  * This is no check that the flow is well formed. odux's API validates a flow
  * against the whole schema when it is published. Doing that here would take
  * Zod, which is twice the runtime's whole size budget. A flow that isn't an

@@ -96,6 +96,12 @@ describe("buildReport", () => {
     expect(report.cases).toEqual(["hash-overlay"]);
   });
 
+  it("says what the run delivered to the engine, and nothing of it for a run of the engine by its own", () => {
+    const delivered = { weights: { low: 0.5 }, thresholds: { minimumEvidence: 7 } };
+    expect(buildReport({ ...run, delivered }).run.delivered).toEqual(delivered);
+    expect("delivered" in buildReport(run).run).toBe(false);
+  });
+
   // `pnpm bench` prints these tables and the page renders them. Each is
   // made once, by the function that already made it, so the report can't
   // count a look another way than the table CI checks.

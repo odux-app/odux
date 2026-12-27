@@ -24,6 +24,12 @@ export function unpublishable({ run }: Report): string[] {
             "engine without them, not the engine.",
         ]
       : []),
+    ...(run.delivered
+      ? [
+          "The run had the engine resolve by delivered weights and thresholds, which measures " +
+            "a tuning, not the engine as it is built.",
+        ]
+      : []),
     ...(run.products ?? [])
       .filter((product) => !publishable.includes(product))
       .map((product) => `${product}'s results stay internal (ODUX-111).`),

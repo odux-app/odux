@@ -1,4 +1,4 @@
-import type { AbstainReason, ChosenBy, Followed, Tier } from "@odux/engine-core";
+import type { AbstainReason, ChosenBy, Followed, Tier, Tuning } from "@odux/engine-core";
 import type { Fingerprint } from "@odux/flow-schema";
 
 /**
@@ -585,6 +585,13 @@ export interface BenchmarkResults {
    * engine without them (without.ts). Empty for a run of the engine as it is.
    */
   readonly without: readonly string[];
+  /**
+   * The weights and thresholds the run had the engine resolve by in place
+   * of its own, as a flow delivers them, to measure a tuning (`--deliver`
+   * in main.ts). Absent for a run of the engine by the values it was built
+   * with, which is the only kind whose numbers are published.
+   */
+  readonly delivered?: Tuning;
   /** SHA-256 of the engine bundle the pages ran, so a result names the build it measured. */
   readonly engineHash: string;
   /**

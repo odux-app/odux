@@ -28,10 +28,15 @@
 //                     engine in every table: usertour, which must be running
 //                     and set up on this machine (products/usertour/README.md)
 //   --jobs <n>        how many of a product's looks run at once (default 8)
-import { mkdir, writeFile } from "node:fs/promises";
+//   --deliver <file>  has the engine resolve by the weights and thresholds in
+//                     a JSON file, taken as it takes the ones a flow delivers
+//                     (its `engine`), to measure a tuning before it reaches
+//                     every installed client (deliver.ts)
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { formatClassTables } from "./classes.ts";
+import { deliveredFrom } from "./deliver.ts";
 import { formatFindsTable } from "./finds.ts";
 import { formatGroupsTable } from "./groups.ts";
 import { checkShownWhereGone, shownWhereGoneProblems } from "./gone.ts";
@@ -62,6 +67,7 @@ const { values } = parseArgs({
     without: { type: "string", multiple: true, default: [] },
     with: { type: "string", multiple: true, default: [] },
     jobs: { type: "string", default: "8" },
+    deliver: { type: "string" },
   },
 });
 const unknownProduct = values.with.find((name) => name !== "usertour");
@@ -82,8 +88,19 @@ if (!Number.isSafeInteger(seed)) {
   throw new Error(`--seed takes a whole number, not "${values.seed}".`);
 }
 
+const tuning =
+  values.deliver === undefined
+    ? undefined
+    : deliveredFrom(await readFile(path.resolve(values.deliver), "utf8"), values.deliver);
+
 const fixtures = await listFixtures();
-const ours = await runBenchmark({ fixtures, mutations, seed, without });
+const ours = await runBenchmark({
+  fixtures,
+  mutations,
+  seed,
+  without,
+  ...(tuning ? { tuning } : {}),
+});
 // Each product looks for every step on the same pages, and its rows go
 // beside the engine's and the baselines' as one more engine's.
 let results = ours;
@@ -120,6 +137,12 @@ if (without.length > 0) {
   console.log(
     `Without ${without.join(", ")} in any captured fingerprint: the engine as it would be without ` +
       "them, so the lists in src/known-breaks.ts, which are the full engine's, needn't match.",
+  );
+}
+if (tuning) {
+  console.log(
+    `By delivered weights and thresholds, ${JSON.stringify(tuning)}: the engine as it would be ` +
+      "with them, so the lists in src/known-breaks.ts, which are the engine's by its own, needn't match.",
   );
 }
 for (const line of formatClassTables(report.classes)) console.log(line);

@@ -60,6 +60,57 @@ describe("Flow", () => {
   });
 });
 
+describe("the engine's weights and thresholds, delivered with a flow", () => {
+  const engine = {
+    weights: { highest: 8, high: 4, medium: 2, low: 1 },
+    thresholds: { margin: 0.25, minimumEvidence: 6, minimumNameSimilarity: 0.5 },
+  };
+
+  it("accepts a flow that carries all of them, and hands them back as given", () => {
+    expect(Flow.parse({ ...minimalFlow, engine })).toEqual({ ...minimalFlow, engine });
+  });
+
+  it.each([
+    { case: "nothing", engine: {} },
+    { case: "one weight", engine: { weights: { low: 0.5 } } },
+    { case: "one threshold", engine: { thresholds: { minimumNameSimilarity: 0.4 } } },
+    {
+      case: "no weight at all for a class, which takes its signals out of the score",
+      engine: { weights: { low: 0 } },
+    },
+    { case: "a margin that asks for the whole score", engine: { thresholds: { margin: 1 } } },
+  ])(
+    "accepts a flow that carries $case: what is left out is the client's own",
+    ({ engine: part }) => {
+      expect(Flow.parse({ ...minimalFlow, engine: part })).toEqual({
+        ...minimalFlow,
+        engine: part,
+      });
+    },
+  );
+
+  it.each([
+    { case: "a weight below zero", engine: { weights: { high: -1 } } },
+    { case: "a weight that is text", engine: { weights: { high: "4" } } },
+    { case: "a margin below zero", engine: { thresholds: { margin: -0.1 } } },
+    { case: "a margin above 1", engine: { thresholds: { margin: 1.5 } } },
+    { case: "a floor of evidence below zero", engine: { thresholds: { minimumEvidence: -6 } } },
+    { case: "a name similarity above 1", engine: { thresholds: { minimumNameSimilarity: 2 } } },
+    { case: "a threshold that is no number", engine: { thresholds: { margin: null } } },
+    { case: "weights that are a list", engine: { weights: [8, 4, 2, 1] } },
+  ])("rejects $case", ({ engine: bad }) => {
+    expect(Flow.safeParse({ ...minimalFlow, engine: bad }).success).toBe(false);
+  });
+
+  it("drops a weight for a class whose signals aren't scored, and a threshold it doesn't know", () => {
+    const more = {
+      weights: { ...engine.weights, context_filter: 3, unscored: 3 },
+      thresholds: { ...engine.thresholds, minimumLead: 2 },
+    };
+    expect(Flow.parse({ ...minimalFlow, engine: more })).toEqual({ ...minimalFlow, engine });
+  });
+});
+
 describe("Step", () => {
   const target = { signals: { role: "button", accessibleName: "Pay now" } };
 

@@ -118,6 +118,9 @@ describe("the results page", () => {
 
   it("refuses a run whose numbers aren't the engine's or can't be published", () => {
     expect(() => page({ ...run, without: ["text"] })).toThrow(/left text out/);
+    // Nor one that measured a tuning: its numbers aren't the engine's as built.
+    const delivered = { weights: {}, thresholds: { minimumEvidence: 7 } };
+    expect(() => page({ ...run, delivered })).toThrow(/delivered weights and thresholds/);
     // A report is read from disk, so its products are whatever the run held.
     const private_ = JSON.parse('["usertour", "pendo"]') as Product[];
     expect(() => page({ ...run, products: private_ })).toThrow(/pendo's results stay internal/);

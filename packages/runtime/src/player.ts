@@ -2,7 +2,7 @@
 // steps one at a time, in order, moves on when a step's condition is met,
 // ends when the user says so, and carries on from the same step on the next
 // page.
-import { pageOnRoute, type AnchorOptions, type Anchoring } from "@odux/engine-web";
+import { pageOnRoute, tuningOf, type AnchorOptions, type Anchoring } from "@odux/engine-web";
 import type { Flow, Step } from "@odux/flow-schema";
 import { watchAddress } from "./address.ts";
 import { showBanner } from "./banner.ts";
@@ -29,7 +29,12 @@ export interface Labels {
 
 const defaultLabels: Labels = { next: "Next", done: "Done", close: "Close" };
 
-/** What `play` takes on top of what `anchor` takes, which it passes on for every step. */
+/**
+ * What `play` takes on top of what `anchor` takes, which it passes on for
+ * every step. A flow that delivers weights or thresholds of its own
+ * (`engine`) has its steps looked for by those, in place of the ones given
+ * here.
+ */
 export interface PlayOptions extends Omit<AnchorOptions, "user"> {
   /** The words on the buttons. One left out keeps its English. */
   readonly labels?: Partial<Labels>;
@@ -208,6 +213,13 @@ interface Lane {
  * takes focus, since that button is gone. A step reached any other way
  * leaves focus where the user has it.
  *
+ * **The engine's values.** A flow may deliver the weights and thresholds
+ * its steps are looked for by (`engine`, read by `tuningOf`), so that a
+ * tuning reaches a snippet installed years ago. They stand in for the ones
+ * this player was given and the engine was built with, value by value, for
+ * that flow's steps alone, and a value the engine can't use changes
+ * nothing.
+ *
  * **A step whose element isn't there** shows nothing and waits for it, for
  * as long as it takes. The guide never skips the step and never ends over
  * it, and the player never scrolls the page to look for it:
@@ -310,6 +322,15 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
 
   /** Plays a flow from one of its steps: in its turn, or in a lane of its own beside the guide. */
   const run = (flow: Flow, from: number, lane: Lane): void => {
+    // The flow's own weights and thresholds, where it delivers any, over the
+    // caller's and then the engine's: a tuning is delivered to replace what
+    // an installed snippet was built or set up with.
+    const tuned = tuningOf(flow.engine);
+    const lookingBy: AnchorOptions = {
+      ...anchoring,
+      weights: { ...anchoring.weights, ...tuned.weights },
+      thresholds: { ...anchoring.thresholds, ...tuned.thresholds },
+    };
     const end = (completed: boolean): void => {
       lane.playing?.shown.remove();
       lane.playing = undefined;
@@ -363,7 +384,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       const draw = (withFocus: boolean): Shown => {
         const names = namesOf(user);
         return showStep(host, step, {
-          anchoring: names ? { ...anchoring, user: names } : anchoring,
+          anchoring: names ? { ...lookingBy, user: names } : lookingBy,
           next,
           close,
           focus: withFocus,
@@ -527,7 +548,7 @@ function sameNames(
 
 /** What a step is shown with, whatever its kind. */
 interface Showing {
-  /** `anchor`'s own options, as the caller of `play` gave them. */
+  /** `anchor`'s own options: the caller's, with the weights and thresholds the step's flow delivers. */
   readonly anchoring: AnchorOptions;
   readonly next: Control;
   readonly close: Control;

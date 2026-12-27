@@ -8,8 +8,10 @@ import { refusalOf } from "./refuse.ts";
 // Each flow here is one a later odux could publish, held against the runtime
 // as it is today. The schema itself is asked too, so that the check and the
 // schema can't come to disagree: a flow the check refuses is one today's
-// schema rejects, and a flow it plays is one the schema accepts. These run in
-// Node, as the check needs no page and the fixtures are files.
+// schema rejects, and a flow it plays is one the schema accepts, but for the
+// engine's delivered weights and thresholds, which are the engine's to take
+// or leave. These run in Node, as the check needs no page and the fixtures
+// are files.
 
 const fixtures = new URL("../../flow-schema/fixtures/", import.meta.url);
 const read = (path: string | URL): unknown => JSON.parse(readFileSync(path, "utf8"));
@@ -90,6 +92,34 @@ it("plays a flow with every kind of step and targeting rule it knows", () => {
 it.each(["in_turn", "alongside"])("plays a flow that plays %s", (plays) => {
   expect(schemaAccepts({ ...flow, plays })).toBe(true);
   expect(refusalOf({ ...flow, plays })).toBeUndefined();
+});
+
+describe("the engine's weights and thresholds, delivered with a flow", () => {
+  it("plays a flow that carries them, as the schema accepts it", () => {
+    const engine = {
+      weights: { highest: 8, high: 4, medium: 2, low: 1 },
+      thresholds: { margin: 0.25, minimumEvidence: 6, minimumNameSimilarity: 0.5 },
+    };
+    expect(schemaAccepts({ ...flow, engine })).toBe(true);
+    expect(refusalOf({ ...flow, engine })).toBeUndefined();
+  });
+
+  // The one place the check and the schema part ways. A value out of its
+  // range is the engine's to leave out, keeping its own (tuningOf in
+  // engine-core): a margin sent as text must not take a customer's guides
+  // down, where an unknown kind of step has to.
+  it.each([
+    { case: "a margin above 1", engine: { thresholds: { margin: 1.5 } } },
+    { case: "a threshold as text", engine: { thresholds: { minimumEvidence: "6" } } },
+    { case: "a weight below zero", engine: { weights: { high: -4 } } },
+    { case: "text in their place", engine: "strict" },
+  ])(
+    "plays a flow that delivers $case, which the schema rejects and the engine leaves out",
+    ({ engine }) => {
+      expect(schemaAccepts({ ...flow, engine })).toBe(false);
+      expect(refusalOf({ ...flow, engine })).toBeUndefined();
+    },
+  );
 });
 
 it("plays a banner that names no edge, which is the top", () => {
@@ -366,8 +396,22 @@ describe("every place the schema allows only named values", () => {
     .filter(([to]) => leading.has(to))
     .flatMap(([to, from]) => from.map((place) => `${place} -> ${to}`));
 
+  /**
+   * What refusalOf leaves unread on purpose: the engine's delivered
+   * thresholds that are a share, from 0 to 1. A top there names nothing, and
+   * a value past it is the engine's to leave out, never a reason to refuse
+   * the flow. A client that doesn't know the field ignores all of it.
+   */
+  const unread = ["EngineThresholds.margin", "EngineThresholds.minimumNameSimilarity"];
+  const unfollowed = ["EngineTuning.thresholds -> EngineThresholds", "Flow.engine -> EngineTuning"];
+
+  it("is one refusalOf leaves to the engine, where it is a delivered threshold's range", () => {
+    expect(places.filter((place) => unread.includes(place)).sort()).toEqual(unread);
+    expect(ways.filter((way) => unfollowed.includes(way)).sort()).toEqual(unfollowed);
+  });
+
   it("is one refusalOf reads", () => {
-    expect(places.sort()).toEqual([
+    expect(places.filter((place) => !unread.includes(place)).sort()).toEqual([
       "Advance",
       "BannerEdge",
       "BannerStep.type",
@@ -387,7 +431,7 @@ describe("every place the schema allows only named values", () => {
   });
 
   it("is reached only the ways refusalOf follows", () => {
-    expect(ways.sort()).toEqual([
+    expect(ways.filter((way) => !unfollowed.includes(way)).sort()).toEqual([
       "BannerStep.edge -> BannerEdge",
       "BeaconStep.advance -> Advance",
       "BeaconStep.target -> Fingerprint",

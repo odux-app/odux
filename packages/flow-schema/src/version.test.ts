@@ -53,6 +53,18 @@ describe("the version a flow needs", () => {
     expect(versionNeededBy({ targeting: [], steps: [modal, banner] })).toBe(3);
   });
 
+  it("is 1 for a flow that carries the engine's weights and thresholds: a client that doesn't know them keeps its own", () => {
+    const tuned: Flow = {
+      schemaVersion: 1,
+      id: "flow_welcome",
+      name: "Welcome",
+      targeting: [],
+      engine: { weights: { low: 0.5 }, thresholds: { minimumNameSimilarity: 0.4 } },
+      steps: [modal],
+    };
+    expect(versionNeededBy(tuned)).toBe(1);
+  });
+
   it("is the highest of what its parts need", () => {
     const rule: TargetingRule = { type: "flow_dismissal", flowId: "flow_welcome", dismissed: true };
     expect(versionNeededBy({ targeting: [rule], steps: [modal, banner] })).toBe(3);

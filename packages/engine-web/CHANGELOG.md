@@ -1,5 +1,22 @@
 # @odux/engine-web
 
+## 0.8.0
+
+### Minor Changes
+
+- A flow can carry the engine's weights and thresholds, so that a tuning reaches clients already installed without an upgrade:
+  
+  - **`engine` on a flow** (`EngineTuning` in `@odux/flow-schema`) holds `weights` for `highest`, `high`, `medium` and `low`, and the thresholds `margin`, `minimumEvidence` and `minimumNameSimilarity`, each optional. It needs no newer `schemaVersion`: a client that doesn't know the field keeps its own values.
+  - **`tuningOf(flow.engine)`** in `@odux/engine-core`, also exported by `@odux/engine-web`, reads them as the options `resolve` and `anchor` take: `resolve(fingerprint, provider, tuningOf(flow.engine))`. It takes a value only where the engine can use it, a number in its range under a name it knows, and leaves the engine's own value standing for anything else.
+  
+  Nothing changes for a flow that carries none.
+
+### Patch Changes
+
+- Updated dependencies
+  - @odux/flow-schema@0.8.0
+  - @odux/engine-core@0.8.0
+
 ## 0.7.0
 
 ### Patch Changes

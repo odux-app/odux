@@ -1,3 +1,4 @@
+import type { Tuning } from "@odux/engine-core";
 import { chromium, type Browser, type Page } from "playwright";
 import { bundlePageScripts, type PageScripts } from "./bundle.ts";
 import { currentCommit, engineVersion } from "./commit.ts";
@@ -113,6 +114,13 @@ export interface BenchmarkOptions {
   readonly seed: number;
   /** Parts of every captured fingerprint to leave out (without.ts). None by default. */
   readonly without?: readonly LeftOut[];
+  /**
+   * Weights and thresholds for the engine to resolve by in place of its
+   * own, as it does where a flow delivers them (`tuningOf` in engine-core):
+   * how a tuning is measured before it reaches every installed client. Left
+   * out, the engine resolves by the values it was built with.
+   */
+  readonly tuning?: Tuning;
 }
 
 /**
@@ -140,6 +148,7 @@ export async function runBenchmark({
   mutations,
   seed,
   without: parts = [],
+  tuning,
 }: BenchmarkOptions): Promise<BenchmarkResults> {
   const names = mutations.map(({ name }) => name);
   const repeated = names.find((name, i) => names.indexOf(name) !== i);
@@ -161,8 +170,8 @@ export async function runBenchmark({
         const at = { fixture: fixture.name, mutation: mutation.name };
         const resolveOn = async (page: Page) => {
           const inPage = await page.evaluate(
-            (captured) => window.dapBench.resolveSteps(captured),
-            steps,
+            ([captured, delivered]) => window.dapBench.resolveSteps(captured, delivered),
+            [steps, tuning] as const,
           );
           return [...inPage, ...(await lookUpPlaywright(page, steps, inPage))];
         };
@@ -199,6 +208,7 @@ export async function runBenchmark({
     return {
       seed,
       without: parts,
+      ...(tuning ? { delivered: tuning } : {}),
       engineHash: scripts.engineHash,
       engineVersion: engineVersion(),
       commit,

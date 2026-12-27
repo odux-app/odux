@@ -55,7 +55,14 @@ export interface Report {
   /** What the run measured, as the results name it, and the commit that reproduces it. */
   readonly run: Pick<
     BenchmarkResults,
-    "seed" | "without" | "engineHash" | "engineVersion" | "commit" | "browser" | "products"
+    | "seed"
+    | "without"
+    | "delivered"
+    | "engineHash"
+    | "engineVersion"
+    | "commit"
+    | "browser"
+    | "products"
   >;
   /**
    * The fixtures, realistic apps, in the order they ran, but for those the
@@ -145,8 +152,9 @@ export function buildReport(
   untuned: readonly UntunedFixture[] = untunedFixtures,
   firstRuns: Readonly<Record<string, GroupTotals>> = readFirstRuns(),
 ): Report {
-  const { seed, without, engineHash, engineVersion, commit, browser, cases, products, rows } =
+  const { seed, without, delivered, engineHash, engineVersion, commit, browser, cases, products } =
     results;
+  const { rows } = results;
   // In no total: the fixtures still untuned, and each run with no route
   // stated, whose looks are its fixture's but under another-project.
   const apart = new Set([...stillUntuned(untuned), ...(results.unstated ?? [])]);
@@ -169,6 +177,7 @@ export function buildReport(
     run: {
       seed,
       without,
+      ...(delivered ? { delivered } : {}),
       engineHash,
       engineVersion,
       commit,

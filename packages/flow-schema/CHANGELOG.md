@@ -1,5 +1,16 @@
 # @odux/flow-schema
 
+## 0.11.0
+
+### Minor Changes
+
+- A flow can read an attribute of its user from what the app's own screen shows, such as the plan's name in a sidebar, for an app that passes none:
+  
+  - **`shownAttributes` on a flow** (`ShownAttribute`) names each attribute and the element that shows it, as a fingerprint for each platform. The attribute's value is the text the element shows, and the flow's user attribute rules are held against it, in place of whatever the app passes under the same name.
+  - **`schemaVersion` is now 4.** A flow that reads an attribute needs it, and `versionNeededBy` says so: a client that ignored the field would hold the flow's rules against what the app passes. Every other flow keeps the version it has.
+  - **`shownText(element)`** in `@odux/engine-web` is the text an element shows, in the case it is written in: each run of whitespace one space, the ends trimmed, its first 200 characters.
+  - **`anchor` takes a `share`,** the part of the main thread that looking again may take on a page that never stops changing. It is a tenth when left out, as it was, and what it saves up during quiet spells is in proportion.
+
 ## 0.10.0
 
 ### Minor Changes

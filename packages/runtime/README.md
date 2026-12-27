@@ -86,7 +86,8 @@ A flow's `targeting` rules say where it starts and for whom. All of them must ho
 - **A flow dismissal rule** holds once the user has dismissed another flow, with its cross or Escape, or until they have: a reminder for those who closed the tour. A completed flow was not dismissed.
 - **The rules are held again when what they read changes:** the page's address, with or without a page load, and what the app says of its user. A flow for the settings starts when the user gets there.
 - **They decide whether a guide starts.** One that has started plays to its end, wherever its steps are. A flow that plays alongside the others is on the page only while they hold.
-- **`player.heldBack` says why a flow isn't showing:** each flow a rule keeps from starting, with the first of its rules that fails, and whether the app never passed its attribute.
+- **A flow can read an attribute from the page** (`shownAttributes`), for an app whose developer passes none: it names the element that shows the plan, and the text there is the plan, for that flow's rules and for its steps' labels. The page's words stand in for what the app passes under the same name, found or not, since the rules were written against them. They are read again whenever the element or its text changes, and stay in the page: nothing read is stored or sent, and `onShown` hears what the engine says of the element, never its text.
+- **`player.heldBack` says why a flow isn't showing:** each flow a rule keeps from starting, with the first of its rules that fails, and whether its attribute is missing: the app never passed it, or the page the flow reads it from doesn't show it.
 
 **The app says who its user is** with one line of its own code, wherever it knows:
 

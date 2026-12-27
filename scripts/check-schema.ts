@@ -22,6 +22,11 @@
 // required, a changed type or limit. Where a change of some other kind is in
 // fact safe, teach it to this check with a named test, in the same PR.
 //
+// One thing it can't tell: a new optional field that an old client can't
+// ignore after all, because ignoring it changes who a flow is for
+// (`shownAttributes`, which version 4 added). The PR that adds such a field
+// raises the version itself, and this check then passes it.
+//
 // It compares with the base branch as it is when it runs. So of two PRs that
 // each raise the version to the same number, the second to merge passed
 // against a base that has since taken that number: run it again on a PR

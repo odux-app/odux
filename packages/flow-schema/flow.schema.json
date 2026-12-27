@@ -8,8 +8,8 @@
         "schemaVersion": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 3,
-          "description": "The oldest schema version a client must understand to play this flow: the lowest that has everything the flow holds, so that the most clients can play it. A client refuses a flow that needs a newer version than it knows. Bumped only by changes an old client can't safely ignore: a new step type, targeting rule or enum value, a renamed field, or an optional field becoming required. New optional fields don't bump it, because clients ignore fields they don't know. Version 2 added the flow_dismissal targeting rule. Version 3 added the banner step, and flows that play alongside the others (`plays`)."
+          "maximum": 4,
+          "description": "The oldest schema version a client must understand to play this flow: the lowest that has everything the flow holds, so that the most clients can play it. A client refuses a flow that needs a newer version than it knows. Bumped only by changes an old client can't safely ignore: a new step type, targeting rule or enum value, a renamed field, or an optional field becoming required. New optional fields don't bump it, because clients ignore fields they don't know, except one that changes who the flow is for: a client that ignored it would show the flow to other users. Version 2 added the flow_dismissal targeting rule. Version 3 added the banner step, and flows that play alongside the others (`plays`). Version 4 added the attributes a flow reads from what the screen shows (`shownAttributes`)."
         },
         "id": {
           "type": "string",
@@ -25,6 +25,14 @@
             "$ref": "#/$defs/TargetingRule"
           },
           "description": "All rules must match for the flow to start. Empty means everywhere, for everyone. A client holds them again when what they read changes, and not once the flow has started: it then plays to its end. A flow that plays alongside the others is the exception: it is on the screen only while its rules hold (`plays`)."
+        },
+        "shownAttributes": {
+          "description": "The attributes of the user that this flow reads from what the app's screen shows, where the host app passes none: the flow's user attribute rules are held against them, and its steps' labels made of the user's data are compared with them. For this flow, what the screen shows stands in for whatever the host app passes under the same name, found or not: its rules were written against the words on the screen, and the app's own value may be another word for the same plan. Each attribute is named once, and a client reads the first where two name the same. Omit for a flow that reads none. A flow that holds any needs schemaVersion 4: a client that ignored them would hold its rules against what the app passes.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShownAttribute"
+          }
         },
         "plays": {
           "description": "Omit for `in_turn`.",
@@ -168,237 +176,32 @@
       ],
       "description": "Show only if another flow has (or has not) been dismissed by this user: ended with a control that closes it, before its last step was done. A dismissed flow is not a completed one, and a flow the user has dismissed or completed doesn't start for them again."
     },
-    "Plays": {
-      "type": "string",
-      "enum": [
-        "in_turn",
-        "alongside"
-      ],
-      "description": "How a flow shares the screen with the others. `in_turn`: one such flow plays at a time, and the next starts only once it has ended. `alongside`: the flow plays beside whatever else is playing: it waits for no other flow, and none waits for it. It is for what tells a user something without walking them through steps, as a hotspot or a banner does, and can stay on the page for days without holding a guide back. Its targeting rules say where it shows, and not only where it starts: a client takes it off the screen when they stop holding, and brings it back, at the step it was at, when they hold again."
-    },
-    "EngineTuning": {
+    "ShownAttribute": {
       "type": "object",
       "properties": {
-        "weights": {
-          "$ref": "#/$defs/EngineWeights"
-        },
-        "thresholds": {
-          "$ref": "#/$defs/EngineThresholds"
-        }
-      },
-      "description": "The engine's weights and thresholds, delivered with the flow, so that a tuning reaches clients already installed without an upgrade. A client finds the element of every step of this flow by these in place of the values it was built with. It keeps its own for a value that is left out, and for one that isn't a number in its range. A client that doesn't know this field ignores it and keeps its own values, so the field never raises `schemaVersion`. A value here reaches every installed client at once: it is measured on the benchmark before it is delivered."
-    },
-    "EngineWeights": {
-      "type": "object",
-      "properties": {
-        "highest": {
-          "type": "number",
-          "minimum": 0
-        },
-        "high": {
-          "type": "number",
-          "minimum": 0
-        },
-        "medium": {
-          "type": "number",
-          "minimum": 0
-        },
-        "low": {
-          "type": "number",
-          "minimum": 0
-        }
-      },
-      "description": "How much a full match on a signal counts towards a candidate's score, by the weight the signal's description gives it (Signals): highest, high, medium or low. Zero or more. One left out keeps the client's own."
-    },
-    "EngineThresholds": {
-      "type": "object",
-      "properties": {
-        "margin": {
-          "description": "How far the best candidate's score must lead the runner-up's, from 0 to 1, for the client to pick it on its score. Never lowered to resolve more often: pointing a user at the wrong element is worse than showing nothing.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-        },
-        "minimumEvidence": {
-          "description": "The least evidence the best candidate must carry, in the units of the weights. Changing the weights changes what clears it.",
-          "type": "number",
-          "minimum": 0
-        },
-        "minimumNameSimilarity": {
-          "description": "How close the best candidate's name must be to the captured one, from 0 to 1, when no stable id matched.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-        }
-      },
-      "description": "When a client trusts its best candidate enough to point at it. A threshold left out keeps the client's own."
-    },
-    "Theme": {
-      "type": "object",
-      "properties": {
-        "colors": {
-          "$ref": "#/$defs/ThemeColors"
-        },
-        "font": {
-          "description": "The name of the font family a guide's words are set in, as the app names it: `Inter`. One name of letters, digits, spaces, dots, hyphens and underscores, never a list. A client loads no font: the name shows where the app has that font, and the client's own font shows everywhere else.",
+        "attribute": {
           "type": "string",
-          "maxLength": 64,
-          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]*$"
-        },
-        "corners": {
-          "$ref": "#/$defs/ThemeCorners"
-        }
-      },
-      "description": "The look a flow's steps are drawn with, in place of the client's own: colours, a font and how round the corners are. A client takes each value only where it is usable, and draws the rest as its own. A client that doesn't know themes draws the flow in its own look, so a theme needs no newer `schemaVersion`."
-    },
-    "ThemeColors": {
-      "type": "object",
-      "properties": {
-        "background": {
-          "description": "What a guide's box is filled with, such as a tooltip's or a modal step's.",
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
-        },
-        "surface": {
-          "description": "What a control with no fill of its own is filled with under the pointer, such as the cross that closes a guide.",
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
-        },
-        "border": {
-          "description": "The outline of a guide's box.",
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
-        },
-        "ink": {
-          "description": "A guide's words.",
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
-        },
-        "inkMuted": {
-          "description": "A guide's secondary words, such as its body under a title, and its controls that carry no words.",
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
-        },
-        "accent": {
-          "description": "Whatever is filled in the brand's colour, such as the button that moves a guide on, and a beacon.",
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
-        },
-        "accentHover": {
-          "description": "The fill of `accent` under the pointer and while pressed.",
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
-        },
-        "accentSoft": {
-          "description": "A tinted ground, such as a banner's.",
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
-        },
-        "onAccent": {
-          "description": "Words drawn on `accent` and `accentHover`.",
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
-        },
-        "focus": {
-          "description": "The ring around whatever has keyboard focus.",
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
-        },
-        "scrim": {
-          "description": "What a modal step dims the app with. The one colour usually given with its last two digits, so that the app shows through.",
-          "type": "string",
-          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
-        }
-      },
-      "description": "A guide's colours, each as `#rrggbb` or `#rrggbbaa`. One left out keeps the client's own. Nothing here is worked out from another: a theme that changes `accent` and wants its button's words readable gives `onAccent` too."
-    },
-    "ThemeCorners": {
-      "type": "object",
-      "properties": {
-        "small": {
-          "description": "A tooltip's corners, and those of the cross that closes a guide.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 32
-        },
-        "medium": {
-          "description": "The corners of the button that moves a guide on.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 32
-        },
-        "large": {
-          "description": "A modal step's corners.",
-          "type": "number",
-          "minimum": 0,
-          "maximum": 32
-        }
-      },
-      "description": "How round a guide's corners are, each from 0, which is square, to 32. One left out keeps the client's own. A beacon stays round whatever is given."
-    },
-    "Step": {
-      "oneOf": [
-        {
-          "$ref": "#/$defs/TooltipStep"
-        },
-        {
-          "$ref": "#/$defs/ModalStep"
-        },
-        {
-          "$ref": "#/$defs/BeaconStep"
-        },
-        {
-          "$ref": "#/$defs/BannerStep"
-        }
-      ]
-    },
-    "TooltipStep": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "type": "string",
-          "const": "tooltip"
-        },
-        "id": {
-          "type": "string",
-          "minLength": 1
-        },
-        "title": {
-          "type": "string",
-          "minLength": 1
-        },
-        "body": {
-          "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "The attribute's name, as a user attribute rule names it: `plan`."
         },
         "target": {
-          "description": "The step's element, as one platform's capture recorded it. A client plays the step by this fingerprint where it was made on the client's own platform (`platform`), and otherwise by the first of `alternates` that was.",
+          "description": "The element that shows the attribute's value, as one platform's capture recorded it: without its accessible name and its text, which are what differs from one user to the next, and without a route where the element is on every page, as one in the app's sidebar is. A client reads the attribute from the element this fingerprint finds where it was made on the client's own platform (`platform`), and otherwise from the first of `alternates` that was.",
           "$ref": "#/$defs/Fingerprint"
         },
         "alternates": {
-          "description": "The same element as captured on other platforms, so that one guide plays on each of them. A client plays the step by the first fingerprint made on its own platform, of `target` and then of these in order, and leaves the others alone. A step that has none made on the client's platform isn't shown there: the guide goes from the step before it to the step after it. A flow whose steps with an element all have none isn't played there at all, since its modals and banners alone would be a guide with its body missing. Omit for a step captured on one platform.",
+          "description": "The same element as captured on other platforms, read as a step's `alternates` are. A client with no fingerprint made on its own platform has no value for the attribute. Omit for an element captured on one platform.",
           "minItems": 1,
           "type": "array",
           "items": {
             "$ref": "#/$defs/Fingerprint"
           }
-        },
-        "placement": {
-          "description": "Preferred side. Omit to let the renderer choose.",
-          "$ref": "#/$defs/Placement"
-        },
-        "advance": {
-          "description": "Omit for `button`.",
-          "$ref": "#/$defs/Advance"
         }
       },
       "required": [
-        "type",
-        "id",
-        "body",
+        "attribute",
         "target"
       ],
-      "description": "Anchored to an element."
+      "description": "An attribute of the current user that the app's own screen shows, such as the name of their plan in the sidebar, and the element that shows it. The client finds the element as it finds a step's, and the attribute's value is the text the element shows: each run of whitespace made one space, the ends trimmed, in the case it is written in, and no more than its first 200 characters. It is always text, so a rule that compares it with a number or a boolean never holds. Where the element isn't found, or shows no text, the flow has no value for the attribute, and a rule on it doesn't hold, whichever its operator. The client reads it again whenever the element or its text changes, and holds the flow's rules again then. What is read stays on the user's device, in memory: a client never stores it and never sends it anywhere."
     },
     "Platform": {
       "type": "string",
@@ -830,6 +633,238 @@
         "signals"
       ],
       "description": "The weighted signals that identify one element, captured at authoring time."
+    },
+    "Plays": {
+      "type": "string",
+      "enum": [
+        "in_turn",
+        "alongside"
+      ],
+      "description": "How a flow shares the screen with the others. `in_turn`: one such flow plays at a time, and the next starts only once it has ended. `alongside`: the flow plays beside whatever else is playing: it waits for no other flow, and none waits for it. It is for what tells a user something without walking them through steps, as a hotspot or a banner does, and can stay on the page for days without holding a guide back. Its targeting rules say where it shows, and not only where it starts: a client takes it off the screen when they stop holding, and brings it back, at the step it was at, when they hold again."
+    },
+    "EngineTuning": {
+      "type": "object",
+      "properties": {
+        "weights": {
+          "$ref": "#/$defs/EngineWeights"
+        },
+        "thresholds": {
+          "$ref": "#/$defs/EngineThresholds"
+        }
+      },
+      "description": "The engine's weights and thresholds, delivered with the flow, so that a tuning reaches clients already installed without an upgrade. A client finds the element of every step of this flow by these in place of the values it was built with. It keeps its own for a value that is left out, and for one that isn't a number in its range. A client that doesn't know this field ignores it and keeps its own values, so the field never raises `schemaVersion`. A value here reaches every installed client at once: it is measured on the benchmark before it is delivered."
+    },
+    "EngineWeights": {
+      "type": "object",
+      "properties": {
+        "highest": {
+          "type": "number",
+          "minimum": 0
+        },
+        "high": {
+          "type": "number",
+          "minimum": 0
+        },
+        "medium": {
+          "type": "number",
+          "minimum": 0
+        },
+        "low": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "description": "How much a full match on a signal counts towards a candidate's score, by the weight the signal's description gives it (Signals): highest, high, medium or low. Zero or more. One left out keeps the client's own."
+    },
+    "EngineThresholds": {
+      "type": "object",
+      "properties": {
+        "margin": {
+          "description": "How far the best candidate's score must lead the runner-up's, from 0 to 1, for the client to pick it on its score. Never lowered to resolve more often: pointing a user at the wrong element is worse than showing nothing.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "minimumEvidence": {
+          "description": "The least evidence the best candidate must carry, in the units of the weights. Changing the weights changes what clears it.",
+          "type": "number",
+          "minimum": 0
+        },
+        "minimumNameSimilarity": {
+          "description": "How close the best candidate's name must be to the captured one, from 0 to 1, when no stable id matched.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "description": "When a client trusts its best candidate enough to point at it. A threshold left out keeps the client's own."
+    },
+    "Theme": {
+      "type": "object",
+      "properties": {
+        "colors": {
+          "$ref": "#/$defs/ThemeColors"
+        },
+        "font": {
+          "description": "The name of the font family a guide's words are set in, as the app names it: `Inter`. One name of letters, digits, spaces, dots, hyphens and underscores, never a list. A client loads no font: the name shows where the app has that font, and the client's own font shows everywhere else.",
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]*$"
+        },
+        "corners": {
+          "$ref": "#/$defs/ThemeCorners"
+        }
+      },
+      "description": "The look a flow's steps are drawn with, in place of the client's own: colours, a font and how round the corners are. A client takes each value only where it is usable, and draws the rest as its own. A client that doesn't know themes draws the flow in its own look, so a theme needs no newer `schemaVersion`."
+    },
+    "ThemeColors": {
+      "type": "object",
+      "properties": {
+        "background": {
+          "description": "What a guide's box is filled with, such as a tooltip's or a modal step's.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "surface": {
+          "description": "What a control with no fill of its own is filled with under the pointer, such as the cross that closes a guide.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "border": {
+          "description": "The outline of a guide's box.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "ink": {
+          "description": "A guide's words.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "inkMuted": {
+          "description": "A guide's secondary words, such as its body under a title, and its controls that carry no words.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "accent": {
+          "description": "Whatever is filled in the brand's colour, such as the button that moves a guide on, and a beacon.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "accentHover": {
+          "description": "The fill of `accent` under the pointer and while pressed.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "accentSoft": {
+          "description": "A tinted ground, such as a banner's.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "onAccent": {
+          "description": "Words drawn on `accent` and `accentHover`.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "focus": {
+          "description": "The ring around whatever has keyboard focus.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "scrim": {
+          "description": "What a modal step dims the app with. The one colour usually given with its last two digits, so that the app shows through.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        }
+      },
+      "description": "A guide's colours, each as `#rrggbb` or `#rrggbbaa`. One left out keeps the client's own. Nothing here is worked out from another: a theme that changes `accent` and wants its button's words readable gives `onAccent` too."
+    },
+    "ThemeCorners": {
+      "type": "object",
+      "properties": {
+        "small": {
+          "description": "A tooltip's corners, and those of the cross that closes a guide.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "medium": {
+          "description": "The corners of the button that moves a guide on.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "large": {
+          "description": "A modal step's corners.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32
+        }
+      },
+      "description": "How round a guide's corners are, each from 0, which is square, to 32. One left out keeps the client's own. A beacon stays round whatever is given."
+    },
+    "Step": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/TooltipStep"
+        },
+        {
+          "$ref": "#/$defs/ModalStep"
+        },
+        {
+          "$ref": "#/$defs/BeaconStep"
+        },
+        {
+          "$ref": "#/$defs/BannerStep"
+        }
+      ]
+    },
+    "TooltipStep": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "tooltip"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "description": "The step's element, as one platform's capture recorded it. A client plays the step by this fingerprint where it was made on the client's own platform (`platform`), and otherwise by the first of `alternates` that was.",
+          "$ref": "#/$defs/Fingerprint"
+        },
+        "alternates": {
+          "description": "The same element as captured on other platforms, so that one guide plays on each of them. A client plays the step by the first fingerprint made on its own platform, of `target` and then of these in order, and leaves the others alone. A step that has none made on the client's platform isn't shown there: the guide goes from the step before it to the step after it. A flow whose steps with an element all have none isn't played there at all, since its modals and banners alone would be a guide with its body missing. Omit for a step captured on one platform.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Fingerprint"
+          }
+        },
+        "placement": {
+          "description": "Preferred side. Omit to let the renderer choose.",
+          "$ref": "#/$defs/Placement"
+        },
+        "advance": {
+          "description": "Omit for `button`.",
+          "$ref": "#/$defs/Advance"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "body",
+        "target"
+      ],
+      "description": "Anchored to an element."
     },
     "Placement": {
       "type": "string",

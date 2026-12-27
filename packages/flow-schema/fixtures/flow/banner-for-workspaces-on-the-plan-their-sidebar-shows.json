@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 4,
+  "id": "flow_card_payments_banner",
+  "name": "Banner: card payments",
+  "targeting": [
+    { "type": "route", "pattern": "/settings/company" },
+    { "type": "user_attribute", "attribute": "plan", "operator": "equals", "value": "Studio plan" }
+  ],
+  "shownAttributes": [
+    {
+      "attribute": "plan",
+      "target": {
+        "captureVersion": 30,
+        "signals": {
+          "role": "paragraph",
+          "containerChain": [{ "role": "complementary" }],
+          "classTokens": ["Shell_plan"],
+          "row": { "depth": 0, "place": 1 },
+          "recordedSelectors": {
+            "css": "p.Shell_plan",
+            "positionalPath": "body > div:nth-child(1) > div:nth-child(1) > aside:nth-child(1) > div:nth-child(3) > p:nth-child(2)",
+            "xpath": "/html/body/div/div/aside/div/p[2]"
+          }
+        },
+        "lookalikes": [
+          "ab69ef4a",
+          "11dee9c0",
+          "2236a9a6",
+          "f81c6fcb",
+          "49279da3",
+          "8ec356a6",
+          "639442af",
+          "aaa4a94a",
+          "fdbfaf3f",
+          "5664c6b5",
+          "b0a5c26b",
+          "057b6c77",
+          "0e759f00",
+          "42fa761f",
+          "32aaa723",
+          "ddb1321e",
+          "79fbdb1d",
+          "0c0eb5ff",
+          "33dcc1b3",
+          "e60383f0",
+          "7b16a073",
+          "6d3bb2c1",
+          "e5a8ab79",
+          "bc761ab8",
+          "6da25da0",
+          "f4f59a84",
+          "fb810fde",
+          "d32d355f",
+          "85929138",
+          "9ee7962b",
+          "186f2c24",
+          "b8e00f41",
+          "070f5893",
+          "700fe28a"
+        ],
+        "locale": "en"
+      }
+    }
+  ],
+  "plays": "alongside",
+  "steps": [
+    {
+      "type": "banner",
+      "id": "card-payments",
+      "title": "Card payments are coming.",
+      "body": "Check these details: they go on every receipt your customers get.",
+      "edge": "bottom"
+    }
+  ]
+}

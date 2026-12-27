@@ -47,8 +47,10 @@ const known = (values: readonly unknown[], value: unknown): boolean => values.in
  * targeting rule's `type` and a user attribute rule's `operator`, each
  * step's `type`, a tooltip's `placement`, a banner's `edge`, what moves the
  * guide on from a step (`advance`), and what the number on its element's
- * row counts (`target.signals.row.index.kind`). Each is held against the values this
- * runtime was built with (`@odux/flow-schema/values`).
+ * row counts (`target.signals.row.index.kind`), which is checked too for
+ * each element the flow reads an attribute of its user from
+ * (`shownAttributes`). Each is held against the values this runtime was
+ * built with (`@odux/flow-schema/values`).
  *
  * A field this runtime doesn't know is ignored, wherever it is: new optional
  * fields are how a flow grows without leaving old runtimes behind, and
@@ -66,7 +68,9 @@ const known = (values: readonly unknown[], value: unknown): boolean => values.in
  * against the whole schema when it is published. Doing that here would take
  * Zod, which is twice the runtime's whole size budget. A flow that isn't an
  * object, or whose steps or targeting rules aren't a list, is refused all the
- * same: nothing in it can be checked.
+ * same: nothing in it can be checked. So is one whose `shownAttributes`
+ * aren't a list of attributes with a name each: played without them, its
+ * rules would be held against what the app passes, for other users.
  */
 export function refusalOf(flow: unknown): Refusal | undefined {
   const fields = fieldsOf(flow);
@@ -102,6 +106,24 @@ export function refusalOf(flow: unknown): Refusal | undefined {
     const refusal = fieldsOfStep ? inStep(fieldsOfStep, at) : { at, value: step as unknown };
     if (refusal) return refusal;
   }
+
+  // What the flow reads of its user from the page, where it reads any. One
+  // that can't be read is no reason to play the flow without it: its rules
+  // would be held against what the app passes under the same name, and the
+  // flow shown to other users.
+  const shown = fields.shownAttributes;
+  if (shown === undefined) return undefined;
+  if (!Array.isArray(shown)) return { at: "shownAttributes", value: shown };
+  for (const [index, entry] of shown.entries()) {
+    const at = `shownAttributes[${String(index)}]`;
+    const fieldsOfEntry = fieldsOf(entry);
+    if (!fieldsOfEntry) return { at, value: entry as unknown };
+    if (typeof fieldsOfEntry.attribute !== "string" || fieldsOfEntry.attribute === "") {
+      return { at: `${at}.attribute`, value: fieldsOfEntry.attribute };
+    }
+    const refusal = inRow(fieldsOfEntry, at);
+    if (refusal) return refusal;
+  }
   return undefined;
 }
 
@@ -126,14 +148,22 @@ function inStep(step: Fields, at: string): Refusal | undefined {
     if (step.advance !== undefined && !known(advanceConditions, step.advance)) {
       return { at: `${at}.advance`, value: step.advance };
     }
-    // What the number on the element's row counts, where the fingerprint the
-    // step is played by has one: the one made on the web (platform.ts).
-    // Another platform's is never read, whatever it holds.
-    const own = ownTarget(step);
-    const index = fieldsOf(fieldsOf(fieldsOf(own?.fingerprint.signals)?.row)?.index);
-    if (own && index && !known(rowIndexKinds, index.kind)) {
-      return { at: `${at}.${own.at}.signals.row.index.kind`, value: index.kind };
-    }
+    return inRow(step, at);
+  }
+  return undefined;
+}
+
+/**
+ * What the number on an element's row counts, where the fingerprint the
+ * element is looked for by has one: the one made on the web (platform.ts),
+ * of a step's or of an attribute the flow reads from the page. Another
+ * platform's is never read, whatever it holds.
+ */
+function inRow(pointing: Fields, at: string): Refusal | undefined {
+  const own = ownTarget(pointing);
+  const index = fieldsOf(fieldsOf(fieldsOf(own?.fingerprint.signals)?.row)?.index);
+  if (own && index && !known(rowIndexKinds, index.kind)) {
+    return { at: `${at}.${own.at}.signals.row.index.kind`, value: index.kind };
   }
   return undefined;
 }

@@ -58,6 +58,11 @@ const withRule = (index: number, change: object) => ({
 
 const schemaAccepts = (value: unknown) => Flow.safeParse(value).success;
 
+/** A label's fingerprint with a number on its row, counted a way this runtime may not know. */
+const counted = (kind: string) => ({
+  signals: { role: "paragraph", row: { depth: 1, index: { kind, value: 2 } } },
+});
+
 describe("a flow's schemaVersion", () => {
   const needing = (version: number) => ({ ...flow, targeting: [], schemaVersion: version });
 
@@ -408,6 +413,98 @@ describe("what it can't read is refused, and never thrown on", () => {
   });
 });
 
+describe("the attributes a flow reads from the page", () => {
+  /** A sidebar's plan label, as capture leaves it for reading. */
+  const label = { signals: { role: "paragraph", classTokens: ["plan"] } };
+  const reading = (shownAttributes: unknown) => ({ ...flow, shownAttributes });
+
+  it("plays a flow that reads some, as the schema accepts it", () => {
+    const later = reading([
+      { attribute: "plan", target: label },
+      { attribute: "company", target: target, alternates: [{ platform: "ios", ...label }] },
+    ]);
+    expect(refusalOf(later)).toBeUndefined();
+    expect(schemaAccepts(later)).toBe(true);
+  });
+
+  // Played without them, the flow's rule on the plan would be held against
+  // what the app passes as `plan`, and the flow shown to other users.
+  it.each([
+    { case: "that are no list", shown: { plan: label }, at: "shownAttributes" },
+    { case: "that are text", shown: "plan", at: "shownAttributes" },
+    { case: "said as null", shown: null, at: "shownAttributes" },
+    { case: "one of which is no object", shown: ["plan"], at: "shownAttributes[0]" },
+    {
+      case: "one of which is a list",
+      shown: [{ attribute: "plan", target: label }, [label]],
+      at: "shownAttributes[1]",
+    },
+    {
+      case: "one of which has no name",
+      shown: [{ target: label }],
+      at: "shownAttributes[0].attribute",
+    },
+    {
+      case: "one of which has an empty name",
+      shown: [{ attribute: "", target: label }],
+      at: "shownAttributes[0].attribute",
+    },
+    {
+      case: "one of which is named by a number",
+      shown: [{ attribute: 7, target: label }],
+      at: "shownAttributes[0].attribute",
+    },
+  ])("refuses a flow whose attributes are ones it can't read: $case", ({ shown, at }) => {
+    expect(refusalOf(reading(shown))?.at).toBe(at);
+    expect(schemaAccepts(reading(shown))).toBe(false);
+  });
+
+  it.each([
+    {
+      case: "in the fingerprint it is read by",
+      shown: [{ attribute: "plan", target: counted("tree_level") }],
+      at: "shownAttributes[0].target.signals.row.index.kind",
+    },
+    {
+      case: "in the web's fingerprint, held beside another platform's",
+      shown: [
+        { attribute: "company", target: label },
+        {
+          attribute: "plan",
+          target: { platform: "android", ...label },
+          alternates: [counted("tree_level")],
+        },
+      ],
+      at: "shownAttributes[1].alternates[0].signals.row.index.kind",
+    },
+  ])("refuses an unknown way of counting rows $case", ({ shown, at }) => {
+    expect(refusalOf(reading(shown))).toEqual({ at, value: "tree_level" });
+    expect(schemaAccepts(reading(shown))).toBe(false);
+  });
+
+  it("never reads another platform's fingerprint, whatever it holds", () => {
+    const later = reading([
+      {
+        attribute: "plan",
+        target: label,
+        alternates: [{ platform: "ios", ...counted("tree_level") }],
+      },
+    ]);
+    expect(refusalOf(later)).toBeUndefined();
+  });
+
+  it("plays a flow with an attribute captured only on another platform, which then has no value here", () => {
+    const later = reading([{ attribute: "plan", target: { platform: "ios", ...label } }]);
+    expect(refusalOf(later)).toBeUndefined();
+    expect(schemaAccepts(later)).toBe(true);
+  });
+
+  it("names a step it doesn't know before an attribute it can't read, in the order it reads a flow", () => {
+    const later = { ...withStep(0, { type: "carousel" }), shownAttributes: "plan" };
+    expect(refusalOf(later)).toEqual({ at: "steps[0].type", value: "carousel" });
+  });
+});
+
 describe("the fixtures of flows and fingerprints already stored", () => {
   const flows = readdirSync(new URL("flow/", fixtures));
   const fingerprints = readdirSync(new URL("fingerprint/", fixtures));
@@ -566,9 +663,12 @@ describe("every place the schema allows only named values", () => {
       "BeaconStep.target -> Fingerprint",
       "Fingerprint.signals -> Signals",
       "Flow.plays -> Plays",
+      "Flow.shownAttributes -> ShownAttribute",
       "Flow.steps -> Step",
       "Flow.targeting -> TargetingRule",
       "Row.index -> RowIndex",
+      "ShownAttribute.alternates -> Fingerprint",
+      "ShownAttribute.target -> Fingerprint",
       "Signals.row -> Row",
       "Step -> BannerStep",
       "Step -> BeaconStep",

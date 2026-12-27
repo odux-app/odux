@@ -38,6 +38,21 @@ export interface AnchorOptions extends ResolveOptions {
    * moment it was lost. 10 seconds when left out; Infinity never times out.
    */
   readonly wait?: number;
+  /**
+   * The share of the main thread that looking again may take on a page that
+   * never stops changing, above 0 and up to 1. A tenth when left out, or
+   * given as anything else: that is a step's, whose guide is on the screen
+   * and waits for it. What is looked for all day on every page, as an
+   * attribute a flow reads from the page is, asks for a hundredth: nobody
+   * waits for it, and a user who isn't in the flow's segment pays for it
+   * too.
+   *
+   * What is saved up during quiet spells is in proportion: 100 ms for a
+   * tenth, 10 ms for a hundredth. A page that loads changes for a second or
+   * two, and 100 ms of looking in that second is a tenth of it, whatever
+   * the share over time.
+   */
+  readonly share?: number;
 }
 
 /**
@@ -50,15 +65,17 @@ const defaultWait = 10_000;
 
 /**
  * Re-resolving may take this share of the main thread on a page that never
- * stops changing: a tenth, which on a low-end phone, where resolving a page
- * of 5,000 elements takes about 40 ms, is one re-resolve every 400 ms.
+ * stops changing, unless told otherwise (`share`): a tenth, which on a
+ * low-end phone, where resolving a page of 5,000 elements takes about 40 ms,
+ * is one re-resolve every 400 ms.
  */
-const share = 0.1;
+const defaultShare = 0.1;
 
 /**
  * Milliseconds of re-resolving saved up during quiet spells, so that a burst
  * of changes after one is handled at once: a re-render on submit and another
- * when the server answers.
+ * when the server answers. For a tenth of the main thread, and in
+ * proportion for another share.
  */
 const reserve = 100;
 
@@ -97,7 +114,8 @@ const reserve = 100;
  * by the modal anyway.
  *
  * Re-resolving draws on a time budget: a tenth of the main thread over time,
- * with 100 ms saved up during quiet spells. A change after a quiet spell is
+ * or the share the caller asks for (`share`), with 100 ms saved up during
+ * quiet spells, or as much less as the share is. A change after a quiet spell is
  * handled in the next animation frame, before it's painted, so the step is
  * never drawn on an element that has gone. On a page that changes every
  * frame, a step that abstains costs a tenth of the main thread, and one that
@@ -136,7 +154,9 @@ export function anchor(
   const provider = domCandidateProvider(document);
   const margin = options.thresholds?.margin ?? defaultThresholds.margin;
   const wait = options.wait ?? defaultWait;
-  const time = timeBudget(share, reserve, performance.now());
+  const asked = options.share;
+  const share = asked !== undefined && asked > 0 && asked <= 1 ? asked : defaultShare;
+  const time = timeBudget(share, (reserve * share) / defaultShare, performance.now());
   let outcome = resolve(fingerprint, provider, options);
   let due = false;
   let later: ReturnType<typeof setTimeout> | undefined;

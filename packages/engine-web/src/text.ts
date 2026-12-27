@@ -42,8 +42,32 @@ const noText = new Set([
  * them take 7 ms, against 23 ms for 200 characters of each.
  */
 export function readText(element: Element, limit = textLimit): string | undefined {
+  return foldText(rendered(element, limit)).slice(0, limit).trimEnd() || undefined;
+}
+
+/**
+ * The text the element shows, in the case it is written in: what readText
+ * reads, before it is folded. Each run of whitespace is one space, the ends
+ * are trimmed, and no more than its first 200 characters are kept.
+ * Undefined for an element that shows none.
+ *
+ * It is what a flow reads of its user from the page (`shownAttributes` in
+ * flow-schema): the plan's name in a sidebar is held against a rule's value
+ * as it is written, as an attribute the app passes is, so Pro is not pro.
+ */
+export function shownText(element: Element): string | undefined {
+  const text = rendered(element, textLimit).trim();
+  return text.slice(0, textLimit).trimEnd() || undefined;
+}
+
+/**
+ * The text an element shows, with whitespace collapsed as it is read and
+ * its case kept, up to a little more than `limit` characters. Empty for an
+ * element that shows none.
+ */
+function rendered(element: Element, limit: number): string {
   // An icon button has no text at all, so it needs no style lookups.
-  if (!mayHaveText(element)) return undefined;
+  if (!mayHaveText(element)) return "";
   // Collapsed as it's added, so its length is what will be kept.
   let text = "";
   const add = (piece: string) => {
@@ -66,7 +90,7 @@ export function readText(element: Element, limit = textLimit): string | undefine
     if (block) add(" ");
   };
   visit(element);
-  return foldText(text).slice(0, limit).trimEnd() || undefined;
+  return text;
 }
 
 /**

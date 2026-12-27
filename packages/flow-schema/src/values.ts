@@ -16,8 +16,12 @@
  * - 2: the `flow_dismissal` targeting rule.
  * - 3: the `banner` step, and a flow that plays alongside the others
  *   (`plays`).
+ * - 4: the attributes a flow reads from what the screen shows
+ *   (`shownAttributes`). An optional field, and still one an older client
+ *   can't ignore: it would hold the flow's rules against what the app
+ *   passes under the same names, and show the flow to other users.
  */
-export const schemaVersion = 3;
+export const schemaVersion = 4;
 
 export const stepTypes = ["tooltip", "modal", "beacon", "banner"] as const;
 

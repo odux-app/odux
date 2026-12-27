@@ -15,6 +15,7 @@ import { showModal } from "./modal.ts";
 import { onThisPlatform } from "./platform.ts";
 import { readKept, storeOf, writeKept, type Kept, type Place, type Store } from "./progress.ts";
 import { refusalOf } from "./refuse.ts";
+import { readShown, type ShownAt } from "./shown.ts";
 import { failedRule, namesOf, type Audience, type FailedRule, type User } from "./targeting.ts";
 import { showTooltip } from "./tooltip.ts";
 
@@ -80,6 +81,13 @@ export interface PlayOptions extends Omit<AnchorOptions, "user"> {
    * away from.
    */
   readonly onHidden?: (at: Place, why: Hidden) => void;
+  /**
+   * Told each thing the engine says of the element a flow reads one of its
+   * user's attributes from (`shownAttributes`): found, flagged or not, or
+   * why it isn't, which is why a rule on that attribute holds the flow
+   * back. Never what the element shows.
+   */
+  readonly onShown?: (at: ShownAt, outcome: Anchoring["outcome"]) => void;
 }
 
 /** A flow that can't start now, and the first of its rules that says so. */
@@ -127,7 +135,8 @@ interface Playing {
   shown: Shown;
   /**
    * Draws the step on screen again, with what the engine is now told of the
-   * user. Nothing for a step that points at no element.
+   * user. Nothing for a step that points at no element, nor where the
+   * engine would be told what it was.
    */
   readonly again: () => void;
 }
@@ -156,6 +165,18 @@ interface Lane {
  * load, and what the app says of its user. So a flow for the settings
  * starts when the user gets there, and a flow for admins once the app has
  * said this user is one.
+ *
+ * **What the page shows of its user.** A flow can say where the page shows
+ * an attribute the app's developer never passed, such as the plan's name in
+ * the sidebar (`shownAttributes`, read in shown.ts). For that flow, the
+ * text there is the attribute: its rules are held against it, and again
+ * whenever it changes, and its steps' labels made of the user's data are
+ * looked for under it. What the app passes under the same name isn't read
+ * for that flow, found or not: its rules were written against the words on
+ * the page, and the app's own value may be another word for the same plan.
+ * A rule that said "not Enterprise plan" would hold for every user of an app
+ * that passes `enterprise`. Where the element isn't found, or shows
+ * nothing, the flow has no value and the rule doesn't hold.
  *
  * The rules decide whether a guide starts. One that has started plays to
  * its end, wherever its steps are: a guide that starts on the overview has
@@ -265,6 +286,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
     onOutcome,
     onTimedOut,
     onHidden,
+    onShown,
     ...anchoring
   } = options;
   const labels = { ...defaultLabels, ...words };
@@ -295,18 +317,65 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       dismissed: [...inBrowser.dismissed, ...here.dismissed],
     };
   };
-  const audience = (ended: Ended): Audience => ({
+  let stopped = false;
+
+  /**
+   * What a flow's elements are looked for by: the flow's own weights and
+   * thresholds, where it delivers any, over the caller's and then the
+   * engine's. A tuning is delivered to replace what an installed snippet was
+   * built or set up with.
+   */
+  const lookingBy = (flow: Flow): AnchorOptions => {
+    const tuned = tuningOf(flow.engine);
+    return {
+      ...anchoring,
+      weights: { ...anchoring.weights, ...tuned.weights },
+      thresholds: { ...anchoring.thresholds, ...tuned.thresholds },
+    };
+  };
+
+  /** What the flows read of the user from the page. */
+  const onPage = readShown(document, {
+    lookingBy,
+    onChange: () => {
+      if (stopped) return;
+      start();
+      lookAgain();
+    },
+    onOutcome: onShown,
+  });
+
+  /**
+   * What a flow knows of the user: what the app said, with what the page
+   * shows in place of each attribute the flow reads there, found or not.
+   */
+  const userOf = (flow: Flow): User | undefined => {
+    const shown = onPage.of(flow);
+    if (shown.size === 0) return user;
+    const passed = Object.entries(user ?? {}).filter(([attribute]) => !shown.has(attribute));
+    const read = [...shown].filter((entry): entry is [string, string] => entry[1] !== undefined);
+    return Object.fromEntries([...passed, ...read]);
+  };
+
+  const audience = (ended: Ended, flow: Flow): Audience => ({
     onRoute: (pattern) => pageOnRoute(document, pattern),
-    user,
+    user: userOf(flow),
     ...ended,
   });
 
-  let stopped = false;
   /** The guide: the one flow that has the turn. */
   const turn: Lane = { at: undefined, playing: undefined };
   /** The flows playing beside it, by id. */
   const beside = new Map<string, Lane>();
   const lanes = (): Lane[] => [turn, ...beside.values()];
+  /**
+   * Looks again for each step on screen whose flow now knows its user by
+   * other names: a step on a control named after the user is looked for
+   * under the name just given.
+   */
+  const lookAgain = (): void => {
+    for (const lane of lanes()) lane.playing?.again();
+  };
   // Set where a guide has just ended, until the page's address changes.
   let endedHere = false;
   let unwatch: (() => void) | undefined;
@@ -326,15 +395,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
 
   /** Plays a flow from one of its steps: in its turn, or in a lane of its own beside the guide. */
   const run = (flow: Flow, from: number, lane: Lane): void => {
-    // The flow's own weights and thresholds, where it delivers any, over the
-    // caller's and then the engine's: a tuning is delivered to replace what
-    // an installed snippet was built or set up with.
-    const tuned = tuningOf(flow.engine);
-    const lookingBy: AnchorOptions = {
-      ...anchoring,
-      weights: { ...anchoring.weights, ...tuned.weights },
-      thresholds: { ...anchoring.thresholds, ...tuned.thresholds },
-    };
+    const looking = lookingBy(flow);
     const end = (completed: boolean): void => {
       lane.playing?.shown.remove();
       lane.playing = undefined;
@@ -385,10 +446,12 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       const next: Control = { label: last ? labels.done : labels.next, press: moveOn };
       const close: Control = { label: labels.close, press: endHere };
 
+      // What the engine was told of the user when the step was last drawn.
+      let names: ReturnType<typeof namesOf>;
       const draw = (withFocus: boolean): Shown => {
-        const names = namesOf(user);
+        names = namesOf(userOf(flow));
         return showStep(host, step, {
-          anchoring: names ? { ...lookingBy, user: names } : lookingBy,
+          anchoring: names ? { ...looking, user: names } : looking,
           theme: flow.theme,
           next,
           close,
@@ -410,6 +473,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
         shown: draw(focus),
         again: () => {
           if (!("target" in step) || lane.playing !== drawn) return;
+          if (sameNames(names, namesOf(userOf(flow)))) return;
           const withFocus = focusInGuide();
           drawn.shown.remove();
           drawn.shown = draw(withFocus);
@@ -441,9 +505,10 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   function start(): void {
     if (stopped) return;
     const ended = everEnded();
-    const now = audience(ended);
+    // Before any rule is held: a flow that has ended reads nothing more.
+    onPage.watch(waiting(ended));
     const holds = (flow: Flow): boolean =>
-      !over(flow.id, ended) && failedRule(flow.targeting, now) === undefined;
+      !over(flow.id, ended) && failedRule(flow.targeting, audience(ended, flow)) === undefined;
 
     if (!turn.playing) {
       const place = kept.at;
@@ -506,28 +571,23 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
     get heldBack() {
       if (stopped) return [];
       const ended = everEnded();
-      const now = audience(ended);
       return waiting(ended).flatMap((flow) => {
         // The guide that plays is held back by no rule: its rules said where
         // it starts. A flow beside it is on the page only while its rules hold.
         const playing = flow === turn.playing?.flow;
-        const failed = playing ? undefined : failedRule(flow.targeting, now);
+        const failed = playing ? undefined : failedRule(flow.targeting, audience(ended, flow));
         return failed ? [{ flow: flow.id, ...failed }] : [];
       });
     },
     identify(next) {
-      const before = namesOf(user);
       user = next;
-      // The steps on screen before any flow starts for this user: one that
-      // starts now is drawn with what the app has just said.
-      const onScreen = lanes().flatMap((lane) => lane.playing ?? []);
+      // A flow that starts now is drawn with what the app has just said.
       start();
-      // A step on a control named after the user is looked for again, under
-      // the name the app has now given.
-      if (!sameNames(before, namesOf(next))) for (const playing of onScreen) playing.again();
+      lookAgain();
     },
     stop() {
       stopped = true;
+      onPage.stop();
       unwatch?.();
       unwatch = undefined;
       for (const lane of lanes()) {

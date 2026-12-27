@@ -19,11 +19,11 @@ describe("Flow", () => {
   });
 
   it("accepts every version up to the newest this schema describes, and no newer one", () => {
-    expect(schemaVersion).toBe(3);
-    for (const version of [1, 2, 3]) {
+    expect(schemaVersion).toBe(4);
+    for (const version of [1, 2, 3, 4]) {
       expect(Flow.safeParse({ ...minimalFlow, schemaVersion: version }).success).toBe(true);
     }
-    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 4 }).success).toBe(false);
+    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 5 }).success).toBe(false);
   });
 
   it.each([0, -1, 1.5, "1", null])(
@@ -173,6 +173,49 @@ describe("a flow's own look", () => {
       shadow: "none",
     };
     expect(Flow.parse({ ...minimalFlow, theme: more })).toEqual({ ...minimalFlow, theme });
+  });
+});
+
+describe("the attributes a flow reads from what the screen shows", () => {
+  // A sidebar's plan label, as capture leaves it for reading: no name, no
+  // text and no route.
+  const label = { signals: { role: "paragraph", classTokens: ["plan"] } };
+  const reading = (shownAttributes: unknown) => ({ ...minimalFlow, shownAttributes });
+
+  it("are kept as given, with the element as each platform captured it", () => {
+    const shownAttributes = [
+      { attribute: "plan", target: label },
+      {
+        attribute: "workspace",
+        target: { signals: { role: "heading" } },
+        alternates: [{ platform: "ios", signals: { role: "header" } }],
+      },
+    ];
+    expect(Flow.parse(reading(shownAttributes)).shownAttributes).toEqual(shownAttributes);
+  });
+
+  it("are left out of a flow that reads none", () => {
+    expect("shownAttributes" in Flow.parse(minimalFlow)).toBe(false);
+  });
+
+  it.each([
+    ["no attributes at all, which is a flow that reads none and says so by leaving them out", []],
+    ["an attribute with no name", [{ attribute: "", target: label }]],
+    ["an attribute with no element to read it from", [{ attribute: "plan" }]],
+    ["an element with no attribute to read it as", [{ target: label }]],
+    ["an element that is no fingerprint", [{ attribute: "plan", target: "p.plan" }]],
+    [
+      "no other platform's capture, said as an empty list",
+      [{ attribute: "plan", target: label, alternates: [] }],
+    ],
+    ["a single attribute in place of the list", { attribute: "plan", target: label }],
+  ])("rejects %s", (_, shownAttributes) => {
+    expect(Flow.safeParse(reading(shownAttributes)).success).toBe(false);
+  });
+
+  it("drops what it doesn't know of an attribute, such as a value written into the flow", () => {
+    const flow = Flow.parse(reading([{ attribute: "plan", target: label, value: "Studio plan" }]));
+    expect(flow.shownAttributes).toEqual([{ attribute: "plan", target: label }]);
   });
 });
 

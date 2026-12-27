@@ -11,6 +11,7 @@ import {
   nextFrame,
   renderReact,
   settled,
+  slowNextWalk,
   the,
   timeLooks,
   toolbar,
@@ -520,6 +521,80 @@ describe("cost", () => {
     expect(spent).toBeLessThan(1.1 * (100 + 0.1 * elapsed + Math.max(...times)));
     expect(changes).toEqual([]);
   });
+});
+
+describe("the share of the main thread a caller asks for", () => {
+  // A flow reads its user's plan from the page (`shownAttributes`): the
+  // snippet looks for the label on every page, all day, for every user who
+  // hasn't ended the flow, in its segment or not, and nobody waits for it. It
+  // asks for a hundredth of the main thread where a step takes a tenth.
+  //
+  // Each test makes one look slow, as a long page is on a slow phone, changes
+  // the page again, and sees when the next look comes. A slower machine makes
+  // the slow look slower still, and the wait after it longer, so "not yet" is
+  // never a matter of the machine's speed.
+  const lookAgainAfter = async (slow: number, share: number | undefined) => {
+    const container = await mount(`<main><ul></ul></main>`);
+    const feed = the("ul", container);
+    const { anchoring } = watch(mergeCustomers, {
+      wait: Infinity,
+      ...(share === undefined ? {} : { share }),
+    });
+    expect(anchoring.outcome.status).toBe("abstained");
+    const walks = countWalks();
+    slowNextWalk(slow);
+    feed.append(document.createElement("li"));
+    await settled();
+    expect(walks()).toBe(1);
+    feed.append(document.createElement("li"));
+    return walks;
+  };
+
+  it(
+    "is a hundredth, with a hundredth's savings: a look of 30 ms isn't followed by another within a second",
+    { timeout: 40_000 },
+    async () => {
+      // 10 ms saved up, so the look overdraws by at least 20 ms, which a
+      // hundredth repays in 2 seconds.
+      const walks = await lookAgainAfter(30, 0.01);
+
+      await new Promise((done) => setTimeout(done, 1000));
+      await settled();
+      expect(walks()).toBe(1);
+
+      // It is still due, and comes once the budget has recovered.
+      await expect.poll(walks, { timeout: 30_000, interval: 250 }).toBe(2);
+    },
+  );
+
+  it("is a tenth, with a tenth's savings, for a caller that asks for none: a look of 30 ms is followed by another at once", async () => {
+    // 100 ms saved up, which a look of 30 ms doesn't use up.
+    const walks = await lookAgainAfter(30, undefined);
+
+    await settled();
+    expect(walks()).toBe(2);
+  });
+
+  it.for([
+    { share: undefined, as: "none" },
+    { share: 0, as: "none of it, which would never look again" },
+    { share: -0.5, as: "less than none" },
+    { share: 1.5, as: "more than all of it" },
+    { share: Number.NaN, as: "no number" },
+  ])(
+    "is a tenth for a caller that asks for $as: a look of 130 ms is followed by another after a wait, within seconds",
+    { timeout: 20_000 },
+    async ({ share }) => {
+      // 100 ms saved up, so the look overdraws by at least 30 ms, which a
+      // tenth repays in 300 ms. A hundredth would take 12 seconds, and a
+      // share above the whole main thread would have nothing to repay.
+      const walks = await lookAgainAfter(130, share);
+
+      await settled();
+      expect(walks()).toBe(1);
+      await expect.poll(walks, { timeout: 8000, interval: 50 }).toBe(2);
+    },
+  );
 });
 
 // Chromium only, since it throttles the CPU: test/browsers.ts has why.

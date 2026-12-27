@@ -14,7 +14,11 @@ export type User = Readonly<Record<string, string | number | boolean>>;
 export interface Audience {
   /** Whether the page is on a route the pattern matches (pageOnRoute in engine-web). */
   readonly onRoute: (pattern: string) => boolean;
-  /** The user's attributes, or undefined while the app hasn't said who the user is. */
+  /**
+   * The user's attributes as the flow knows them: what the app said, and
+   * what the flow reads from the page (shown.ts). Undefined while the app
+   * hasn't said who the user is, for a flow that reads none.
+   */
   readonly user: User | undefined;
   /** The flows this user has completed, by id. */
   readonly completed: readonly string[];
@@ -33,9 +37,10 @@ export interface FailedRule {
   readonly rule: TargetingRule;
   /**
    * Set on a user attribute rule whose attribute the app never passed, or
-   * while it hasn't said who the user is. Such a rule fails whatever its
-   * operator, so this tells "the app doesn't pass `plan`" from "this user's
-   * plan is another".
+   * while it hasn't said who the user is, and on one whose attribute the
+   * flow reads from the page (`shownAttributes`) where the page doesn't
+   * show it. Such a rule fails whatever its operator, so this tells "the
+   * app doesn't pass `plan`" from "this user's plan is another".
    */
   readonly missing?: true;
 }

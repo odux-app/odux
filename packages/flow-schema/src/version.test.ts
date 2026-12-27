@@ -65,6 +65,23 @@ describe("the version a flow needs", () => {
     expect(versionNeededBy(tuned)).toBe(1);
   });
 
+  it("is 4 for a flow that reads an attribute of its user from the screen, whatever else it holds", () => {
+    // The plan's name in a sidebar. An older client would hold the flow's
+    // rule against what the app passes as `plan`, and that is another word.
+    const shownAttributes = [{ attribute: "plan", target: { signals: { role: "paragraph" } } }];
+    expect(versionNeededBy({ targeting: [], shownAttributes, steps: [modal] })).toBe(4);
+    const rule: TargetingRule = {
+      type: "user_attribute",
+      attribute: "plan",
+      operator: "not_equals",
+      value: "Enterprise plan",
+    };
+    expect(versionNeededBy({ targeting: [rule], shownAttributes, steps: [modal] })).toBe(4);
+    expect(
+      versionNeededBy({ targeting: [], plays: "alongside", shownAttributes, steps: [banner] }),
+    ).toBe(4);
+  });
+
   it("is the highest of what its parts need", () => {
     const rule: TargetingRule = { type: "flow_dismissal", flowId: "flow_welcome", dismissed: true };
     expect(versionNeededBy({ targeting: [rule], steps: [modal, banner] })).toBe(3);

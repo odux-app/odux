@@ -34,17 +34,24 @@ const advance = Advance.optional().describe("Omit for `button`.");
  * captured on, and on each other platform the guide plays on. One guide then
  * plays on the web and in the mobile apps, with its words, its order and its
  * rules written once, and only the element of each step captured again.
+ *
+ * It holds that element once more for each version of a platform's capture
+ * rules that a client still in use reads: a snippet a customer pinned, an
+ * engine bundled from npm and an app in a store keep the engine they were
+ * built with. Which of them a client plays is one rule, stated on
+ * `captureVersion` in fingerprint.ts and built as `fingerprintFor` in
+ * engine-core.
  */
 const pointing = {
   target: Fingerprint.describe(
-    "The step's element, as one platform's capture recorded it. A client plays the step by this fingerprint where it was made on the client's own platform (`platform`), and otherwise by the first of `alternates` that was.",
+    "The step's element, as one version of one platform's capture recorded it. A client plays the step by the fingerprint made for it, of this one and of `alternates`: one made on its own platform (`platform`), and of those the one its engine's version of the capture rules picks (`captureVersion`). Which of them is written here says nothing: the API puts each client's own here as it sends the flow.",
   ),
   alternates: z
     .array(Fingerprint)
     .min(1)
     .optional()
     .describe(
-      "The same element as captured on other platforms, so that one guide plays on each of them. A client plays the step by the first fingerprint made on its own platform, of `target` and then of these in order, and leaves the others alone. A step that has none made on the client's platform isn't shown there: the guide goes from the step before it to the step after it. A flow whose steps with an element all have none isn't played there at all, since its modals and banners alone would be a guide with its body missing. Omit for a step captured on one platform.",
+      "The same element as captured on other platforms, so that one guide plays on each of them, and by other versions of a platform's capture rules, so that it plays on each engine still in use. A client plays the step by the one fingerprint made for it, of `target` and of these, and leaves the others alone: one made on its own platform, and of those the one its engine's version of the capture rules picks (`captureVersion`). A step that has none made on the client's platform isn't shown there: the guide goes from the step before it to the step after it. A flow whose steps with an element all have none isn't played there at all, since its modals and banners alone would be a guide with its body missing. Omit for a step captured once.",
     ),
 };
 

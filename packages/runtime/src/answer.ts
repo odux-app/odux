@@ -3,6 +3,9 @@
 // the renderer or the check of what a runtime can play (refuse.ts): the
 // loader asks with it, and loads the rest only where the answer holds a
 // flow.
+// One number of the engine's is read here, and none of its code: the
+// version of the capture rules it reads, which the API is told.
+import { captureVersion } from "@odux/engine-web";
 import { schemaVersion } from "@odux/flow-schema/values";
 import { browserStoreOf } from "./ended.ts";
 
@@ -139,7 +142,10 @@ const givenUpAfter = (ms: number): AbortSignal | null =>
  *
  * The request is a plain GET with the key and the highest `schemaVersion`
  * this runtime understands in its address, so the API sends only flows it
- * can play, and the engine's version where the caller gives it. No cookie
+ * can play. It says the version of the capture rules this engine reads
+ * (`capture`), so the API puts first, of the fingerprints a step holds, the
+ * one made for this engine (platform.ts), and the engine's version where
+ * the caller gives it. No cookie
  * goes with it, and the browser's own cache neither answers it nor keeps
  * its answer: a proxy that drops the API's `no-store` would otherwise let a
  * taken-down flow play on.
@@ -197,6 +203,7 @@ async function ask(
   try {
     const response = await view.fetch(
       `${api}/v1/flows?key=${encodeURIComponent(key)}&schema=${String(schemaVersion)}` +
+        `&capture=${String(captureVersion)}` +
         (engine === undefined ? "" : `&engine=${encodeURIComponent(engine)}`) +
         // Whatever is kept as the name is sent as text, and only the API's own name comes back as it.
         (had.version ? `&have=${encodeURIComponent(had.version as string)}` : ""),

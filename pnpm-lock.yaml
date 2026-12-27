@@ -334,6 +334,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@odux/engine-core':
+        specifier: workspace:*
+        version: link:../../packages/engine-core
       '@odux/flow-schema':
         specifier: workspace:*
         version: link:../../packages/flow-schema

@@ -1,26 +1,16 @@
+import { captureVersion, fingerprintFor } from "@odux/engine-web";
 import type { Fingerprint, Flow, Platform, Step } from "@odux/flow-schema";
 
-// One guide plays on the web and in the mobile apps. Its words, its order
-// and its rules are written once, and a step with an element holds that
-// element as each platform's capture recorded it: its `target`, and its
-// `alternates` beside it (step.ts in flow-schema). This runtime plays the
-// web's and leaves the rest alone.
+// One guide plays on the web and in the mobile apps, and on engines of more
+// than one version. Its words, its order and its rules are written once,
+// and a step with an element holds that element as each platform's capture
+// recorded it, and as each version of that capture did where clients of
+// more than one are in use: its `target`, and its `alternates` beside it
+// (step.ts in flow-schema). This runtime plays the web's, by the one made
+// for its own engine, and leaves the rest alone.
 
 /** The platform this runtime plays on. */
 export const platform: Platform = "web";
-
-/**
- * Whether a fingerprint was made on the web. One that names no platform
- * was, as every fingerprint captured before platforms were named. One that
- * names any other is another platform's, a platform this runtime has never
- * heard of included. It describes another app's screen, and a button named
- * Save is on both, so looking for it here could point at the wrong element.
- */
-function madeHere(fingerprint: unknown): fingerprint is Fingerprint {
-  if (typeof fingerprint !== "object" || fingerprint === null) return false;
-  const made: unknown = (fingerprint as { readonly platform?: unknown }).platform;
-  return made === undefined || made === platform;
-}
 
 /** The fingerprint a step is played by, and where the step holds it: `target`, or `alternates[1]`. */
 export interface Own {
@@ -29,9 +19,22 @@ export interface Own {
 }
 
 /**
- * The fingerprint this runtime plays a step by: the first made on the web,
- * of the step's `target` and then of its `alternates` in order. Undefined
- * for a step captured only on other platforms.
+ * The fingerprint this runtime plays a step by, of the step's `target` and
+ * its `alternates`: one made on the web, and of those the one made for
+ * this engine's version of the capture rules, as the engine's own rule
+ * picks it (fingerprintFor in engine-core). Undefined for a step captured
+ * only on other platforms.
+ *
+ * A fingerprint that names no platform was made on the web, as every one
+ * captured before platforms were named. One that names any other is
+ * another platform's, a platform this runtime has never heard of included.
+ * It describes another app's screen, and a button named Save is on both,
+ * so looking for it here could point at the wrong element.
+ *
+ * Wherever the flows came from, the pick is made here: the API puts each
+ * client's own first, and a flow a customer serves from a file of their
+ * own, or one the browser kept from an answer to an older engine, is in
+ * the order it was written.
  *
  * The step is read as it comes: what a flow holds was checked where it was
  * published, not here (refuse.ts).
@@ -40,12 +43,14 @@ export function ownTarget(step: {
   readonly target?: unknown;
   readonly alternates?: unknown;
 }): Own | undefined {
-  if (madeHere(step.target)) return { fingerprint: step.target, at: "target" };
   const others: readonly unknown[] = Array.isArray(step.alternates) ? step.alternates : [];
-  for (const [index, other] of others.entries()) {
-    if (madeHere(other)) return { fingerprint: other, at: `alternates[${String(index)}]` };
-  }
-  return undefined;
+  const own = fingerprintFor([step.target, ...others], platform, captureVersion);
+  return (
+    own && {
+      fingerprint: own.fingerprint as Fingerprint,
+      at: own.index === 0 ? "target" : `alternates[${String(own.index - 1)}]`,
+    }
+  );
 }
 
 /**

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "flow_article_settings_for_two_engines",
+  "name": "Where an article's settings are, for the pinned snippet and the current one",
+  "targeting": [],
+  "steps": [
+    {
+      "type": "tooltip",
+      "id": "open-settings",
+      "body": "Set who can read this article.",
+      "target": {
+        "captureVersion": 30,
+        "signals": {
+          "role": "button",
+          "accessibleName": "Settings",
+          "containerChain": [
+            {
+              "role": "complementary"
+            }
+          ],
+          "routePattern": "/articles",
+          "row": {
+            "depth": 2,
+            "place": 1,
+            "content": "714d4bbc",
+            "parts": ["8af4053b", "6a596eaa"]
+          },
+          "recordedSelectors": {
+            "css": "sl-card.card-header.card-footer:nth-child(3) > div:nth-child(1) > sl-icon-button",
+            "positionalPath": "body > div:nth-child(1) > aside:nth-child(4) > sl-card:nth-child(3) > div:nth-child(1) > sl-icon-button:nth-child(1)",
+            "xpath": "/html/body/div/aside/sl-card[2]/div[1]/sl-icon-button"
+          }
+        },
+        "lookalikes": ["fcfeac32", "457e999b", "07f96a59", "137d19eb"],
+        "twins": 2,
+        "twinRows": ["79f4b8dc", "c388b3e7"],
+        "labelledIcon": "gear"
+      },
+      "alternates": [
+        {
+          "captureVersion": 29,
+          "signals": {
+            "containerChain": [
+              {
+                "role": "complementary"
+              }
+            ],
+            "routePattern": "/articles",
+            "row": {
+              "depth": 2,
+              "place": 1
+            },
+            "recordedSelectors": {
+              "css": "sl-card.card-header.card-footer:nth-child(3) > div:nth-child(1) > sl-icon-button",
+              "positionalPath": "body > div:nth-child(1) > aside:nth-child(4) > sl-card:nth-child(3) > div:nth-child(1) > sl-icon-button:nth-child(1)",
+              "xpath": "/html/body/div/aside/sl-card[2]/div[1]/sl-icon-button"
+            }
+          },
+          "lookalikes": ["fe2ad343", "56fe5093", "290bfd5f", "0f9254d1"],
+          "twins": 41
+        }
+      ]
+    }
+  ]
+}

@@ -96,7 +96,7 @@ export const Fingerprint = z
       .min(1)
       .optional()
       .describe(
-        "Which version of its platform's capture rules made this fingerprint. Each platform's capture numbers its own versions, since a fingerprint is compared only on the platform it was made on (`platform`), and bumps its version whenever it would capture the same element differently. A fingerprint made by older rules can then be compared by those rules, or its step flagged for the author to capture again, instead of silently matching nothing.",
+        "Which version of its platform's capture rules made this fingerprint. Each platform's capture numbers its own versions, since a fingerprint is compared only on the platform it was made on (`platform`), and bumps its version whenever it would capture the same element differently. A step holds one fingerprint for each version of the rules that a client still in use reads (`alternates`), and a client plays the one made for it: of those made on its platform, the one with the highest version that isn't above its own engine's, and where every one is above it, the one with the lowest. A client reads a fingerprint made by older rules than its own as those rules read the element, so a guide captured before an engine was updated plays after it as it did before, and its step is listed for the author to capture again. One with no version counts as older than every version.",
       ),
     signals: Signals,
     lookalikes: z

@@ -37,7 +37,8 @@ it.each(fixtures)("captures $name as its stored captures say", async ({ name }) 
   expect(
     now?.steps,
     `Capture's output for ${name} changed, and captureVersion is still ${version}. Bump it in ` +
-      `packages/engine-web/src/capture.ts, add a line saying what changed, and run ` +
+      `packages/engine-web/src/capture-version.ts, add a line saying what changed above ` +
+      `its export in capture.ts, and run ` +
       `\`${writeCommand}\` to write version ${version + 1}'s captures.`,
   ).toEqual(stored?.steps);
 });

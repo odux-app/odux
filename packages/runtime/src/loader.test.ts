@@ -1,3 +1,4 @@
+import { captureVersion } from "@odux/engine-web";
 import { schemaVersion } from "@odux/flow-schema/values";
 import { beforeEach, describe, expect, it, onTestFinished } from "vitest";
 import { apiThatAnswers, drop, list } from "../test/answers.ts";
@@ -59,7 +60,7 @@ describe("a page whose user has no flow", () => {
     expect(thrown).toEqual([]);
   });
 
-  it("asks with the install key, the highest schemaVersion the runtime plays and the engine's version, and sends no cookie", async () => {
+  it("asks with the install key, the highest schemaVersion the runtime plays, the version of the capture rules its engine reads and the engine's version, and sends no cookie", async () => {
     const api = await apiThatAnswers(list());
     const { page } = await appPage();
     page.document.cookie = "session=4f2a; path=/";
@@ -76,6 +77,7 @@ describe("a page whose user has no flow", () => {
     expect(Object.fromEntries(search)).toEqual({
       key,
       schema: String(schemaVersion),
+      capture: String(captureVersion),
       // A version as a package has it. That it is the engine's own is the build's test.
       engine: expect.stringMatching(/^\d+\.\d+\.\d+$/) as string,
     });
@@ -493,7 +495,7 @@ describe("the tag", () => {
     await load(page.window, tag, built);
 
     expect(asked).toEqual([
-      `https://flows.example/v1/flows?key=${key}&schema=${String(schemaVersion)}&engine=1.2.3`,
+      `https://flows.example/v1/flows?key=${key}&schema=${String(schemaVersion)}&capture=${String(captureVersion)}&engine=1.2.3`,
     ]);
     const runtime = runtimeTag(page);
     expect(runtime.src).toBe(`${location.origin}${snippetFolder}runtime.0123456789abcdef.js`);

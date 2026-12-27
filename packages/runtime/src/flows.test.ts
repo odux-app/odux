@@ -1,3 +1,4 @@
+import { captureVersion } from "@odux/engine-web";
 import { schemaVersion } from "@odux/flow-schema/values";
 import { beforeEach, describe, expect, it, onTestFinished } from "vitest";
 import {
@@ -65,14 +66,14 @@ describe("online on a first visit", () => {
     expect(await api.visit()).toEqual({ flows: [invoice, team], from: "api" });
   });
 
-  it("the API is asked once, with the install key and the highest schemaVersion this runtime understands", async () => {
+  it("the API is asked once, with the install key, the highest schemaVersion this runtime understands and the version of the capture rules its engine reads", async () => {
     const api = await apiThatAnswers(list(invoice));
 
     await api.visit("a key&with=its own/marks?");
 
     expect(await api.asked()).toEqual([
       {
-        search: `?key=a%20key%26with%3Dits%20own%2Fmarks%3F&schema=${String(schemaVersion)}`,
+        search: `?key=a%20key%26with%3Dits%20own%2Fmarks%3F&schema=${String(schemaVersion)}&capture=${String(captureVersion)}`,
         cookie: null,
       },
     ]);
@@ -611,7 +612,7 @@ describe("the name the API gives a list of flows", () => {
     });
   });
 
-  it("is said with the next request, after the key and the schema", async () => {
+  it("is said with the next request, after the key and the versions", async () => {
     const store = holding();
     const api = await apiThatAnswers(listWith({ version: "5f2a9c1e0b7d4a63" }, invoice));
 
@@ -619,8 +620,8 @@ describe("the name the API gives a list of flows", () => {
     await api.visit(key, { store });
 
     expect((await api.asked()).map(({ search }) => search)).toEqual([
-      `?key=${key}&schema=${String(schemaVersion)}`,
-      `?key=${key}&schema=${String(schemaVersion)}&have=5f2a9c1e0b7d4a63`,
+      `?key=${key}&schema=${String(schemaVersion)}&capture=${String(captureVersion)}`,
+      `?key=${key}&schema=${String(schemaVersion)}&capture=${String(captureVersion)}&have=5f2a9c1e0b7d4a63`,
     ]);
   });
 

@@ -448,6 +448,52 @@ describe("Step", () => {
     });
   });
 
+  // One guide on engines of more than one version: a step's element as each
+  // version of a platform's capture rules recorded it, for a snippet a
+  // customer pinned and for the current one.
+  describe("an element captured by more than one version of a platform's rules", () => {
+    const by = (captureVersion: number, platform?: string) => ({
+      ...(platform === undefined ? {} : { platform }),
+      captureVersion,
+      signals: { role: "button", accessibleName: "Settings" },
+    });
+
+    it("is held beside the first one, in any order of versions", () => {
+      const newerFirst = {
+        type: "tooltip",
+        id: "s",
+        body: "Hi",
+        target: by(31),
+        alternates: [by(30)],
+      };
+      const olderFirst = { ...newerFirst, target: by(30), alternates: [by(31), by(29)] };
+      expect(Step.parse(newerFirst)).toEqual(newerFirst);
+      expect(Step.parse(olderFirst)).toEqual(olderFirst);
+    });
+
+    it("is held for each platform's versions beside the other platforms'", () => {
+      const step = {
+        type: "beacon",
+        id: "s",
+        body: "Hi",
+        target: by(30),
+        alternates: [by(2, "ios"), by(31), by(1, "ios"), by(4, "android")],
+      };
+      expect(Step.parse(step)).toEqual(step);
+    });
+
+    it("needs no newer schemaVersion: the flow is one a version 1 client is sent", () => {
+      const flow = {
+        schemaVersion: 1,
+        id: "f",
+        name: "Settings",
+        targeting: [],
+        steps: [{ type: "tooltip", id: "s", body: "Hi", target: by(30), alternates: [by(29)] }],
+      };
+      expect(Flow.parse(flow)).toEqual(flow);
+    });
+  });
+
   it("rejects a step with nothing to say", () => {
     expect(Step.safeParse({ type: "modal", id: "m", body: "" }).success).toBe(false);
   });

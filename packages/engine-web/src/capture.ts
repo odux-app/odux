@@ -19,6 +19,7 @@ import { localeOf } from "./locale.ts";
 import { readRecordedSelectors, throughWrapper } from "./recorded-selectors.ts";
 import { stepRouteFor } from "./route.ts";
 import { linkTarget, otherRowKeys, readRow, readRowAt } from "./row.ts";
+import { captureVersion } from "./capture-version.ts";
 import { iconOf, readSignals } from "./signals.ts";
 
 /**
@@ -36,6 +37,17 @@ import { iconOf, readSignals } from "./signals.ts";
  *
  * The capture-version check in apps/benchmark (src/captures.test.ts) fails
  * when capture's output for its pages changes and this doesn't.
+ *
+ * A fingerprint made by an older version is read by the rules that made it
+ * (decided 27 Dec 2026). So a change to how an element on the page is read,
+ * readSignals included, is written behind the fingerprint's captureVersion,
+ * and the reading it replaces stays for as long as a published flow holds a
+ * fingerprint of that version: a guide then plays after an engine update as
+ * it did before it. Read by the newer rules instead, a guide that worked
+ * breaks: version 29's fingerprints of Shoelace's article editor, read by
+ * version 30's rules, lose 38 looks under the benchmark's changes, 10 of
+ * them shown on another card's button with no flag. Nothing is kept for
+ * versions 29 and below, which no published flow holds.
  *
  * Add a line below for each version:
  * 1. The first stamped: every signal in flow-schema's Signals, the recorded
@@ -252,8 +264,11 @@ import { iconOf, readSignals } from "./signals.ts";
  *    the step is removed, the component that slides into its place is
  *    followed to, flagged, where a step captured now shows nothing. Such a
  *    step has to be captured again.
+ *
+ * The number itself is in capture-version.ts, which the snippet reads
+ * without loading capture.
  */
-export const captureVersion = 30;
+export { captureVersion };
 
 /** What capture is told beside the element. */
 export interface CaptureOptions {

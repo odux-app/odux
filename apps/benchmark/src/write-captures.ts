@@ -24,8 +24,9 @@ if (refused.length > 0) {
   console.error(
     `Capture's output changed for pages that didn't, so their captures stay as they are:\n` +
       refused.map((file) => `  ${file}\n`).join("") +
-      `Bump captureVersion in packages/engine-web/src/capture.ts, add a line saying what ` +
-      `changed, and run this again to write version ${version + 1}'s captures.`,
+      `Bump captureVersion in packages/engine-web/src/capture-version.ts, add a line saying ` +
+      `what changed above its export in capture.ts, and run this again to write version ` +
+      `${version + 1}'s captures.`,
   );
   process.exitCode = 1;
 } else {

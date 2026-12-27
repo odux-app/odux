@@ -1,7 +1,7 @@
 // The capture-version check: what capture made of every step on every page,
 // stored once per version of the capture rules, so a change to capture's
-// output that leaves captureVersion (packages/engine-web/src/capture.ts) as
-// it was fails a test (captures.test.ts).
+// output that leaves captureVersion (packages/engine-web/src/capture-version.ts)
+// as it was fails a test (captures.test.ts).
 //
 // Each version has a folder in captures/, with one file per page. A file is
 // written by `pnpm --filter @odux/benchmark captures` (write-captures.ts),

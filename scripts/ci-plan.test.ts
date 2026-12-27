@@ -189,7 +189,16 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     change: "engine-core",
     files: ["packages/engine-core/src/resolve.ts"],
     expect: {
-      runs: checksOf("engine-core", "engine-web", "runtime", "benchmark", "demo"),
+      runs: checksOf(
+        "engine-core",
+        "engine-web",
+        "runtime",
+        "benchmark",
+        "demo",
+        // The API puts first, of the fingerprints a step holds, the one made
+        // for the client that asks, by engine-core's own rule.
+        "api",
+      ),
       ...engine,
     },
   },
@@ -223,7 +232,7 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     change: "engine-core's fixtures, which the benchmark's tests read",
     files: ["packages/engine-core/fixtures/tokens/angular.json"],
     expect: {
-      runs: checksOf("engine-core", "engine-web", "runtime", "benchmark", "demo"),
+      runs: checksOf("engine-core", "engine-web", "runtime", "benchmark", "demo", "api"),
       ...engine,
     },
   },

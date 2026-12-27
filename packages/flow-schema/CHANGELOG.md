@@ -1,5 +1,15 @@
 # @odux/flow-schema
 
+## 0.15.0
+
+### Minor Changes
+
+- One guide plays on engines of more than one version. A snippet a customer pinned, an engine bundled from npm and an app in a store keep the engine they were built with, so a step can hold its element once for each version of a platform's capture rules still in use, beside the other platforms', in `target` and `alternates`:
+  
+  - **`fingerprintFor(fingerprints, platform, captureVersion)`** in `@odux/engine-core`, also exported by `@odux/engine-web`, picks the one a client plays a step by: of those made on the client's platform, the one with the highest `captureVersion` that isn't above the client's own, and where every one is above it, the lowest. It returns the fingerprint and its place in the list, or `undefined` where none was made on the platform.
+  - **`captureVersion`** from `@odux/engine-web` is the version to pass it: `fingerprintFor([step.target, ...(step.alternates ?? [])], "web", captureVersion)?.fingerprint` is the fingerprint to hand `anchor`.
+  - **The schema's descriptions state the rule** on `Fingerprint.captureVersion`, `target` and `alternates`, in place of "the first fingerprint made on its own platform". No field is added and no `schemaVersion` is raised. A client that reads the first made on its platform plays what it played before on every step that holds one fingerprint a platform.
+
 ## 0.14.0
 
 ### Minor Changes

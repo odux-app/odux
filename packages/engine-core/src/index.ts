@@ -1,5 +1,6 @@
 export * from "./candidate.ts";
 export * from "./entropy.ts";
+export { fingerprintFor, type Held } from "./fingerprint-for.ts";
 export { fnv1a } from "./hash.ts";
 export { identifiedLook, rememberedLookalikes, signature } from "./lookalikes.ts";
 export * from "./outcome.ts";

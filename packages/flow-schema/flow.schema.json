@@ -598,7 +598,7 @@
           "$ref": "#/$defs/Platform"
         },
         "captureVersion": {
-          "description": "Which version of its platform's capture rules made this fingerprint. Each platform's capture numbers its own versions, since a fingerprint is compared only on the platform it was made on (`platform`), and bumps its version whenever it would capture the same element differently. A fingerprint made by older rules can then be compared by those rules, or its step flagged for the author to capture again, instead of silently matching nothing.",
+          "description": "Which version of its platform's capture rules made this fingerprint. Each platform's capture numbers its own versions, since a fingerprint is compared only on the platform it was made on (`platform`), and bumps its version whenever it would capture the same element differently. A step holds one fingerprint for each version of the rules that a client still in use reads (`alternates`), and a client plays the one made for it: of those made on its platform, the one with the highest version that isn't above its own engine's, and where every one is above it, the one with the lowest. A client reads a fingerprint made by older rules than its own as those rules read the element, so a guide captured before an engine was updated plays after it as it did before, and its step is listed for the author to capture again. One with no version counts as older than every version.",
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -873,11 +873,11 @@
           "minLength": 1
         },
         "target": {
-          "description": "The step's element, as one platform's capture recorded it. A client plays the step by this fingerprint where it was made on the client's own platform (`platform`), and otherwise by the first of `alternates` that was.",
+          "description": "The step's element, as one version of one platform's capture recorded it. A client plays the step by the fingerprint made for it, of this one and of `alternates`: one made on its own platform (`platform`), and of those the one its engine's version of the capture rules picks (`captureVersion`). Which of them is written here says nothing: the API puts each client's own here as it sends the flow.",
           "$ref": "#/$defs/Fingerprint"
         },
         "alternates": {
-          "description": "The same element as captured on other platforms, so that one guide plays on each of them. A client plays the step by the first fingerprint made on its own platform, of `target` and then of these in order, and leaves the others alone. A step that has none made on the client's platform isn't shown there: the guide goes from the step before it to the step after it. A flow whose steps with an element all have none isn't played there at all, since its modals and banners alone would be a guide with its body missing. Omit for a step captured on one platform.",
+          "description": "The same element as captured on other platforms, so that one guide plays on each of them, and by other versions of a platform's capture rules, so that it plays on each engine still in use. A client plays the step by the one fingerprint made for it, of `target` and of these, and leaves the others alone: one made on its own platform, and of those the one its engine's version of the capture rules picks (`captureVersion`). A step that has none made on the client's platform isn't shown there: the guide goes from the step before it to the step after it. A flow whose steps with an element all have none isn't played there at all, since its modals and banners alone would be a guide with its body missing. Omit for a step captured once.",
           "minItems": 1,
           "type": "array",
           "items": {
@@ -965,11 +965,11 @@
           "minLength": 1
         },
         "target": {
-          "description": "The step's element, as one platform's capture recorded it. A client plays the step by this fingerprint where it was made on the client's own platform (`platform`), and otherwise by the first of `alternates` that was.",
+          "description": "The step's element, as one version of one platform's capture recorded it. A client plays the step by the fingerprint made for it, of this one and of `alternates`: one made on its own platform (`platform`), and of those the one its engine's version of the capture rules picks (`captureVersion`). Which of them is written here says nothing: the API puts each client's own here as it sends the flow.",
           "$ref": "#/$defs/Fingerprint"
         },
         "alternates": {
-          "description": "The same element as captured on other platforms, so that one guide plays on each of them. A client plays the step by the first fingerprint made on its own platform, of `target` and then of these in order, and leaves the others alone. A step that has none made on the client's platform isn't shown there: the guide goes from the step before it to the step after it. A flow whose steps with an element all have none isn't played there at all, since its modals and banners alone would be a guide with its body missing. Omit for a step captured on one platform.",
+          "description": "The same element as captured on other platforms, so that one guide plays on each of them, and by other versions of a platform's capture rules, so that it plays on each engine still in use. A client plays the step by the one fingerprint made for it, of `target` and of these, and leaves the others alone: one made on its own platform, and of those the one its engine's version of the capture rules picks (`captureVersion`). A step that has none made on the client's platform isn't shown there: the guide goes from the step before it to the step after it. A flow whose steps with an element all have none isn't played there at all, since its modals and banners alone would be a guide with its body missing. Omit for a step captured once.",
           "minItems": 1,
           "type": "array",
           "items": {

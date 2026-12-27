@@ -64,6 +64,13 @@ function from(moment: number) {
   return { now: () => moment + (performance.now() - began) };
 }
 
+/**
+ * How long a test waits for a date to come. One 150 ms off comes at once on
+ * a quiet machine, and a wait ends as soon as it has. On a busy one it can be
+ * seconds: in CI, a timer set 150 ms ahead once hadn't run two seconds later.
+ */
+const soon = { timeout: 10_000 };
+
 /** Long enough for a timer that was due to have run. */
 const aWhile = () => new Promise((resolve) => setTimeout(resolve, 400));
 
@@ -162,7 +169,7 @@ describe("a date that comes while the page is open", () => {
     expect(drawn(root)).toEqual([]);
     expect(player.heldBack).toMatchObject([{ flow: "launch", when: "before" }]);
 
-    await expect.poll(() => drawn(root), { timeout: 2000 }).toEqual(["modal"]);
+    await expect.poll(() => drawn(root), soon).toEqual(["modal"]);
 
     expect(player.at).toEqual({ flow: "launch", step: "launch-welcome" });
     expect(player.heldBack).toEqual([]);
@@ -174,10 +181,10 @@ describe("a date that comes while the page is open", () => {
     const { root, player } = playOn(page, [news([between(opens, opens + 300)])], from(opens - 150));
     expect(banners(root)).toEqual([]);
 
-    await expect.poll(() => banners(root), { timeout: 2000 }).toEqual(["Two months free."]);
+    await expect.poll(() => banners(root), soon).toEqual(["Two months free."]);
     expect(player.beside).toEqual([{ flow: "news", step: "news" }]);
 
-    await expect.poll(() => banners(root), { timeout: 2000 }).toEqual([]);
+    await expect.poll(() => banners(root), soon).toEqual([]);
     expect(player.beside).toEqual([]);
     expect(player.heldBack).toMatchObject([{ flow: "news", when: "after" }]);
   });
@@ -228,7 +235,7 @@ describe("a date that comes while the page is open", () => {
     const { root, player } = playOn(page, flows, from(opens - 150));
 
     await expect
-      .poll(() => player.at, { timeout: 2000 })
+      .poll(() => player.at, soon)
       .toEqual({
         flow: "first",
         step: "first-welcome",

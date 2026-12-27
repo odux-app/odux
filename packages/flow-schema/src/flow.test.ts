@@ -136,6 +136,13 @@ describe("a flow's own look", () => {
     { case: "square corners", theme: { corners: { small: 0, medium: 0, large: 0 } } },
     { case: "the roundest corners", theme: { corners: { large: 32 } } },
     { case: "a corner between two whole pixels", theme: { corners: { small: 2.5 } } },
+    {
+      case: "CSS of the author's own",
+      theme: { css: ".tooltip { box-shadow: 0 8px 24px #0f172a59; }\n.title { margin: 0 0 4px; }" },
+    },
+    // Whether CSS can be read is the client's to say, rule by rule.
+    { case: "CSS with a mistake in it", theme: { css: ".tooltip { box-shadow: }" } },
+    { case: "CSS of 20,000 characters", theme: { css: "a{}".repeat(6666) + "\n\n" } },
   ])("accepts a theme that gives $case", ({ theme: part }) => {
     expect(Flow.parse({ ...minimalFlow, theme: part })).toEqual({ ...minimalFlow, theme: part });
   });
@@ -160,6 +167,8 @@ describe("a flow's own look", () => {
     { case: "a corner rounder than 32", theme: { corners: { large: 33 } } },
     { case: "a corner with its unit", theme: { corners: { medium: "4px" } } },
     { case: "colours that are a list", theme: { colors: ["#16a34a"] } },
+    { case: "CSS of 20,001 characters", theme: { css: "a{}".repeat(6667) } },
+    { case: "CSS as a list of rules", theme: { css: [".tooltip { color: red }"] } },
     { case: "a theme that is a name", theme: "dark" },
   ])("rejects $case", ({ theme: bad }) => {
     expect(Flow.safeParse({ ...minimalFlow, theme: bad }).success).toBe(false);

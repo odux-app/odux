@@ -6,7 +6,7 @@ import { closeButton, nextButton, type Controls } from "./controls.ts";
 import type { Host } from "./host.ts";
 import { edge, place, type Box, type Placed } from "./place.ts";
 import { adopt } from "./sheet.ts";
-import { dress, type Look } from "./theme.ts";
+import { dress } from "./theme.ts";
 import { tokens } from "./tokens.ts";
 
 /** A bubble in the host. */
@@ -115,7 +115,7 @@ let made = 0;
  * properties of its `style` object. The policy refuses a `style` attribute
  * in markup or set with `setAttribute`, and doesn't refuse this.
  *
- * Given a `look`, it is drawn in that in place of odux's own (theme.ts).
+ * Given a `theme`, it is drawn in that in place of odux's own (theme.ts).
  */
 export function bubble(
   host: Host,
@@ -123,7 +123,7 @@ export function bubble(
   words: { title?: string | undefined; body: string },
   placement?: Placement,
   controls: Controls = {},
-  look: Look = [],
+  theme?: unknown,
 ): Bubble {
   const page = host.element.ownerDocument;
   adopt(host.root, tokens);
@@ -132,7 +132,7 @@ export function bubble(
   const named = `odux-bubble-${String(made)}`;
   const element = page.createElement("div");
   element.className = `bubble ${kind}`;
-  dress(element, look);
+  dress(host.root, element, theme);
   const title = words.title === undefined ? undefined : part(page, "title", words.title);
   if (title) {
     title.id = `${named}-title`;

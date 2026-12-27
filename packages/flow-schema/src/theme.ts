@@ -63,9 +63,16 @@ export const Theme = z
         "The name of the font family a guide's words are set in, as the app names it: `Inter`. One name of letters, digits, spaces, dots, hyphens and underscores, never a list. A client loads no font: the name shows where the app has that font, and the client's own font shows everywhere else.",
       ),
     corners: ThemeCorners.optional(),
+    css: z
+      .string()
+      .max(20000)
+      .optional()
+      .describe(
+        "CSS of the author's own, for what the values beside it don't cover, on a client that draws with CSS: `.tooltip { box-shadow: 0 8px 24px #0f172a59 }`. At most 20,000 characters. It comes after the client's own styles, and it styles only what this flow draws. It loads nothing: a declaration that names a file to load, as one with `url()` does, is left out, and so is every at-rule but `@media` and `@supports`. What the client can't read of it is left out and the rest applies. A client that doesn't draw with CSS ignores it.",
+      ),
   })
   .describe(
-    "The look a flow's steps are drawn with, in place of the client's own: colours, a font and how round the corners are. A client takes each value only where it is usable, and draws the rest as its own. A client that doesn't know themes draws the flow in its own look, so a theme needs no newer `schemaVersion`.",
+    "The look a flow's steps are drawn with, in place of the client's own: colours, a font and how round the corners are, and CSS of the author's own for the rest. A client takes each value only where it is usable, and draws the rest as its own. A client that doesn't know themes draws the flow in its own look, so a theme needs no newer `schemaVersion`.",
   )
   .meta({ id: "Theme" });
 export type Theme = z.infer<typeof Theme>;

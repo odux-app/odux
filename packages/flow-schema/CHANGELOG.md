@@ -1,5 +1,11 @@
 # @odux/flow-schema
 
+## 0.16.0
+
+### Minor Changes
+
+- A flow's theme can carry CSS of the author's own, as `theme.css`: a string of at most 20,000 characters, for what the theme's colours, font and corners don't cover. A client that draws with CSS applies it under rules of its own, and one that doesn't ignores it. Flows without it are read as before.
+
 ## 0.15.0
 
 ### Minor Changes

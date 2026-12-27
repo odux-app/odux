@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "flow_csv_export_announcement_with_css",
+  "name": "Announcement: export to CSV, with a shadow and a width of the author's own",
+  "targeting": [],
+  "theme": {
+    "colors": {
+      "accent": "#16a34a",
+      "accentHover": "#15803d",
+      "onAccent": "#ffffff"
+    },
+    "css": ".modal > .sheet { width: 480px; box-shadow: 0 24px 48px #0f172a59; }\n.modal .title { letter-spacing: -0.01em; }\n@media (max-width: 520px) { .modal > .sheet { width: auto; } }\n"
+  },
+  "steps": [
+    {
+      "type": "modal",
+      "id": "announcement",
+      "title": "Export your invoices",
+      "body": "You can now download any list of invoices as a CSV file, from the Export button above it."
+    }
+  ]
+}

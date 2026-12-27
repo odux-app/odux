@@ -742,9 +742,14 @@
         },
         "corners": {
           "$ref": "#/$defs/ThemeCorners"
+        },
+        "css": {
+          "description": "CSS of the author's own, for what the values beside it don't cover, on a client that draws with CSS: `.tooltip { box-shadow: 0 8px 24px #0f172a59 }`. At most 20,000 characters. It comes after the client's own styles, and it styles only what this flow draws. It loads nothing: a declaration that names a file to load, as one with `url()` does, is left out, and so is every at-rule but `@media` and `@supports`. What the client can't read of it is left out and the rest applies. A client that doesn't draw with CSS ignores it.",
+          "type": "string",
+          "maxLength": 20000
         }
       },
-      "description": "The look a flow's steps are drawn with, in place of the client's own: colours, a font and how round the corners are. A client takes each value only where it is usable, and draws the rest as its own. A client that doesn't know themes draws the flow in its own look, so a theme needs no newer `schemaVersion`."
+      "description": "The look a flow's steps are drawn with, in place of the client's own: colours, a font and how round the corners are, and CSS of the author's own for the rest. A client takes each value only where it is usable, and draws the rest as its own. A client that doesn't know themes draws the flow in its own look, so a theme needs no newer `schemaVersion`."
     },
     "ThemeColors": {
       "type": "object",

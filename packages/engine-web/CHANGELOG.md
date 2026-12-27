@@ -1,5 +1,13 @@
 # @odux/engine-web
 
+## 0.16.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @odux/flow-schema@0.16.0
+  - @odux/engine-core@0.16.0
+
 ## 0.15.0
 
 ### Minor Changes

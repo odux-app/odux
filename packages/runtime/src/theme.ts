@@ -3,6 +3,7 @@
 // from the custom properties in tokens.ts, so a theme is those properties
 // given other values on what its flow draws, and nothing else.
 import type { Theme, ThemeColors, ThemeCorners } from "@odux/flow-schema";
+import { wear } from "./css.ts";
 import { fontStack } from "./tokens.ts";
 
 /** What anything odux draws takes, to be drawn in its flow's look. */
@@ -98,7 +99,9 @@ export function lookOf(theme: unknown): Look {
 }
 
 /**
- * Draws this element, and everything in it, in a theme's look.
+ * Draws this element of the root, and everything in it, in a theme's look:
+ * the values it sets, then the author's own CSS where it carries any
+ * (css.ts).
  *
  * The properties are set on the element itself, where they take the place of
  * the ones it inherits from the host. So two flows on the page at once, a
@@ -110,6 +113,9 @@ export function lookOf(theme: unknown): Look {
  * `style` object, which the policy doesn't refuse, as a bubble is moved
  * (bubble.ts).
  */
-export function dress(element: HTMLElement, look: Look): void {
-  for (const [property, value] of look) element.style.setProperty(property, value);
+export function dress(root: ShadowRoot, element: HTMLElement, theme: unknown): void {
+  for (const [property, value] of lookOf(theme)) element.style.setProperty(property, value);
+  if (typeof theme === "object" && theme !== null) {
+    wear(root, element, (theme as Readonly<Record<string, unknown>>).css);
+  }
 }

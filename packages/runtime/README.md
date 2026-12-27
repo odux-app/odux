@@ -215,6 +215,15 @@ A flow can carry a `theme`, and everything the player draws for it is drawn in t
 - **The font is a name, and odux loads none.** It shows where the page has that font, in front of odux's own stack.
 - **It needs no more of a Content Security Policy** than the rest: the values are set through each element's `style` object, which a policy without `unsafe-inline` doesn't refuse.
 
+A theme can also carry CSS of the author's own, as `css`, for what its values don't cover: `{ css: ".tooltip { box-shadow: 0 8px 24px #0f172a59; width: 300px }" }`.
+
+- **It selects by the classes the player draws with:** `.tooltip`, `.title`, `.body`, `.next`, `.close`, `.modal > .sheet`, `.banner`, `.beacon`, `.hint`.
+- **It comes after odux's own styles,** so between two rules as specific as each other the author's wins. `.modal > .sheet` beats odux's rule for the sheet, and `.sheet` alone doesn't.
+- **It styles only what its own flow draws.** Each rule is kept to that flow's elements, so a banner from another flow isn't restyled, and nothing on the page is, the host included.
+- **It loads nothing.** A declaration that names a file to load is left out, as one with `url()` or `image-set()` is, and so is every at-rule but `@media` and `@supports`: no `@import`, `@font-face` or `@keyframes`.
+- **What the browser can't read of it is left out,** and the rest applies. CSS that isn't a string, or is longer than 20,000 characters, is no CSS, and the flow plays.
+- **It needs no more of a Content Security Policy** either: it goes in as a stylesheet made in script, which a policy without `unsafe-inline` doesn't refuse.
+
 ## Refusing a flow
 
 `refusalOf(flow)` says what stops this runtime playing a flow, or `undefined` where nothing does.

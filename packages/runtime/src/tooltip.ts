@@ -5,7 +5,7 @@ import { bubble } from "./bubble.ts";
 import type { Controls } from "./controls.ts";
 import { boxOf, followStep, type StepOptions } from "./follow.ts";
 import type { Host } from "./host.ts";
-import { lookOf, type Themed } from "./theme.ts";
+import type { Themed } from "./theme.ts";
 
 /** A tooltip on the page. */
 export interface Tooltip {
@@ -55,7 +55,7 @@ export function showTooltip(host: Host, step: TooltipStep, options: TooltipOptio
   if (!view) return { remove: () => undefined };
 
   const { controls } = options;
-  const drawn = bubble(host, "tooltip", step, step.placement, controls, lookOf(options.theme));
+  const drawn = bubble(host, "tooltip", step, step.placement, controls, options.theme);
   if (controls) {
     const { title, body } = drawn.ids;
     drawn.element.setAttribute("role", "dialog");

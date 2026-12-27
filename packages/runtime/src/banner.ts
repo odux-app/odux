@@ -4,7 +4,7 @@ import type { BannerEdge, BannerStep } from "@odux/flow-schema";
 import { closeButton, nextButton, type Controls } from "./controls.ts";
 import type { Host } from "./host.ts";
 import { adopt } from "./sheet.ts";
-import { dress, lookOf, type Themed } from "./theme.ts";
+import { dress, type Themed } from "./theme.ts";
 import { tokens } from "./tokens.ts";
 
 /** A banner on the page. */
@@ -149,7 +149,7 @@ export function showBanner(host: Host, step: BannerStep, options: BannerOptions 
 
   const element = page.createElement("div");
   element.className = "banner";
-  dress(element, lookOf(options.theme));
+  dress(host.root, element, options.theme);
   element.setAttribute("role", "region");
   // Focusable from script, and no stop of its own for the Tab key.
   element.tabIndex = -1;

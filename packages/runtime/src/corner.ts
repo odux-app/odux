@@ -4,7 +4,7 @@
 import { edgeBox, leaveBox } from "./banner.ts";
 import type { Host } from "./host.ts";
 import { adopt } from "./sheet.ts";
-import { dress, lookOf, type Themed } from "./theme.ts";
+import { dress, type Themed } from "./theme.ts";
 import { tokens } from "./tokens.ts";
 
 /** How far the corner is from the window's edges, and a panel from its button. */
@@ -232,7 +232,6 @@ export function dock(host: Host, options: DockOptions): Docked {
   adopt(host.root, styles);
   made += 1;
   const named = `odux-${options.kind}-${String(made)}`;
-  const look = lookOf(options.theme);
 
   const launcher = page.createElement("button");
   launcher.type = "button";
@@ -240,7 +239,7 @@ export function dock(host: Host, options: DockOptions): Docked {
   places.set(launcher, options.order);
   launcher.setAttribute("aria-expanded", "false");
   launcher.setAttribute("aria-controls", named);
-  dress(launcher, look);
+  dress(host.root, launcher, options.theme);
   const name = page.createElement("span");
   name.className = "name";
   name.textContent = options.title;
@@ -250,7 +249,7 @@ export function dock(host: Host, options: DockOptions): Docked {
   panel.className = `panel ${options.kind}`;
   panel.id = named;
   panel.hidden = true;
-  dress(panel, look);
+  dress(host.root, panel, options.theme);
   const title = page.createElement("h2");
   title.className = "title";
   title.id = `${named}-title`;

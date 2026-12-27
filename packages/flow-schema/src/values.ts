@@ -9,8 +9,13 @@
 // by checking it against these constants instead of parsing it with Zod: the
 // API has already validated it on publish.
 
-/** The newest schemaVersion this package describes. A client refuses a flow that needs a newer one. */
-export const schemaVersion = 1;
+/**
+ * The newest schemaVersion this package describes. A client refuses a flow
+ * that needs a newer one. What each version added that an older client
+ * can't ignore:
+ * - 2: the `flow_dismissal` targeting rule.
+ */
+export const schemaVersion = 2;
 
 export const stepTypes = ["tooltip", "modal", "beacon"] as const;
 
@@ -25,7 +30,12 @@ export const placements = ["top", "right", "bottom", "left"] as const;
  */
 export const advanceConditions = ["button", "target_click"] as const;
 
-export const targetingRuleTypes = ["route", "user_attribute", "flow_completion"] as const;
+export const targetingRuleTypes = [
+  "route",
+  "user_attribute",
+  "flow_completion",
+  "flow_dismissal",
+] as const;
 
 export const attributeOperators = ["equals", "not_equals"] as const;
 

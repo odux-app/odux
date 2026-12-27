@@ -8,10 +8,10 @@ import { testPages } from "./test/pages.ts";
 // has, and what it relies on is the browser's own: Shadow DOM, the cascade
 // and the page's Content Security Policy, none of which a simulated DOM
 // has. So its tests run in real browsers: Chromium, WebKit and Firefox.
-// Three files run in Node. boundary.test.ts reads source files and runs the
-// TypeScript compiler, and the two refuse tests read the schema's fixtures
-// and test a check that touches no page.
-const inNode = ["src/boundary.test.ts", "src/refuse.test.ts", "src/refuse-later.test.ts"];
+// Two files run in Node. boundary.test.ts reads source files and runs the
+// TypeScript compiler, and refuse.test.ts reads the schema's fixtures and
+// tests a check that touches no page.
+const inNode = ["src/boundary.test.ts", "src/refuse.test.ts"];
 
 /**
  * A project that runs every browser test in one browser. The browsers run

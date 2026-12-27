@@ -2,17 +2,19 @@ import type { TargetingRule } from "@odux/flow-schema";
 import { describe, expect, it } from "vitest";
 import { failedRule, namesOf, type Audience, type User } from "./targeting.ts";
 
-// A flow's rules, held against a page, a user and what they have completed.
+// A flow's rules, held against a page, a user and the flows they have
+// completed or dismissed.
 // The player's own tests hold them against a real page (audience.test.ts).
 
 /** A user of an invoicing app, as the app passes them: on the Pro plan, with five seats, an admin. */
 const dana: User = { name: "Dana Whitfield", plan: "pro", seats: 5, admin: true };
 
-/** Someone on the invoices page who has completed the first guide. */
+/** Someone on the invoices page who has completed the first guide and closed the tour of reports. */
 const audience = (more: Partial<Audience> = {}): Audience => ({
   onRoute: (pattern) => pattern === "/invoices",
   user: dana,
   completed: ["first_invoice"],
+  dismissed: ["reports_tour"],
   ...more,
 });
 
@@ -26,6 +28,43 @@ describe("a flow with no rules", () => {
   it("is for everyone, everywhere: nothing fails, whoever the user is", () => {
     expect(failedRule([], audience())).toBeUndefined();
     expect(failedRule([], audience({ user: undefined, completed: [] }))).toBeUndefined();
+  });
+});
+
+describe("a flow dismissal rule", () => {
+  const dismissed: TargetingRule = {
+    type: "flow_dismissal",
+    flowId: "reports_tour",
+    dismissed: true,
+  };
+  const not: TargetingRule = { type: "flow_dismissal", flowId: "reports_tour", dismissed: false };
+
+  it("holds once the user has dismissed the other flow, where the rule asks for that", () => {
+    expect(failedRule([dismissed], audience())).toBeUndefined();
+    expect(failedRule([dismissed], audience({ dismissed: [] }))).toEqual({
+      index: 0,
+      rule: dismissed,
+    });
+  });
+
+  it("holds until they have, where the rule asks for that", () => {
+    expect(failedRule([not], audience({ dismissed: [] }))).toBeUndefined();
+    expect(failedRule([not], audience())).toEqual({ index: 0, rule: not });
+  });
+
+  it("reads what was dismissed and never what was completed: a completed flow was not dismissed", () => {
+    const completedOnly = audience({ completed: ["reports_tour"], dismissed: [] });
+    expect(failedRule([dismissed], completedOnly)).toEqual({ index: 0, rule: dismissed });
+    expect(failedRule([not], completedOnly)).toBeUndefined();
+  });
+
+  it("is read apart from a completion rule: a dismissed flow was not completed", () => {
+    const after: TargetingRule = {
+      type: "flow_completion",
+      flowId: "reports_tour",
+      completed: true,
+    };
+    expect(failedRule([after], audience())).toEqual({ index: 0, rule: after });
   });
 });
 

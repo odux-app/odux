@@ -1,5 +1,21 @@
 # @odux/flow-schema
 
+## 0.6.0
+
+### Minor Changes
+
+- `schemaVersion` is now 2. Version 2 adds one targeting rule, on whether the user dismissed another flow:
+  
+  - `{ type: "flow_dismissal", flowId, dismissed: true }` holds once the user has dismissed the other flow: ended it with a control that closes it, before its last step was done. With `dismissed: false` it holds until they have.
+  - A dismissed flow is not a completed one, so a `flow_completion` rule never reads it, and a `flow_dismissal` rule never reads a completed flow.
+  
+  What changes for code that uses the package:
+  
+  - **`Flow` accepts every `schemaVersion` from 1 to the newest,** where it accepted only 1. `Flow["schemaVersion"]` is now `number`, where it was the literal `1`, and the JSON Schema gives it as an integer with a minimum and a maximum, where it gave a constant.
+  - **Store a flow with the lowest version that has all it holds.** A client built with an older version refuses a flow at version 2, so a flow stored higher than it needs is kept from clients that could play it. `versionNeededBy(flow)` is a new export that gives that version.
+  - **`TargetingRule` has a new member.** `FlowDismissalRule` is a new export, the schema and its type, and `targetingRuleTypes` in `@odux/flow-schema/values` lists `"flow_dismissal"`. Code that goes by a rule's `type` has one more to handle.
+  - **The description of `Flow` says what ending a guide means to a client:** a guide its user has dismissed, or completed by moving on from its last step, doesn't start for them again.
+
 ## 0.5.0
 
 ### Patch Changes

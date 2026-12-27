@@ -11,7 +11,11 @@ export interface Place {
 export interface Kept {
   /** The step on screen, or undefined while no guide is playing. */
   readonly at?: Place | undefined;
-  /** The flows the user finished or ended, by id, which don't start again. */
+  /**
+   * The flows the user ended in this tab, by id, which don't start again in
+   * it. What keeps them from starting in every tab is kept apart (ended.ts):
+   * this holds where the browser keeps nothing there.
+   */
   readonly ended: readonly string[];
 }
 

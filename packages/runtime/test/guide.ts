@@ -172,7 +172,7 @@ export interface Playing {
 
 /**
  * Plays these flows on the page, with a store of its own for the user's
- * place and another for what they have completed. Stopped when the test
+ * place and another for the flows they have ended. Stopped when the test
  * ends.
  */
 export function playOn(page: Page, flows: readonly unknown[], options: PlayOptions = {}): Playing {
@@ -181,7 +181,7 @@ export function playOn(page: Page, flows: readonly unknown[], options: PlayOptio
   const player = play(host, flows, {
     store: memory(),
     // Never the browser's own, which every test of this run shares.
-    completed: memory(),
+    ended: memory(),
     ...options,
     onChange: (at) => {
       seen.push(at?.step);

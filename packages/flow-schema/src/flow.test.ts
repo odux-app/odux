@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Flow, Step, TargetingRule } from "./index.ts";
+import { schemaVersion } from "./values.ts";
 
 // A full modal, tooltip and beacon flow lives in fixtures/flow and is checked
 // by corpus.test.ts.
@@ -17,8 +18,24 @@ describe("Flow", () => {
     expect(Flow.safeParse(minimalFlow).success).toBe(true);
   });
 
-  it("rejects a newer schema version, so old clients refuse flows they can't interpret", () => {
-    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 2 }).success).toBe(false);
+  it("accepts every version up to the newest this schema describes, and no newer one", () => {
+    expect(schemaVersion).toBe(2);
+    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 1 }).success).toBe(true);
+    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 2 }).success).toBe(true);
+    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 3 }).success).toBe(false);
+  });
+
+  it.each([0, -1, 1.5, "1", null])(
+    "rejects %j for a version: it is a whole number from 1",
+    (version) => {
+      expect(Flow.safeParse({ ...minimalFlow, schemaVersion: version }).success).toBe(false);
+    },
+  );
+
+  it("rejects a flow that says no version", () => {
+    const unversioned: Partial<typeof minimalFlow> = { ...minimalFlow };
+    delete unversioned.schemaVersion;
+    expect(Flow.safeParse(unversioned).success).toBe(false);
   });
 
   it("rejects a flow with no steps", () => {
@@ -90,5 +107,26 @@ describe("TargetingRule", () => {
   it("rejects operators beyond basic equality", () => {
     const rule = { type: "user_attribute", attribute: "seats", operator: "greater_than", value: 5 };
     expect(TargetingRule.safeParse(rule).success).toBe(false);
+  });
+
+  it.each([true, false])(
+    "asks whether another flow was dismissed (%j), apart from whether it was completed",
+    (dismissed) => {
+      const rule = { type: "flow_dismissal", flowId: "flow_welcome", dismissed };
+      expect(TargetingRule.parse(rule)).toEqual(rule);
+      // Neither rule reads the other's answer.
+      expect(
+        TargetingRule.safeParse({ type: "flow_dismissal", flowId: "f", completed: true }).success,
+      ).toBe(false);
+      expect(
+        TargetingRule.safeParse({ type: "flow_completion", flowId: "f", dismissed }).success,
+      ).toBe(false);
+    },
+  );
+
+  it("rejects a rule on a dismissed flow that names no flow", () => {
+    expect(
+      TargetingRule.safeParse({ type: "flow_dismissal", flowId: "", dismissed: true }).success,
+    ).toBe(false);
   });
 });

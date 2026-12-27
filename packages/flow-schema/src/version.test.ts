@@ -1,0 +1,48 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { Flow, versionNeededBy, type TargetingRule } from "./index.ts";
+import { schemaVersion } from "./values.ts";
+
+// Which schemaVersion a flow is stored with: the lowest that has all it
+// holds, so that an installed client years old still gets every flow it can
+// play.
+
+const fixtures = new URL("../fixtures/flow/", import.meta.url);
+const stored = readdirSync(fixtures).map((file) => ({
+  file,
+  flow: Flow.parse(JSON.parse(readFileSync(new URL(file, fixtures), "utf8"))),
+}));
+
+const withRules = (targeting: TargetingRule[]) => ({ targeting });
+
+describe("the version a flow needs", () => {
+  it("is 1 for a flow with no rules, and for one with the rules every client knows", () => {
+    expect(versionNeededBy(withRules([]))).toBe(1);
+    expect(
+      versionNeededBy(
+        withRules([
+          { type: "route", pattern: "/invoices/*" },
+          { type: "user_attribute", attribute: "plan", operator: "equals", value: "trial" },
+          { type: "flow_completion", flowId: "flow_welcome", completed: true },
+        ]),
+      ),
+    ).toBe(1);
+  });
+
+  it.each([true, false])(
+    "is 2 for a flow with a rule on whether another flow was dismissed (%j), wherever the rule is",
+    (dismissed) => {
+      const rule: TargetingRule = { type: "flow_dismissal", flowId: "flow_welcome", dismissed };
+      expect(versionNeededBy(withRules([rule]))).toBe(2);
+      expect(versionNeededBy(withRules([{ type: "route", pattern: "/" }, rule]))).toBe(2);
+    },
+  );
+
+  it.each(stored)("is the one the fixture $file is stored with", ({ flow }) => {
+    expect(flow.schemaVersion).toBe(versionNeededBy(flow));
+  });
+
+  it("is the newest for some fixture: a version no flow needs was raised for nothing, or this hasn't been told what it added", () => {
+    expect(Math.max(...stored.map(({ flow }) => versionNeededBy(flow)))).toBe(schemaVersion);
+  });
+});

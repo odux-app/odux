@@ -28,7 +28,7 @@ for (const step of flow.steps) {
 
 - **`Flow`, `Step` and `Fingerprint`** are the schemas, and the types of the same names are what they parse to. A step is a tooltip, a modal or a beacon, and a tooltip or a beacon says how the guide moves on from it (`advance`): by its button, or by a click on its element.
 - **`@odux/flow-schema/values`** holds every enum value and literal a flow can contain, as plain constants. It imports nothing, so code that runs on an end user's page can check a value without loading Zod.
-- **Old clients never break on new flows.** A client ignores fields it doesn't know, so a new optional field is safe. Anything an old client can't safely ignore raises `schemaVersion`, and a client refuses a flow that needs a newer one than it knows.
+- **Old clients never break on new flows.** A client ignores fields it doesn't know, so a new optional field is safe. Anything an old client can't safely ignore raises `schemaVersion`, and a client refuses a flow that needs a newer one than it knows. A flow is stored with the lowest version that has all it holds, which `versionNeededBy(flow)` gives, so that a client years old still gets every flow it can play.
 
 The same types as a JSON Schema, for code that isn't TypeScript, are in [the repository](https://github.com/odux-app/odux/blob/master/packages/flow-schema/flow.schema.json).
 

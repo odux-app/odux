@@ -29,12 +29,13 @@ So far it holds the host, the player that starts the flow that is for this page 
 `play(host, flows)` plays the user's guide on the page: one flow, one step at a time, in the flow's order.
 
 - **A step moves on in the way the flow says,** and in no other. By its button, "Next", or "Done" on the last step. Or, where a tooltip or a beacon says `advance: "target_click"`, by a click on the step's own element, which the page still gets: the step that says "open your invoices" moves on when the user opens them, and has no button.
-- **Every step can be ended.** Each has a cross, and Escape ends it too while keyboard focus is in a tooltip or on a modal. In a beacon's hint Escape hides the hint, as it does without a guide. The guide stops there: no later step shows, and the flow doesn't start again in that tab.
+- **Every step can be ended.** Each has a cross, and Escape ends it too while keyboard focus is in a tooltip or on a modal. In a beacon's hint Escape hides the hint, as it does without a guide. The guide stops there, which dismisses it: no later step shows.
+- **A guide its user has ended never starts for them again,** whether they dismissed it or completed it by moving on from its last step: not in that tab, not in another, and not on a later visit. A user who closes a guide doesn't get it back the next day.
 - **Only one step is on the page.** The step before is taken off, and its search for its element stopped, before the next shows. When the guide ends nothing of it is left: no element, no observer, no timer, no listener.
 - **It carries on across pages.** The user's place is kept in the tab's session storage, written before the click that moved the guide on reaches the page, so the page a link loads carries on at the same step. Where a router changes the page without a load, the next step shows as soon as its element is there.
 - **A step whose element isn't on the page waits for it** and shows nothing meanwhile, for as long as it takes: the guide never skips the step, never ends over it, and never scrolls the page to find it. `onTimedOut` hears when a step has waited its whole `wait` out, once for each wait that ran out.
 - **A step whose element the user can't see waits the same way.** Nothing is drawn while a dialog is over the element, its section is collapsed or its list has scrolled it away, and the step is back in the frame it can be seen again. Covered in part, it shows. `onHidden` hears, with `covered` or `clipped`, when the element has been hidden its whole `wait`, and never of one the user scrolled away from. `src/hidden.ts` says what counts.
-- **One guide plays at a time.** The one the user is in the middle of carries on. Otherwise the first of `flows` starts that hasn't ended and whose rules all hold, and the rest wait for another page. A flow that holds anything this runtime doesn't know is left out whole.
+- **One guide plays at a time.** The one the user is in the middle of carries on. Otherwise the first of `flows` starts that the user hasn't ended and whose rules all hold, and the rest wait for another page. A flow that holds anything this runtime doesn't know is left out whole.
 - **Keyboard focus follows the guide** from a step to the next when the user pressed a button of the guide, and stays where it is when they clicked the page.
 - **The buttons' words are the caller's:** `labels: { next, done, close }`, in English where left out.
 
@@ -47,6 +48,7 @@ A flow's `targeting` rules say where it starts and for whom. All of them must ho
 - **A route rule** holds on a page its pattern matches: `/invoices`, `/settings/*`, `/admin.php?page=billing`, `/app/#/settings/billing`. The pattern is in the syntax of a step's own route, and is held against the page as a step's is.
 - **A user attribute rule** compares what the app says of its signed-in user. `equals` holds when the app passed the attribute with that value, of the same type and case, and `not_equals` when it passed it with any other. Neither holds for an attribute the app never passed.
 - **A flow completion rule** holds once the user has completed another flow, or until they have. Moving on from a flow's last step completes it. Ending it with its cross does not.
+- **A flow dismissal rule** holds once the user has dismissed another flow, with its cross or Escape, or until they have: a reminder for those who closed the tour. A completed flow was not dismissed.
 - **The rules are held again when what they read changes:** the page's address, with or without a page load, and what the app says of its user. A flow for the settings starts when the user gets there.
 - **They decide whether a guide starts.** One that has started plays to its end, wherever its steps are.
 - **`player.heldBack` says why a flow isn't showing:** each flow a rule keeps from starting, with the first of its rules that fails, and whether the app never passed its attribute.
@@ -59,7 +61,7 @@ A flow's `targeting` rules say where it starts and for whom. All of them must ho
 
 The line is the same before the snippet has loaded and after, and an app that signs a user in with no page load runs it again. `takeCalls(window, { identify })` is what the snippet takes it with, and `player.identify(user)` what it hands it to. What the app passes is taken whole each time, so `{}` says nobody is signed in. An attribute is text, a number, or true or false. The ones that are text are also what a step's label may be made of: a step on the account menu is looked for under the viewer's own name.
 
-**Completed flows are kept in the browser,** in the site's `localStorage` under `odux:completed`, as the flows' ids and nothing of the user. So a completed flow counts in every tab and on a later visit, and not on another device. Nothing of it is sent anywhere. `completed` takes another place to keep them, and `null` keeps them until the page is left.
+**The flows a user has ended are kept in the browser,** in the site's `localStorage` under `odux:ended`: the ids of the ones they completed and of the ones they dismissed, and nothing of the user. So an ended flow stays ended in every tab and on a later visit, and not on another device or once the browser's site data is cleared. Nothing of it is sent anywhere. `ended` takes another place to keep them, and `null` keeps them nowhere: a flow ended there is ended for its tab alone, and is known as completed or dismissed until the page is left.
 
 ## The tooltip
 

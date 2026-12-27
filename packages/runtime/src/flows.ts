@@ -2,7 +2,7 @@
 // and kept in the browser so that they still play when it can't be asked.
 import type { Flow } from "@odux/flow-schema";
 import { schemaVersion } from "@odux/flow-schema/values";
-import { browserStoreOf } from "./completed.ts";
+import { browserStoreOf } from "./ended.ts";
 import { refusalOf } from "./refuse.ts";
 
 /** What a page's flows are asked with. */

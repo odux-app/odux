@@ -32,6 +32,7 @@ const flow = {
     { type: "route", pattern: "/invoices/*" },
     { type: "user_attribute", attribute: "plan", operator: "equals", value: "trial" },
     { type: "flow_completion", flowId: "flow_welcome", completed: false },
+    { type: "flow_dismissal", flowId: "flow_welcome", dismissed: false },
   ],
   steps: [
     { type: "modal", id: "welcome", title: "Welcome", body: "Let's send your first invoice." },
@@ -51,6 +52,34 @@ const withRule = (index: number, change: object) => ({
 });
 
 const schemaAccepts = (value: unknown) => Flow.safeParse(value).success;
+
+describe("a flow's schemaVersion", () => {
+  const needing = (version: number) => ({ ...flow, targeting: [], schemaVersion: version });
+
+  it("plays a flow that needs only an older version than the runtime's own", () => {
+    // A flow published years ago still plays after the customer updates the snippet.
+    expect(schemaVersion).toBeGreaterThan(1);
+    expect(refusalOf(needing(1))).toBeUndefined();
+    expect(schemaAccepts(needing(1))).toBe(true);
+  });
+
+  it("plays a flow at the runtime's own version, and refuses one that needs the next", () => {
+    expect(refusalOf(needing(schemaVersion))).toBeUndefined();
+    expect(refusalOf(needing(schemaVersion + 1))).toEqual({
+      at: "schemaVersion",
+      value: schemaVersion + 1,
+    });
+  });
+
+  it.each([1.5, 0, -1, "1", null, undefined])(
+    "refuses %j for a version: it is a whole number from 1",
+    (version) => {
+      const versioned = { ...flow, schemaVersion: version };
+      expect(refusalOf(versioned)).toEqual({ at: "schemaVersion", value: version });
+      expect(schemaAccepts(versioned)).toBe(false);
+    },
+  );
+});
 
 it("plays a flow with every kind of step and targeting rule it knows", () => {
   expect(schemaAccepts(flow)).toBe(true);
@@ -89,7 +118,7 @@ describe("a flow that holds something this runtime doesn't know is refused whole
         ...flow,
         targeting: [...flow.targeting, { type: "segment", segmentId: "power-users" }],
       },
-      refusal: { at: "targeting[3].type", value: "segment" },
+      refusal: { at: "targeting[4].type", value: "segment" },
     },
     {
       case: "an unknown placement",
@@ -267,9 +296,10 @@ describe("the fixtures of flows and fingerprints already stored", () => {
 });
 
 describe("every place the schema allows only named values", () => {
-  // Where flow.schema.json holds an enum or a literal, and every reference
-  // that leads to one. A change to the schema that adds a place, or a new way
-  // to reach one, fails here until refusalOf reads it and this list says so.
+  // Where flow.schema.json holds an enum, a literal or a number with a top of
+  // its own, as a flow's schemaVersion has, and every reference that leads to
+  // one. A change to the schema that adds a place, or a new way to reach one,
+  // fails here until refusalOf reads it and this list says so.
   const schema = read(new URL("../../flow-schema/flow.schema.json", import.meta.url));
   const defs = (schema as { $defs: Record<string, unknown> }).$defs;
 
@@ -281,7 +311,9 @@ describe("every place the schema allows only named values", () => {
       return;
     }
     if (typeof node !== "object" || node === null) return;
-    if ("enum" in node || "const" in node) places.push(`${def}${path}`);
+    // Every whole number has a top, the largest JavaScript holds exactly: that one names nothing.
+    const topped = "maximum" in node && node.maximum !== Number.MAX_SAFE_INTEGER;
+    if ("enum" in node || "const" in node || topped) places.push(`${def}${path}`);
     if ("$ref" in node && typeof node.$ref === "string") {
       const to = node.$ref.replace("#/$defs/", "");
       references.set(to, [...(references.get(to) ?? []), `${def}${path}`]);
@@ -311,6 +343,7 @@ describe("every place the schema allows only named values", () => {
       "BeaconStep.type",
       "Flow.schemaVersion",
       "FlowCompletionRule.type",
+      "FlowDismissalRule.type",
       "ModalStep.type",
       "Placement",
       "RouteRule.type",
@@ -334,6 +367,7 @@ describe("every place the schema allows only named values", () => {
       "Step -> ModalStep",
       "Step -> TooltipStep",
       "TargetingRule -> FlowCompletionRule",
+      "TargetingRule -> FlowDismissalRule",
       "TargetingRule -> RouteRule",
       "TargetingRule -> UserAttributeRule",
       "TooltipStep.advance -> Advance",

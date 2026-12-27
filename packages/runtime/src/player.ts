@@ -6,8 +6,8 @@ import { pageOnRoute, type AnchorOptions, type Anchoring } from "@odux/engine-we
 import type { Flow, Step } from "@odux/flow-schema";
 import { watchAddress } from "./address.ts";
 import { showBeacon } from "./beacon.ts";
-import { addCompleted, browserStoreOf, readCompleted } from "./completed.ts";
 import type { Control } from "./controls.ts";
+import { addEnded, browserStoreOf, readEnded, type Ended, type How } from "./ended.ts";
 import type { Hidden } from "./hidden.ts";
 import type { Host } from "./host.ts";
 import { showModal } from "./modal.ts";
@@ -44,11 +44,12 @@ export interface PlayOptions extends Omit<AnchorOptions, "user"> {
    */
   readonly store?: Store | null;
   /**
-   * Where the flows the user has completed are kept. The browser's own
-   * storage for the site when left out (completed.ts), and nowhere when
-   * null: a completed flow is then known until the page is left.
+   * Where the flows the user has ended for good are kept: the ones they
+   * completed and the ones they dismissed. The browser's own storage for the
+   * site when left out (ended.ts), and nowhere when null: an ended flow is
+   * then known to the tab alone.
    */
-  readonly completed?: Store | null;
+  readonly ended?: Store | null;
   /** Told the step now on screen each time it changes, and undefined once the guide has ended. */
   readonly onChange?: (at: Place | undefined) => void;
   /**
@@ -126,11 +127,11 @@ interface Playing {
  * Plays the user's guide on the page: one flow, one step at a time.
  *
  * **Which flow.** One guide plays at a time. The one the user is in the
- * middle of carries on. Otherwise the first of `flows` starts that hasn't
- * ended and whose rules all hold, so their order is their priority, and the
- * others wait: none starts on the page where another has just ended. A flow
- * that holds anything this runtime doesn't know is left out whole
- * (refuse.ts).
+ * middle of carries on. Otherwise the first of `flows` starts that the user
+ * hasn't ended and whose rules all hold, so their order is their priority,
+ * and the others wait: none starts on the page where another has just
+ * ended. A flow that holds anything this runtime doesn't know is left out
+ * whole (refuse.ts).
  *
  * **Who it is for.** A flow's rules say where it starts and for whom
  * (`targeting`, read in targeting.ts): on which pages, for users with which
@@ -154,10 +155,17 @@ interface Playing {
  * page changing under it.
  *
  * **Ending.** Every step has a cross, and a modal Escape too. Either ends
- * the guide there: no later step shows, and the flow doesn't start again in
- * this tab. Moving on from the last step ends it the same way, and that
- * alone completes it, which is what another flow's rule can wait for
- * (completed.ts).
+ * the guide there, which dismisses it: no later step shows. Moving on from
+ * the last step ends it the same way, and that alone completes it. A guide
+ * its user has dismissed or completed never starts for them again: not in
+ * this tab, not in another, and not on a later visit, for as long as the
+ * browser keeps what it is told (ended.ts). Another flow's rule can ask for
+ * either. A user who closed a guide and gets it again the next day is the
+ * complaint this answers. The cost: nothing brings a guide back to a user
+ * who closed it by mistake.
+ *
+ * A guide that was ended in another tab while this one was in the middle of
+ * it carries on here until this tab loads a page, and not after.
  *
  * **One step at a time.** The step before is taken off the page, and its
  * anchoring stopped, before the next is shown. When the guide ends, nothing
@@ -208,7 +216,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
     labels: words,
     user: first,
     store: given,
-    completed: givenCompleted,
+    ended: givenEnded,
     onChange,
     onOutcome,
     onTimedOut,
@@ -217,8 +225,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   } = options;
   const labels = { ...defaultLabels, ...words };
   const store = given === undefined ? storeOf(view) : (given ?? undefined);
-  const browser =
-    givenCompleted === undefined ? browserStoreOf(view) : (givenCompleted ?? undefined);
+  const browser = givenEnded === undefined ? browserStoreOf(view) : (givenEnded ?? undefined);
   const playable = flows.filter((flow): flow is Flow => refusalOf(flow) === undefined);
 
   let kept = readKept(store);
@@ -228,12 +235,20 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   };
 
   let user = first;
-  // The flows completed on this page, for a browser that keeps none.
-  const completedHere: string[] = [];
-  const audience = (): Audience => ({
+  // The flows ended on this page, for a browser that keeps none.
+  const here: Record<How, string[]> = { completed: [], dismissed: [] };
+  /** Every flow the user is known to have ended for good, in this browser or on this page. */
+  const everEnded = (): Ended => {
+    const inBrowser = readEnded(browser);
+    return {
+      completed: [...inBrowser.completed, ...here.completed],
+      dismissed: [...inBrowser.dismissed, ...here.dismissed],
+    };
+  };
+  const audience = (ended: Ended): Audience => ({
     onRoute: (pattern) => pageOnRoute(document, pattern),
     user,
-    completed: [...readCompleted(browser), ...completedHere],
+    ...ended,
   });
 
   let stopped = false;
@@ -243,8 +258,12 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   let endedHere = false;
   let unwatch: (() => void) | undefined;
 
-  /** The flows that could still start in this tab. */
-  const waiting = (): Flow[] => playable.filter((flow) => !kept.ended.includes(flow.id));
+  /** Whether the user has ended a flow, in this tab or for good. */
+  const over = (flow: string, { completed, dismissed }: Ended): boolean =>
+    kept.ended.includes(flow) || completed.includes(flow) || dismissed.includes(flow);
+
+  /** The flows that could still start. */
+  const waiting = (ended: Ended): Flow[] => playable.filter((flow) => !over(flow.id, ended));
 
   /** Whether keyboard focus is on something of the guide's. */
   const focusInGuide = (): boolean => host.root.activeElement !== null;
@@ -259,10 +278,9 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       playing = undefined;
       at = undefined;
       keep({ ended: [...kept.ended.filter((id) => id !== flow.id), flow.id] });
-      if (completed) {
-        completedHere.push(flow.id);
-        addCompleted(browser, flow.id);
-      }
+      const how = completed ? "completed" : "dismissed";
+      here[how].push(flow.id);
+      addEnded(browser, flow.id, how);
       endedHere = true;
       onChange?.(undefined);
       start();
@@ -333,28 +351,30 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
 
   /**
    * Starts the flow that is due, where none is playing: the one the user is
-   * in the middle of, else the first that hasn't ended and whose rules all
+   * in the middle of, else the first they haven't ended and whose rules all
    * hold. Where none can start yet, the page's address is watched for as long
    * as one could.
    */
   function start(): void {
     if (stopped || playing) return;
+    const ended = everEnded();
     const resumed = kept.at && playable.find((flow) => flow.id === kept.at?.flow);
-    if (resumed) {
+    // One the user ended in another tab since isn't carried on with.
+    if (resumed && !over(resumed.id, ended)) {
       const index = resumed.steps.findIndex((step) => step.id === kept.at?.step);
       // A step that has left the flow since, as an edit takes one out: from the top.
       run(resumed, Math.max(index, 0));
       return;
     }
-    const now = audience();
+    const now = audience(ended);
     const due = endedHere
       ? undefined
-      : waiting().find((flow) => failedRule(flow.targeting, now) === undefined);
+      : waiting(ended).find((flow) => failedRule(flow.targeting, now) === undefined);
     if (due) {
       run(due, 0);
       return;
     }
-    if (waiting().length === 0) {
+    if (waiting(ended).length === 0) {
       unwatch?.();
       unwatch = undefined;
       return;
@@ -373,8 +393,9 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
     },
     get heldBack() {
       if (stopped) return [];
-      const now = audience();
-      return waiting().flatMap((flow) => {
+      const ended = everEnded();
+      const now = audience(ended);
+      return waiting(ended).flatMap((flow) => {
         const failed = flow === playing?.flow ? undefined : failedRule(flow.targeting, now);
         return failed ? [{ flow: flow.id, ...failed }] : [];
       });

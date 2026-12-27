@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 2,
+  "id": "flow_setup_reminder",
+  "name": "Finish setting up",
+  "targeting": [
+    {
+      "type": "route",
+      "pattern": "/settings/*"
+    },
+    {
+      "type": "flow_dismissal",
+      "flowId": "flow_checkout_onboarding",
+      "dismissed": true
+    },
+    {
+      "type": "flow_completion",
+      "flowId": "flow_checkout_onboarding",
+      "completed": false
+    }
+  ],
+  "steps": [
+    {
+      "type": "modal",
+      "id": "reminder",
+      "title": "Pick up where you left off",
+      "body": "You closed the checkout tour. Its three steps are here whenever you want them."
+    }
+  ]
+}

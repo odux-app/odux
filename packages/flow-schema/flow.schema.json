@@ -6,9 +6,10 @@
       "type": "object",
       "properties": {
         "schemaVersion": {
-          "type": "number",
-          "const": 1,
-          "description": "The oldest schema version a client must understand to play this flow. Bumped only by changes an old client can't safely ignore: a new step type, targeting rule or enum value, a renamed field, or an optional field becoming required. New optional fields don't bump it, because clients ignore fields they don't know."
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2,
+          "description": "The oldest schema version a client must understand to play this flow: the lowest that has everything the flow holds, so that the most clients can play it. A client refuses a flow that needs a newer version than it knows. Bumped only by changes an old client can't safely ignore: a new step type, targeting rule or enum value, a renamed field, or an optional field becoming required. New optional fields don't bump it, because clients ignore fields they don't know. Version 2 added the flow_dismissal targeting rule."
         },
         "id": {
           "type": "string",
@@ -40,7 +41,7 @@
         "targeting",
         "steps"
       ],
-      "description": "A guide: steps shown one at a time, in order, to users who match its targeting rules. Every step has a control that ends the guide."
+      "description": "A guide: steps shown one at a time, in order, to users who match its targeting rules. Every step has a control that ends the guide there, which dismisses it. A guide its user has dismissed, or completed by moving on from its last step, doesn't start for them again."
     },
     "TargetingRule": {
       "oneOf": [
@@ -52,6 +53,9 @@
         },
         {
           "$ref": "#/$defs/FlowCompletionRule"
+        },
+        {
+          "$ref": "#/$defs/FlowDismissalRule"
         }
       ]
     },
@@ -129,6 +133,28 @@
         "completed"
       ],
       "description": "Show only if another flow has (or has not) been completed by this user."
+    },
+    "FlowDismissalRule": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "flow_dismissal"
+        },
+        "flowId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dismissed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "flowId",
+        "dismissed"
+      ],
+      "description": "Show only if another flow has (or has not) been dismissed by this user: ended with a control that closes it, before its last step was done. A dismissed flow is not a completed one, and a flow the user has dismissed or completed doesn't start for them again."
     },
     "Step": {
       "oneOf": [

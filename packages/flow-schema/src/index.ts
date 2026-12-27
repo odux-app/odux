@@ -4,3 +4,4 @@ export * from "./step.ts";
 export * from "./targeting.ts";
 export * from "./flow.ts";
 export * from "./values.ts";
+export * from "./version.ts";

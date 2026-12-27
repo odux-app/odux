@@ -1,0 +1,15 @@
+import type { Flow } from "./flow.ts";
+
+/**
+ * The lowest schemaVersion that has everything a flow holds, which is the
+ * one to store it with: the API sends a flow only to clients that know its
+ * version, so a flow stored with a higher one than it needs is kept from
+ * clients that could play it.
+ *
+ * What each version after the first added is listed at `schemaVersion` in
+ * values.ts. A change that raises it adds what it added here.
+ */
+export function versionNeededBy(flow: Pick<Flow, "targeting">): number {
+  if (flow.targeting.some((rule) => rule.type === "flow_dismissal")) return 2;
+  return 1;
+}

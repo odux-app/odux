@@ -19,15 +19,15 @@ import {
   welcome,
 } from "../test/guide.ts";
 import { reported } from "../test/step.ts";
-import { completedKey } from "./completed.ts";
+import { endedKey } from "./ended.ts";
 import { mountHost } from "./host.ts";
 import { play } from "./player.ts";
 import { key } from "./progress.ts";
 
 // Who a guide is for, on a page: the player holds each flow's rules against
-// the page's address, what the app says of its user and what they have
-// completed, and holds them again when any of those changes. The rules on
-// their own are in targeting.test.ts.
+// the page's address, what the app says of its user and the flows they have
+// ended, and holds them again when any of those changes. The rules on their
+// own are in targeting.test.ts.
 
 /** A route rule for one of the app's addresses, below where the tests serve it. */
 const onRoute = (pattern: string): TargetingRule => ({ type: "route", pattern: appHome + pattern });
@@ -262,8 +262,8 @@ describe("a flow with a flow completion rule", () => {
   it("goes on waiting where the user ended the other flow with its cross: ended is not completed", async () => {
     const page = await openAppAt("/");
     const rule = after("first");
-    const completed = memory();
-    const { root, player } = playOn(page, [hello("first"), hello("next", [rule])], { completed });
+    const ended = memory();
+    const { root, player } = playOn(page, [hello("first"), hello("next", [rule])], { ended });
 
     button(root, "close").click();
     routeTo(page, "/invoices");
@@ -271,14 +271,14 @@ describe("a flow with a flow completion rule", () => {
 
     expect(drawn(root)).toEqual([]);
     expect(player.heldBack).toEqual([{ flow: "next", index: 0, rule }]);
-    expect(completed.kept()).toBeUndefined();
+    expect(ended.kept()).toEqual({ completed: [], dismissed: ["first"] });
   });
 
   it("holds after a reload, and in the browser's own storage: the flow starts on the page that loads", async () => {
     // The player's own stores, which every test of this run shares.
     const clear = () => {
       window.sessionStorage.removeItem(key);
-      window.localStorage.removeItem(completedKey);
+      window.localStorage.removeItem(endedKey);
     };
     clear();
     onTestFinished(clear);
@@ -293,7 +293,7 @@ describe("a flow with a flow completion rule", () => {
     const root = page.document.querySelector("odux-root")?.shadowRoot;
     root?.querySelector<HTMLButtonElement>("button.next")?.click();
     expect(before.at).toBeUndefined();
-    expect(window.localStorage.getItem(completedKey)).toBe('["first"]');
+    expect(window.localStorage.getItem(endedKey)).toBe('{"completed":["first"],"dismissed":[]}');
 
     const loaded = await reloadApp(page);
     const afterwards = play(mountHost(loaded.document), flows);
@@ -305,9 +305,9 @@ describe("a flow with a flow completion rule", () => {
   });
 
   it("holds in another tab of the same browser, where the other flow was completed", async () => {
-    const completed = memory('["first"]');
+    const ended = memory('{"completed":["first"]}');
     const page = await openApp();
-    const { root } = playOn(page, [hello("next", [after("first")])], { completed });
+    const { root } = playOn(page, [hello("next", [after("first")])], { ended });
     expect(drawn(root)).toEqual(["modal"]);
   });
 
@@ -315,7 +315,7 @@ describe("a flow with a flow completion rule", () => {
     const store = memory();
     const page = await openAppAt("/");
     const flows = [hello("first"), hello("next", [after("first")])];
-    const { root } = playOn(page, flows, { store, completed: null });
+    const { root } = playOn(page, flows, { store, ended: null });
     button(root, "next").click();
 
     routeTo(page, "/invoices");
@@ -325,7 +325,7 @@ describe("a flow with a flow completion rule", () => {
     const next = await openAppAt("/customers");
     const later = playOn(next, [hello("first"), hello("third", [after("first")])], {
       store,
-      completed: null,
+      ended: null,
     });
     await reported(next);
     expect(drawn(later.root)).toEqual([]);
@@ -338,9 +338,161 @@ describe("a flow with a flow completion rule", () => {
     const fresh = playOn(await openApp(), [reminder]);
     expect(drawn(fresh.root)).toEqual(["modal"]);
 
-    const done = playOn(await openApp(), [reminder], { completed: memory('["first"]') });
+    const done = playOn(await openApp(), [reminder], {
+      ended: memory('{"completed":["first"]}'),
+    });
     expect(drawn(done.root)).toEqual([]);
     expect(done.player.heldBack).toEqual([{ flow: "reminder", index: 0, rule }]);
+  });
+});
+
+describe("a flow with a flow dismissal rule", () => {
+  const afterClosing = (flowId: string): TargetingRule => ({
+    type: "flow_dismissal",
+    flowId,
+    dismissed: true,
+  });
+
+  it("waits until the user dismisses the other flow, and starts on the page after", async () => {
+    const page = await openAppAt("/");
+    const rule = afterClosing("tour");
+    const { root, player, seen } = playOn(page, [hello("tour"), hello("reminder", [rule])]);
+    expect(player.heldBack).toEqual([{ flow: "reminder", index: 0, rule }]);
+
+    button(root, "close").click();
+    expect(drawn(root)).toEqual([]);
+    expect(player.heldBack).toEqual([]);
+
+    routeTo(page, "/invoices");
+    await expect.poll(() => drawn(root)).toEqual(["modal"]);
+    expect(player.at).toEqual({ flow: "reminder", step: "reminder-welcome" });
+    expect(seen).toEqual(["tour-welcome", undefined, "reminder-welcome"]);
+  });
+
+  it("goes on waiting where the user completed the other flow: completed is not dismissed", async () => {
+    const page = await openAppAt("/");
+    const rule = afterClosing("tour");
+    const { root, player } = playOn(page, [hello("tour"), hello("reminder", [rule])]);
+
+    button(root, "next").click();
+    routeTo(page, "/invoices");
+    await reported(page);
+
+    expect(drawn(root)).toEqual([]);
+    expect(player.heldBack).toEqual([{ flow: "reminder", index: 0, rule }]);
+  });
+
+  it("holds in another tab of the same browser, and on a later visit", async () => {
+    const ended = memory('{"dismissed":["tour"]}');
+    const { root } = playOn(await openApp(), [hello("reminder", [afterClosing("tour")])], {
+      ended,
+    });
+    expect(drawn(root)).toEqual(["modal"]);
+  });
+
+  it("can ask that the other flow wasn't dismissed: a tip for those who didn't close the tour", async () => {
+    const rule: TargetingRule = { type: "flow_dismissal", flowId: "tour", dismissed: false };
+    const tip = hello("tip", [rule]);
+
+    const fresh = playOn(await openApp(), [tip]);
+    expect(drawn(fresh.root)).toEqual(["modal"]);
+
+    const closed = playOn(await openApp(), [tip], { ended: memory('{"dismissed":["tour"]}') });
+    expect(drawn(closed.root)).toEqual([]);
+    expect(closed.player.heldBack).toEqual([{ flow: "tip", index: 0, rule }]);
+  });
+});
+
+describe("a guide its user has ended", () => {
+  it.each([
+    {
+      how: "dismissed with its cross",
+      press: "close",
+      kept: { completed: [], dismissed: ["tour"] },
+    },
+    { how: "completed", press: "next", kept: { completed: ["tour"], dismissed: [] } },
+  ] as const)(
+    "$how never starts for them again: not in another tab, and not on a later visit",
+    async ({ press, kept }) => {
+      const ended = memory();
+      const first = playOn(await openApp(), [hello("tour")], { ended });
+      expect(drawn(first.root)).toEqual(["modal"]);
+      button(first.root, press).click();
+      expect(ended.kept()).toEqual(kept);
+
+      // Another tab, or the same browser tomorrow: a place of its own, and the same record.
+      const page = await openApp();
+      const later = playOn(page, [hello("tour")], { ended });
+      await reported(page);
+
+      expect(drawn(later.root)).toEqual([]);
+      expect(later.player.at).toBeUndefined();
+      // It isn't waiting on a rule: it is over.
+      expect(later.player.heldBack).toEqual([]);
+    },
+  );
+
+  it("isn't held back by a rule of its own that fails: it is over, and nothing is waiting", async () => {
+    const ended = memory('{"dismissed":["tour"]}');
+    const page = await openAppAt("/invoices");
+    const { root, player } = playOn(page, [hello("tour", [onRoute("/settings/*")])], { ended });
+    await reported(page);
+
+    expect(drawn(root)).toEqual([]);
+    expect(player.heldBack).toEqual([]);
+  });
+
+  it("leaves the next guide to start, on a later visit as on the next page", async () => {
+    const ended = memory('{"dismissed":["tour"]}');
+    const { root, player } = playOn(await openApp(), [hello("tour"), hello("second")], { ended });
+
+    expect(drawn(root)).toEqual(["modal"]);
+    expect(player.at).toEqual({ flow: "second", step: "second-welcome" });
+  });
+
+  it("isn't carried on with in a tab that was in the middle of it when another tab ended it", async () => {
+    // This tab's place is at the tour's welcome. Another tab has closed the tour since.
+    const store = memory(JSON.stringify({ at: { flow: "tour", step: "tour-welcome" }, ended: [] }));
+    const ended = memory('{"dismissed":["tour"]}');
+    const page = await openApp();
+    const { root, player } = playOn(page, [hello("tour")], { store, ended });
+    await reported(page);
+
+    expect(drawn(root)).toEqual([]);
+    expect(player.at).toBeUndefined();
+  });
+
+  it("is known to its tab alone in a browser that keeps nothing: there it doesn't start again, and in another tab it does", async () => {
+    const store = memory();
+    const first = playOn(await openApp(), [hello("tour")], { store, ended: null });
+    button(first.root, "close").click();
+
+    const sameTab = await openApp();
+    const again = playOn(sameTab, [hello("tour")], { store, ended: null });
+    await reported(sameTab);
+    expect(drawn(again.root)).toEqual([]);
+
+    const otherTab = playOn(await openApp(), [hello("tour")], { store: memory(), ended: null });
+    expect(drawn(otherTab.root)).toEqual(["modal"]);
+  });
+
+  it("is known for the page where the browser refuses the write, and to the tab after that", async () => {
+    const full = {
+      getItem: () => null,
+      setItem: () => {
+        throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+      },
+    };
+    const page = await openAppAt("/");
+    const rule: TargetingRule = { type: "flow_dismissal", flowId: "tour", dismissed: true };
+    const { root, player } = playOn(page, [hello("tour"), hello("reminder", [rule])], {
+      ended: full,
+    });
+    button(root, "close").click();
+
+    routeTo(page, "/invoices");
+    await expect.poll(() => drawn(root)).toEqual(["modal"]);
+    expect(player.at).toEqual({ flow: "reminder", step: "reminder-welcome" });
   });
 });
 

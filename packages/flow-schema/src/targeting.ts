@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { attributeOperators } from "./values.ts";
 
-// Basic targeting only: route, user attribute equality and flow completion.
-// Richer segmentation is out of scope.
+// Basic targeting only: route, user attribute equality, and whether the user
+// has completed or dismissed another flow. Richer segmentation is out of
+// scope.
 
 export const RouteRule = z
   .object({
@@ -43,7 +44,19 @@ export const FlowCompletionRule = z
   .meta({ id: "FlowCompletionRule" });
 export type FlowCompletionRule = z.infer<typeof FlowCompletionRule>;
 
+export const FlowDismissalRule = z
+  .object({
+    type: z.literal("flow_dismissal"),
+    flowId: z.string().min(1),
+    dismissed: z.boolean(),
+  })
+  .describe(
+    "Show only if another flow has (or has not) been dismissed by this user: ended with a control that closes it, before its last step was done. A dismissed flow is not a completed one, and a flow the user has dismissed or completed doesn't start for them again.",
+  )
+  .meta({ id: "FlowDismissalRule" });
+export type FlowDismissalRule = z.infer<typeof FlowDismissalRule>;
+
 export const TargetingRule = z
-  .discriminatedUnion("type", [RouteRule, UserAttributeRule, FlowCompletionRule])
+  .discriminatedUnion("type", [RouteRule, UserAttributeRule, FlowCompletionRule, FlowDismissalRule])
   .meta({ id: "TargetingRule" });
 export type TargetingRule = z.infer<typeof TargetingRule>;

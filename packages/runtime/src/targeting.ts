@@ -1,5 +1,5 @@
 // Who a flow is for: its targeting rules, held against the page, the
-// signed-in user and the flows they have completed.
+// signed-in user and the flows they have completed or dismissed.
 import type { TargetingRule } from "@odux/flow-schema";
 
 /**
@@ -18,6 +18,8 @@ export interface Audience {
   readonly user: User | undefined;
   /** The flows this user has completed, by id. */
   readonly completed: readonly string[];
+  /** The flows this user has dismissed, by id. */
+  readonly dismissed: readonly string[];
 }
 
 /**
@@ -52,6 +54,8 @@ export interface FailedRule {
  *   every Enterprise user of an app that misspelt `plan`.
  * - **Flow completion:** the other flow is completed, or isn't, as the
  *   rule says.
+ * - **Flow dismissal:** the user dismissed the other flow, or didn't, as
+ *   the rule says. A dismissed flow is not a completed one.
  */
 export function failedRule(
   rules: readonly TargetingRule[],
@@ -72,6 +76,9 @@ export function failedRule(
       }
       case "flow_completion":
         if (audience.completed.includes(rule.flowId) !== rule.completed) return { index, rule };
+        break;
+      case "flow_dismissal":
+        if (audience.dismissed.includes(rule.flowId) !== rule.dismissed) return { index, rule };
         break;
     }
   }

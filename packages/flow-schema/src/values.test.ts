@@ -18,7 +18,6 @@ import {
 // must stay free of imports so the engine and runtime can load it without Zod.
 
 const inFlow: readonly (readonly (string | number)[])[] = [
-  [schemaVersion],
   stepTypes,
   placements,
   advanceConditions,
@@ -51,6 +50,17 @@ it("lists every enum in flow.schema.json", () => {
 it("lists every literal in flow.schema.json", () => {
   expect(literals.length).toBeGreaterThan(0);
   for (const value of literals) expect(inFlow.flat()).toContain(value);
+});
+
+it("is where a flow's newest schemaVersion comes from: the schema takes every whole version from 1 to it", () => {
+  const schema = z.toJSONSchema(Flow, { io: "input" }) as unknown as {
+    $defs: { Flow: { properties: { schemaVersion: unknown } } };
+  };
+  expect(schema.$defs.Flow.properties.schemaVersion).toMatchObject({
+    type: "integer",
+    minimum: 1,
+    maximum: schemaVersion,
+  });
 });
 
 it("lists nothing flow.schema.json doesn't have", () => {

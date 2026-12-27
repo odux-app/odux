@@ -19,11 +19,11 @@ describe("Flow", () => {
   });
 
   it("accepts every version up to the newest this schema describes, and no newer one", () => {
-    expect(schemaVersion).toBe(6);
-    for (const version of [1, 2, 3, 4, 5, 6]) {
+    expect(schemaVersion).toBe(7);
+    for (const version of [1, 2, 3, 4, 5, 6, 7]) {
       expect(Flow.safeParse({ ...minimalFlow, schemaVersion: version }).success).toBe(true);
     }
-    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 7 }).success).toBe(false);
+    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 8 }).success).toBe(false);
   });
 
   it.each([0, -1, 1.5, "1", null])(
@@ -242,8 +242,102 @@ describe("Step", () => {
     expect(Step.parse({ ...banner, target, advance: "target_click" })).toEqual(banner);
   });
 
-  it("rejects step types outside tooltip, modal, beacon, banner and checklist", () => {
+  it("rejects step types outside tooltip, modal, beacon, banner, checklist and resource centre", () => {
     expect(Step.safeParse({ type: "survey", id: "s", body: "How was it?" }).success).toBe(false);
+  });
+
+  // The help button of an invoicing app: its guides, its set-up checklist and
+  // two articles on the help site its customers already use.
+  describe("a resource centre", () => {
+    const guide = { type: "flow", flowId: "flow_first_invoice", label: "Send your first invoice" };
+    const article = {
+      type: "link",
+      url: "https://help.example.com/articles/payment-terms",
+      label: "How payment terms work",
+    };
+    const centre = { type: "resource_centre", id: "help", title: "Help", items: [guide, article] };
+
+    it("holds a title and its items, each a flow to start or a page to open", () => {
+      expect(Step.parse(centre)).toEqual(centre);
+    });
+
+    it("holds a line under its title, where it has one", () => {
+      const withBody = { ...centre, body: "Guides and articles for your workspace." };
+      expect(Step.parse(withBody)).toEqual(withBody);
+    });
+
+    it("holds one item, of either kind, and the same one twice", () => {
+      expect(Step.safeParse({ ...centre, items: [guide] }).success).toBe(true);
+      expect(Step.safeParse({ ...centre, items: [article] }).success).toBe(true);
+      expect(Step.safeParse({ ...centre, items: [article, article] }).success).toBe(true);
+    });
+
+    it.each([
+      "https://help.example.com",
+      "https://help.example.com/",
+      "https://help.example.com/articles/payment-terms?from=app#net-30",
+      "https://hilfe.example.de/artikel/zahlungsziele",
+    ])("holds a page at %s", (url) => {
+      const items = [{ ...article, url }];
+      expect(Step.parse({ ...centre, items })).toEqual({ ...centre, items });
+    });
+
+    it.each([
+      { case: "that would run script", url: "javascript:alert(document.cookie)" },
+      { case: "that holds script as data", url: "data:text/html,<script>alert(1)</script>" },
+      { case: "over plain http", url: "http://help.example.com/articles/payment-terms" },
+      { case: "with no scheme", url: "help.example.com/articles/payment-terms" },
+      { case: "inside the app", url: "/help/payment-terms" },
+      { case: "with no host", url: "https:///articles/payment-terms" },
+      { case: "with a space in it", url: "https://help.example.com/payment terms" },
+      { case: "with something before it", url: " https://help.example.com/" },
+      { case: "for mail", url: "mailto:support@example.com" },
+      { case: "that is empty", url: "" },
+    ])("rejects a page at an address $case", ({ url }) => {
+      expect(Step.safeParse({ ...centre, items: [{ ...article, url }] }).success).toBe(false);
+    });
+
+    it.each([
+      { case: "no title, which is what its button says", change: { title: undefined } },
+      { case: "an empty title", change: { title: "" } },
+      { case: "an empty line under its title", change: { body: "" } },
+      { case: "no items", change: { items: undefined } },
+      { case: "an empty list of items", change: { items: [] } },
+      { case: "an item that is a flow's id alone", change: { items: ["flow_first_invoice"] } },
+      {
+        case: "an item that doesn't say what kind it is",
+        change: { items: [{ flowId: "flow_first_invoice", label: "Send your first invoice" }] },
+      },
+      {
+        case: "an item of a kind it doesn't have",
+        change: { items: [{ ...guide, type: "video" }] },
+      },
+      { case: "a flow item with no flow", change: { items: [{ ...guide, flowId: undefined }] } },
+      { case: "a flow item with an empty flow id", change: { items: [{ ...guide, flowId: "" }] } },
+      {
+        case: "a flow item with nothing to say",
+        change: { items: [{ ...guide, label: undefined }] },
+      },
+      { case: "a flow item with an empty label", change: { items: [{ ...guide, label: "" }] } },
+      { case: "a page with no address", change: { items: [{ ...article, url: undefined }] } },
+      { case: "a page with nothing to say", change: { items: [{ ...article, label: undefined }] } },
+      { case: "a page with an empty label", change: { items: [{ ...article, label: "" }] } },
+    ])("rejects one with $case", ({ change }) => {
+      expect(Step.safeParse({ ...centre, ...change }).success).toBe(false);
+    });
+
+    it("drops an element, a way of moving on and an edge, which it has none of", () => {
+      const more = { ...centre, target, advance: "target_click", edge: "bottom" };
+      expect(Step.parse(more)).toEqual(centre);
+    });
+
+    it("drops what an item of its kind doesn't hold: an address on a flow, a flow on a page", () => {
+      const items = [
+        { ...guide, url: "https://help.example.com/" },
+        { ...article, flowId: "flow_first_invoice" },
+      ];
+      expect(Step.parse({ ...centre, items })).toEqual(centre);
+    });
   });
 
   // A list of guides for a new user to set up with, each ticked once done.

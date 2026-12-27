@@ -908,12 +908,15 @@ describe("taken away", () => {
     const loose = document.implementation.createHTMLDocument("");
     const host = mountHost(loose);
 
+    const checklist = showChecklist(host, setup);
+    checklist.refresh();
+    checklist.open();
+
+    // Before it is taken away, which would leave nothing either way.
+    expect(host.root.childElementCount).toBe(0);
     expect(() => {
-      const checklist = showChecklist(host, setup);
-      checklist.refresh();
       checklist.remove();
     }).not.toThrow();
-    expect(host.root.childElementCount).toBe(0);
   });
 });
 

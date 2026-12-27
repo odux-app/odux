@@ -2,7 +2,7 @@ import { z } from "zod";
 import { Fingerprint } from "./fingerprint.ts";
 import { advanceConditions, bannerEdges, placements } from "./values.ts";
 
-// Tooltip, modal, beacon, banner and checklist. A hotspot and an
+// Tooltip, modal, beacon, banner, checklist and resource centre. A hotspot and an
 // announcement pop-up need no step of their own: a hotspot is a beacon in a
 // flow that plays alongside the others, and an announcement is a flow of one
 // modal.
@@ -132,8 +132,73 @@ export const ChecklistStep = z
   .meta({ id: "ChecklistStep" });
 export type ChecklistStep = z.infer<typeof ChecklistStep>;
 
+export const ResourceFlow = z
+  .object({
+    type: z.literal("flow"),
+    flowId: z
+      .string()
+      .min(1)
+      .describe(
+        "The id of the flow that picking the item starts: a guide, or a flow with a checklist.",
+      ),
+    label: z.string().min(1).describe("What the item says, as plain text."),
+  })
+  .describe(
+    "An item of a resource centre that starts one of the customer's flows. A client lists it only where it was sent the flow and every targeting rule of the flow but its `route` rules holds for this user now: who they are, what they have completed or dismissed, and the dates. A rule on the page says where a flow starts by itself, and a user who looks in the resource centre is asking for it here. A flow its user has ended is listed too: this is how they find it again. Picking the item starts a guide from its first step, in the turn of any guide then on screen, whatever the flow's `route` rules say. Picking a flow that plays alongside the others, as one with a checklist does, puts it on the page where it wasn't, though its user ended it before, and opens its list.",
+  )
+  .meta({ id: "ResourceFlow" });
+export type ResourceFlow = z.infer<typeof ResourceFlow>;
+
+export const ResourceLink = z
+  .object({
+    type: z.literal("link"),
+    url: z
+      .string()
+      .regex(/^https:\/\/[^\s/?#]+[^\s]*$/)
+      .describe(
+        "The address of the page the item opens, in full and over https, as `https://help.example.com/invoices`. A client refuses any other kind of address: one that ran script, or loaded over plain http, would be the flow's way into the customer's page.",
+      ),
+    label: z.string().min(1).describe("What the item says, as plain text."),
+  })
+  .describe(
+    "An item of a resource centre that opens a page, such as an article on the customer's help site. It opens apart from the app, in a new tab on the web, so the user's place in the app is kept, and the page it opens is told nothing of the one it was opened from.",
+  )
+  .meta({ id: "ResourceLink" });
+export type ResourceLink = z.infer<typeof ResourceLink>;
+
+export const ResourceItem = z
+  .discriminatedUnion("type", [ResourceFlow, ResourceLink])
+  .meta({ id: "ResourceItem" });
+export type ResourceItem = z.infer<typeof ResourceItem>;
+
+export const ResourceCentreStep = z
+  .object({
+    type: z.literal("resource_centre"),
+    id: z.string().min(1),
+    title: z
+      .string()
+      .min(1)
+      .describe(
+        'What the resource centre is called, as plain text: the words on the button that opens it, such as "Help".',
+      ),
+    body: z.string().min(1).optional().describe("A line under the title, as plain text."),
+    items: z.array(ResourceItem).min(1),
+  })
+  .describe(
+    "A place where a user finds the customer's guides, checklists and help articles; no target element. It shows as a button in a corner of the window, with its title, and the button opens the list of its items over the page. It takes neither the page nor keyboard focus from the user. A flow with a resource centre plays alongside the others, whatever its `plays` says: it lists guides, and may hold none of them back. Its user never moves on from the step and can't end its flow, so a step after it never shows: it is on the page wherever the flow's targeting rules hold.",
+  )
+  .meta({ id: "ResourceCentreStep" });
+export type ResourceCentreStep = z.infer<typeof ResourceCentreStep>;
+
 export const Step = z
-  .discriminatedUnion("type", [TooltipStep, ModalStep, BeaconStep, BannerStep, ChecklistStep])
+  .discriminatedUnion("type", [
+    TooltipStep,
+    ModalStep,
+    BeaconStep,
+    BannerStep,
+    ChecklistStep,
+    ResourceCentreStep,
+  ])
   .meta({ id: "Step" });
 export type Step = z.infer<typeof Step>;
 export type StepType = Step["type"];

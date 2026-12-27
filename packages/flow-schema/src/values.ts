@@ -22,10 +22,27 @@
  *   passes under the same names, and show the flow to other users.
  * - 5: the `schedule` targeting rule.
  * - 6: the `checklist` step, and `on_request` for a flow's `plays`.
+ * - 7: the `resource_centre` step.
  */
-export const schemaVersion = 6;
+export const schemaVersion = 7;
 
-export const stepTypes = ["tooltip", "modal", "beacon", "banner", "checklist"] as const;
+export const stepTypes = [
+  "tooltip",
+  "modal",
+  "beacon",
+  "banner",
+  "checklist",
+  "resource_centre",
+] as const;
+
+/**
+ * What an item of a resource centre is (an item's `type`):
+ * - `flow`: one of the customer's flows, a guide or a checklist, which
+ *   picking the item starts.
+ * - `link`: a page the item opens, such as an article on the customer's
+ *   help site.
+ */
+export const resourceItemTypes = ["flow", "link"] as const;
 
 /**
  * Where a fingerprint was made (a fingerprint's `platform`): the web, or a
@@ -44,7 +61,7 @@ export const platforms = ["web", "ios", "android", "react_native"] as const;
  * - `alongside`: the flow plays beside whatever else is playing. It waits
  *   for no other flow, and none waits for it.
  * - `on_request`: the flow never starts by itself. It takes its turn when
- *   its user asks for it, by picking it in a checklist.
+ *   its user asks for it, by picking it in a checklist or a resource centre.
  */
 export const playModes = ["in_turn", "alongside", "on_request"] as const;
 

@@ -1,5 +1,16 @@
 # @odux/flow-schema
 
+## 0.14.0
+
+### Minor Changes
+
+- A flow can hold a resource centre: a "Help" button that opens a list of the app's guides, its checklists and the customer's own help articles.
+  
+  - **A new step, `resource_centre`** (`ResourceCentreStep`): a title, a line under it, and its items (`ResourceItem`). An item starts a flow (`ResourceFlow`: `type: "flow"`, a flow's id and a label) or opens a page (`ResourceLink`: `type: "link"`, an address and a label). A flow is listed only to the users its rules are for, whatever page they are on.
+  - **A page's address is in full and over https,** with no space in it: the schema refuses `javascript:`, `http:` and an address with no host. A client puts it in a link, so hold a flow to the schema before publishing it.
+  - **`schemaVersion` is now 7.** A flow with a resource centre needs it, and `versionNeededBy` says so. Every other flow keeps the version it has.
+  - **`@odux/flow-schema/values` has `resourceItemTypes`,** and `stepTypes` has `resource_centre`.
+
 ## 0.13.0
 
 ### Minor Changes

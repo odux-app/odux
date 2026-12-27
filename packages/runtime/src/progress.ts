@@ -18,6 +18,13 @@ export interface Kept {
    */
   readonly asked?: string | undefined;
   /**
+   * The ids of the flows beside the guide that their user asked for, by
+   * picking each in a resource centre: a checklist they had closed, say. It
+   * is on every page of the tab from then on, whatever its rules say and
+   * though they ended it before, until they end it again.
+   */
+  readonly askedBeside: readonly string[];
+  /**
    * The step each flow that plays beside the guide is at (`plays` in
    * flow-schema): a hotspot, a banner. One whose rules have taken it off the
    * page keeps its place for when it is back, and one that has ended has none.
@@ -37,7 +44,7 @@ export type Store = Pick<Storage, "getItem" | "setItem">;
 /** The one entry odux keeps in the store. */
 export const key = "odux:guide";
 
-const nothing: Kept = { beside: [], ended: [] };
+const nothing: Kept = { askedBeside: [], beside: [], ended: [] };
 
 /**
  * The tab's own storage, which the browser keeps for as long as the tab is
@@ -68,15 +75,19 @@ export function readKept(store: Store | undefined): Kept {
   try {
     const kept: unknown = JSON.parse(store.getItem(key) ?? "null");
     // Nothing kept yet is null, and reading these off null throws, as text that isn't JSON does.
-    const { at, asked, beside, ended } = kept as {
+    const { at, asked, askedBeside, beside, ended } = kept as {
       at?: unknown;
       asked?: unknown;
+      askedBeside?: unknown;
       beside?: unknown;
       ended?: unknown;
     };
     return {
       at: placeOf(at),
       ...(typeof asked === "string" ? { asked } : {}),
+      askedBeside: Array.isArray(askedBeside)
+        ? askedBeside.filter((id) => typeof id === "string")
+        : [],
       beside: Array.isArray(beside) ? beside.flatMap((place: unknown) => placeOf(place) ?? []) : [],
       ended: Array.isArray(ended) ? ended.filter((id) => typeof id === "string") : [],
     };
@@ -87,14 +98,24 @@ export function readKept(store: Store | undefined): Kept {
 
 /**
  * Keeps this in the store. A store that is full or refuses the write keeps
- * what it had. The places beside the guide are written only while there are
- * some, and the guide asked for only while one is on screen.
+ * what it had. The places beside the guide and the flows asked for beside
+ * it are written only while there are some, and the guide asked for only
+ * while one is on screen.
  */
-export function writeKept(store: Store | undefined, { at, asked, beside, ended }: Kept): void {
+export function writeKept(
+  store: Store | undefined,
+  { at, asked, askedBeside, beside, ended }: Kept,
+): void {
   try {
     store?.setItem(
       key,
-      JSON.stringify(beside.length > 0 ? { at, asked, beside, ended } : { at, asked, ended }),
+      JSON.stringify({
+        at,
+        asked,
+        ...(askedBeside.length > 0 ? { askedBeside } : {}),
+        ...(beside.length > 0 ? { beside } : {}),
+        ended,
+      }),
     );
   } catch {
     // Nothing to do: the guide plays on from memory on this page.

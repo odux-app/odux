@@ -50,6 +50,15 @@ const flow = {
       title: "What to do next",
       items: [{ flowId: "flow_add_customer", label: "Add a customer" }],
     },
+    {
+      type: "resource_centre",
+      id: "help",
+      title: "Help",
+      items: [
+        { type: "flow", flowId: "flow_add_customer", label: "Add a customer" },
+        { type: "link", url: "https://help.pennywell.example/", label: "All help articles" },
+      ],
+    },
   ],
 };
 
@@ -244,7 +253,7 @@ describe("a flow that holds something this runtime doesn't know is refused whole
         ...flow,
         steps: [...flow.steps, { type: "survey", id: "ask", body: "How was it?" }],
       },
-      refusal: { at: "steps[5].type", value: "survey" },
+      refusal: { at: "steps[6].type", value: "survey" },
     },
     {
       // A rule it can't judge: skipping it would show the flow to everyone.
@@ -350,6 +359,165 @@ describe("a flow with a start and a stop date", () => {
   ])("isn't refused for a date it can't read, which the schema refuses: $case", ({ dates }) => {
     expect(refusalOf(scheduled(dates))).toBeUndefined();
     expect(schemaAccepts(scheduled(dates))).toBe(false);
+  });
+});
+
+// A resource centre's button says its title, and each of its lines starts a
+// flow or opens a page and says which. One that holds none of these as text
+// would be a button that says nothing, or a line that does nothing, on a
+// customer's page. And a page's address is one the runtime will put in a
+// link: in full and over https, never one that runs as script.
+describe("a flow with a resource centre", () => {
+  const guide = { type: "flow", flowId: "flow_add_customer", label: "Add a customer" };
+  const page = { type: "link", url: "https://help.pennywell.example/", label: "All articles" };
+  const centre = (change: object) => withStep(5, change);
+
+  it.each([
+    { case: "a line under its title", change: { body: "Guides and articles." } },
+    { case: "pages alone", change: { items: [page] } },
+    { case: "flows alone, two of them the same", change: { items: [guide, guide] } },
+    {
+      case: "a page with a path, a query and a fragment",
+      change: {
+        items: [{ ...page, url: "https://help.pennywell.example/articles/terms?lang=en#net-30" }],
+      },
+    },
+    {
+      case: "a page on a port of its host",
+      change: { items: [{ ...page, url: "https://help.pennywell.example:8443/articles" }] },
+    },
+  ])("plays with $case, as the schema accepts it", ({ change }) => {
+    expect(refusalOf(centre(change))).toBeUndefined();
+    expect(schemaAccepts(centre(change))).toBe(true);
+  });
+
+  it.each([
+    { case: "no title", change: { title: undefined }, at: "title", value: undefined },
+    { case: "an empty title", change: { title: "" }, at: "title", value: "" },
+    { case: "a title that is no text", change: { title: 3 }, at: "title", value: 3 },
+    { case: "no items", change: { items: undefined }, at: "items", value: undefined },
+    { case: "items that are no list", change: { items: page }, at: "items", value: page },
+    {
+      case: "an item that is an address alone",
+      change: { items: [guide, page.url] },
+      at: "items[1]",
+      value: page.url,
+    },
+    { case: "an item that is nothing", change: { items: [null] }, at: "items[0]", value: null },
+    {
+      case: "an item that doesn't say what it is",
+      change: { items: [{ flowId: "flow_add_customer", label: "Add a customer" }] },
+      at: "items[0].type",
+      value: undefined,
+    },
+    {
+      case: "an item of a kind this runtime has never heard of",
+      change: { items: [guide, { type: "video", url: page.url, label: "Watch" }] },
+      at: "items[1].type",
+      value: "video",
+    },
+    {
+      case: "a flow's item with no flow",
+      change: { items: [{ type: "flow", label: "Add a customer" }] },
+      at: "items[0].flowId",
+      value: undefined,
+    },
+    {
+      case: "a flow's item with an address in place of its flow",
+      change: { items: [{ type: "flow", url: page.url, label: "Add a customer" }] },
+      at: "items[0].flowId",
+      value: undefined,
+    },
+    {
+      case: "a flow's item with an empty flow id",
+      change: { items: [{ ...guide, flowId: "" }] },
+      at: "items[0].flowId",
+      value: "",
+    },
+    {
+      case: "a page's item with no address",
+      change: { items: [{ type: "link", label: "All articles" }] },
+      at: "items[0].url",
+      value: undefined,
+    },
+    {
+      case: "a page's item with a flow in place of its address",
+      change: { items: [{ type: "link", flowId: "flow_add_customer", label: "All articles" }] },
+      at: "items[0].url",
+      value: undefined,
+    },
+    {
+      case: "a page's item whose address is no text",
+      change: { items: [{ ...page, url: { href: page.url } }] },
+      at: "items[0].url",
+      value: { href: page.url },
+    },
+    {
+      case: "an item with nothing to say",
+      change: { items: [guide, { type: "link", url: page.url }] },
+      at: "items[1].label",
+      value: undefined,
+    },
+    {
+      case: "an item with empty words",
+      change: { items: [{ ...guide, label: "" }] },
+      at: "items[0].label",
+      value: "",
+    },
+    {
+      case: "an item whose words are no text",
+      change: { items: [{ ...page, label: ["All", "articles"] }] },
+      at: "items[0].label",
+      value: ["All", "articles"],
+    },
+  ])("is refused whole for $case, which the schema refuses too", ({ change, at, value }) => {
+    expect(refusalOf(centre(change))).toEqual({ at: `steps[5].${at}`, value });
+    expect(schemaAccepts(centre(change))).toBe(false);
+  });
+
+  it.each([
+    { case: "script", url: "javascript:alert(document.cookie)" },
+    { case: "script, in capitals", url: "JavaScript:alert(document.cookie)" },
+    { case: "a page written into the address", url: "data:text/html,<script>alert(1)</script>" },
+    { case: "a page over plain http", url: "http://help.pennywell.example/" },
+    { case: "a page of whatever scheme this one has", url: "//help.pennywell.example/" },
+    { case: "a path on the customer's own site", url: "/help/articles" },
+    { case: "a host alone", url: "help.pennywell.example" },
+    { case: "https with no host", url: "https:///articles" },
+    { case: "https and nothing after it", url: "https://" },
+    { case: "an address with a space before it", url: " https://help.pennywell.example/" },
+    { case: "an address with a space in it", url: "https://help.pennywell.example/payment terms" },
+    {
+      case: "an address with a line break in it",
+      url: "https://help.pennywell.example/\njavascript:alert(1)",
+    },
+    { case: "an email", url: "mailto:help@pennywell.example" },
+    { case: "nothing", url: "" },
+  ])(
+    "is refused whole for a page whose address is $case, which the schema refuses too",
+    ({ url }) => {
+      const flow = centre({ items: [guide, { ...page, url }] });
+      expect(refusalOf(flow)).toEqual({ at: "steps[5].items[1].url", value: url });
+      expect(schemaAccepts(flow)).toBe(false);
+    },
+  );
+
+  it("isn't refused for an empty list, which the schema refuses: it has nothing to draw", () => {
+    expect(refusalOf(centre({ items: [] }))).toBeUndefined();
+    expect(schemaAccepts(centre({ items: [] }))).toBe(false);
+  });
+
+  it("isn't refused for an item whose flow isn't on the page: the line is left out", () => {
+    const elsewhere = centre({
+      items: [{ type: "flow", flowId: "flow_never_published", label: "Do it" }],
+    });
+    expect(refusalOf(elsewhere)).toBeUndefined();
+    expect(schemaAccepts(elsewhere)).toBe(true);
+  });
+
+  it("isn't refused for a field it doesn't know on an item, which an old client ignores", () => {
+    const later = centre({ items: [{ ...page, icon: "book" }] });
+    expect(refusalOf(later)).toBeUndefined();
   });
 });
 
@@ -751,6 +919,9 @@ describe("every place the schema allows only named values", () => {
       "ModalStep.type",
       "Placement",
       "Plays",
+      "ResourceCentreStep.type",
+      "ResourceFlow.type",
+      "ResourceLink.type",
       "RouteRule.type",
       "RowIndex.kind",
       "ScheduleRule.type",
@@ -771,6 +942,9 @@ describe("every place the schema allows only named values", () => {
       "Flow.shownAttributes -> ShownAttribute",
       "Flow.steps -> Step",
       "Flow.targeting -> TargetingRule",
+      "ResourceCentreStep -> ResourceItem",
+      "ResourceItem -> ResourceFlow",
+      "ResourceItem -> ResourceLink",
       "Row.index -> RowIndex",
       "ShownAttribute.alternates -> Fingerprint",
       "ShownAttribute.target -> Fingerprint",
@@ -779,6 +953,7 @@ describe("every place the schema allows only named values", () => {
       "Step -> BeaconStep",
       "Step -> ChecklistStep",
       "Step -> ModalStep",
+      "Step -> ResourceCentreStep",
       "Step -> TooltipStep",
       "TargetingRule -> FlowCompletionRule",
       "TargetingRule -> FlowDismissalRule",

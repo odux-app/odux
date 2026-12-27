@@ -12,6 +12,7 @@ import type { Flow } from "./flow.ts";
 export function versionNeededBy(
   flow: Pick<Flow, "targeting" | "steps" | "plays" | "shownAttributes">,
 ): number {
+  if (flow.steps.some((step) => step.type === "resource_centre")) return 7;
   if (flow.plays === "on_request" || flow.steps.some((step) => step.type === "checklist")) {
     return 6;
   }

@@ -10,6 +10,7 @@ import {
   placements,
   platforms,
   playModes,
+  resourceItemTypes,
   rowIndexKinds,
   schemaVersion,
   stepTypes,
@@ -22,6 +23,7 @@ import {
 
 const inFlow: readonly (readonly (string | number)[])[] = [
   stepTypes,
+  resourceItemTypes,
   platforms,
   playModes,
   bannerEdges,

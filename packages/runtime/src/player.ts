@@ -3,7 +3,7 @@
 // ends when the user says so, and carries on from the same step on the next
 // page.
 import { pageOnRoute, tuningOf, type AnchorOptions, type Anchoring } from "@odux/engine-web";
-import type { ChecklistStep, Flow, Step, Theme } from "@odux/flow-schema";
+import type { ChecklistStep, Flow, ResourceCentreStep, Step, Theme } from "@odux/flow-schema";
 import { watchAddress } from "./address.ts";
 import { showBanner } from "./banner.ts";
 import { showBeacon } from "./beacon.ts";
@@ -16,6 +16,7 @@ import { showModal } from "./modal.ts";
 import { onThisPlatform } from "./platform.ts";
 import { readKept, storeOf, writeKept, type Kept, type Place, type Store } from "./progress.ts";
 import { refusalOf } from "./refuse.ts";
+import { showResources, type ResourceLine } from "./resources.ts";
 import { readShown, type ShownAt } from "./shown.ts";
 import {
   failedRule,
@@ -37,6 +38,8 @@ export interface Labels {
   readonly close: string;
   /** What a screen reader hears the tick of a checklist's done item called. */
   readonly completed: string;
+  /** What a screen reader hears after the words of a resource centre's line that opens a page. */
+  readonly newTab: string;
 }
 
 const defaultLabels: Labels = {
@@ -44,6 +47,7 @@ const defaultLabels: Labels = {
   done: "Done",
   close: "Close",
   completed: "Completed",
+  newTab: "Opens in a new tab",
 };
 
 /**
@@ -156,8 +160,13 @@ export interface Player {
 /** A step on the page, whatever its kind. */
 interface Shown {
   remove(): void;
-  /** Draws again what it shows of the flows its user has ended: a checklist's ticks. */
+  /**
+   * Draws again what it shows of the page's flows: a checklist's ticks, and
+   * the lines of a resource centre.
+   */
   refresh?(): void;
+  /** Opens what it holds closed, as a checklist holds its list, for a user who asked for it. */
+  open?(focus: boolean): void;
 }
 
 /** A flow on the page. */
@@ -188,8 +197,8 @@ interface Lane {
  * hasn't ended and whose rules all hold, so their order is their priority,
  * and the others wait: none starts on the page where another has just
  * ended. A flow that says it plays only on request (`plays`) is never one
- * of them: it starts when its user picks it from a checklist, and at no
- * other time. A flow that holds anything this runtime doesn't know is left
+ * of them: it starts when its user picks it from a checklist or a resource
+ * centre, and at no other time. A flow that holds anything this runtime doesn't know is left
  * out whole (refuse.ts).
  *
  * **Who it is for.** A flow's rules say where it starts and for whom
@@ -262,6 +271,24 @@ interface Lane {
  * The checklist's own flow is completed by the button it shows once every
  * line is ticked, and dismissed by its cross.
  *
+ * **A resource centre.** A flow with a resource centre step plays beside
+ * the others as a checklist does, and for the same reason. It is where a
+ * user who wants help looks, so nothing ends it: it is on the page wherever
+ * its flow's rules hold. Each of its lines is a page it opens, or one of
+ * the page's flows. A flow is a line only while every rule of that flow but
+ * the ones on the page's route holds for this user now: who they are, what
+ * they have completed or dismissed, and the dates. A rule on the route says
+ * where a flow starts by itself, and a user who looks in the resource
+ * centre is asking for it here. A flow its user has ended is a line too:
+ * this is where they find it again. What a listed flow reads of its user
+ * from the page is read for as long as it is listed, ended or not.
+ *
+ * Picking a guide's line starts it as a checklist's line does. Picking a
+ * flow that plays beside the guide, as a checklist does, puts it on the
+ * page where it wasn't: on a page its own rules keep it from, and though
+ * its user ended it before. It then stays in that tab, on every page,
+ * until its user ends it again, and a checklist opens its list.
+ *
  * **Moving on.** A step moves on in one of two ways, as the flow says
  * (`advance`). By its button, "Next", or "Done" on the last step, which a
  * modal always has. Or by a click on the step's own element, which the page
@@ -296,8 +323,9 @@ interface Lane {
  *
  * **Keyboard focus.** A step reached with a button of the step before it
  * takes focus, since that button is gone, and so does the first step of a
- * guide picked from a checklist with the keyboard. A step reached any other
- * way leaves focus where the user has it.
+ * guide picked from a checklist or a resource centre with the keyboard, and
+ * the button of a checklist picked that way. A step reached any other way
+ * leaves focus where the user has it.
  *
  * **The engine's values.** A flow may deliver the weights and thresholds
  * its steps are looked for by (`engine`, read by `tuningOf`), so that a
@@ -361,17 +389,19 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   /** Every flow this runtime plays, in the order of their priority. */
   let playable: readonly Flow[] = [];
   /**
-   * The flows that play beside the others. One with a checklist does,
-   * whatever it says: it lists guides, and taking the turn it would hold
-   * every one of them back.
+   * The flows that play beside the others. One with a checklist or a
+   * resource centre does, whatever it says: it lists guides, and taking the
+   * turn it would hold every one of them back.
    */
   let alongside: readonly Flow[] = [];
-  /** The flows that start only when their user asks for one, by picking it in a checklist. */
+  /** The flows that start only when their user asks for one, by picking it in a checklist or a resource centre. */
   let onRequest: readonly Flow[] = [];
   /** The flows that take their turn by themselves, in the order of their priority. */
   let inTurn: readonly Flow[] = [];
   /** Every flow that plays in the guide's turn, however it starts. */
   let guides: readonly Flow[] = [];
+  /** The flows that a resource centre of the page names, which it lists while their rules hold. */
+  let listed: readonly Flow[] = [];
   /** Each flow as it was last given, as text, with the flow that is played for it. */
   let taken = new Map<string, { readonly text: string; readonly flow: Flow }>();
   /**
@@ -394,8 +424,18 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
         return [flow];
       });
     alongside = playable.filter(
-      (flow) => flow.plays === "alongside" || flow.steps.some((step) => step.type === "checklist"),
+      (flow) =>
+        flow.plays === "alongside" ||
+        flow.steps.some((step) => step.type === "checklist" || step.type === "resource_centre"),
     );
+    const named = alongside.flatMap((flow) =>
+      flow.steps.flatMap((step) =>
+        step.type === "resource_centre"
+          ? step.items.flatMap((item) => (item.type === "flow" ? [item.flowId] : []))
+          : [],
+      ),
+    );
+    listed = playable.filter((flow) => named.includes(flow.id));
     onRequest = playable.filter((flow) => flow.plays === "on_request" && !alongside.includes(flow));
     inTurn = playable.filter((flow) => !alongside.includes(flow) && !onRequest.includes(flow));
     guides = [...inTurn, ...onRequest];
@@ -500,6 +540,16 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   const waiting = (ended: Ended): Flow[] =>
     playable.filter((flow) => kept.asked === flow.id || !over(flow.id, ended));
 
+  /**
+   * The flows whose rules are still held, and so the ones that read what
+   * the page shows of its user: the ones that could still start, and the
+   * ones a resource centre lists by their rules, ended or not.
+   */
+  const watched = (ended: Ended): Flow[] => [...new Set([...waiting(ended), ...listed])];
+
+  /** The flows asked for beside the guide, without this one. */
+  const askedBut = (flow: string): string[] => kept.askedBeside.filter((id) => id !== flow);
+
   /** The places kept for the flows beside the guide, without this flow's. */
   const besideBut = (flow: string): Place[] => kept.beside.filter((place) => place.flow !== flow);
 
@@ -527,6 +577,26 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   };
 
   /**
+   * A resource centre's lines as they stand: each page it opens, and each
+   * flow of the page that every rule of the flow but the ones on the page's
+   * route allows this user now. Never the centre's own flow.
+   */
+  const resourcesOf = (step: ResourceCentreStep): ResourceLine[] => {
+    const ended = everEnded();
+    return step.items.flatMap((item): ResourceLine[] => {
+      if (item.type === "link") return [{ label: item.label, href: item.url }];
+      const flow = playable.find((each) => each.id === item.flowId);
+      if (!flow || flow.steps.includes(step)) return [];
+      const rules = flow.targeting.filter((rule) => rule.type !== "route");
+      if (failedRule(rules, audience(ended, flow)) !== undefined) return [];
+      const pick = (): void => {
+        request(flow.id);
+      };
+      return [{ label: item.label, pick }];
+    });
+  };
+
+  /**
    * Plays a flow from one of its steps: in its turn, or in a lane of its own
    * beside the guide. `asked` where its user asked for it, with a button of
    * odux's, which keyboard focus then follows to its first step.
@@ -539,11 +609,11 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       lane.at = undefined;
       const ended = [...kept.ended.filter((id) => id !== flow.id), flow.id];
       if (lane === turn) {
-        keep({ beside: kept.beside, ended });
+        keep({ askedBeside: kept.askedBeside, beside: kept.beside, ended });
         endedHere = true;
       } else {
         beside.delete(flow.id);
-        keep({ ...kept, beside: besideBut(flow.id), ended });
+        keep({ ...kept, askedBeside: askedBut(flow.id), beside: besideBut(flow.id), ended });
       }
       const how = completed ? "completed" : "dismissed";
       here[how].push(flow.id);
@@ -593,7 +663,8 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
           next,
           close,
           lines: linesOf,
-          completed: labels.completed,
+          resources: resourcesOf,
+          labels,
           focus: withFocus,
           heard: (outcome) => {
             onOutcome?.(place, outcome);
@@ -626,25 +697,58 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   };
 
   /**
-   * Starts the guide its user asked for, from its first step, whatever its
-   * rules say and though they may have ended it before. It takes the turn of
-   * a guide on screen, which is put aside as neither completed nor
-   * dismissed, and starts again when its own rules next hold. Nothing for a
-   * flow this page doesn't have as a guide, nor for the one on screen.
+   * Starts the flow its user asked for, whatever its rules say and though
+   * they may have ended it before.
+   *
+   * A guide starts from its first step. It takes the turn of a guide on
+   * screen, which is put aside as neither completed nor dismissed, and
+   * starts again when its own rules next hold. Nothing for the one on
+   * screen.
+   *
+   * A flow that plays beside the guide is put on the page where it isn't:
+   * from its first step where its user ended it before, and otherwise from
+   * the step kept for it. What it holds closed is opened, as a checklist's
+   * list is.
+   *
+   * Nothing for a flow this page doesn't have.
    */
   function request(id: string): void {
+    if (stopped) return;
     const flow = guides.find((each) => each.id === id);
-    if (stopped || !flow || turn.playing?.flow === flow) return;
+    if (!flow) {
+      const other = alongside.find((each) => each.id === id);
+      if (other) requestBeside(other);
+      return;
+    }
+    if (turn.playing?.flow === flow) return;
     turn.playing?.shown.remove();
     turn.playing = undefined;
     turn.at = undefined;
     // Asked for from here on, so that what the page shows of its user is
     // read before its first step looks for anything: a flow that has ended
     // reads nothing of the page.
-    keep({ beside: kept.beside, ended: kept.ended, asked: flow.id });
-    onPage.watch(waiting(everEnded()));
+    keep({ askedBeside: kept.askedBeside, beside: kept.beside, ended: kept.ended, asked: flow.id });
+    onPage.watch(watched(everEnded()));
     run(flow, 0, turn, true);
     // The page's address and the next date are now watched as this guide needs.
+    start();
+  }
+
+  function requestBeside(flow: Flow): void {
+    // Read before anything is drawn: the button that was pressed for it is odux's.
+    const focus = focusInGuide();
+    if (!beside.get(flow.id)?.playing) {
+      const ended = everEnded();
+      const place = over(flow.id, ended)
+        ? undefined
+        : kept.beside.find((at) => at.flow === flow.id);
+      keep({ ...kept, askedBeside: [...askedBut(flow.id), flow.id] });
+      onPage.watch(watched(ended));
+      const lane: Lane = { at: undefined, playing: undefined };
+      beside.set(flow.id, lane);
+      run(flow, place ? stepAt(flow, place) : 0, lane, false, focus);
+    }
+    beside.get(flow.id)?.playing?.shown.open?.(focus);
     start();
   }
 
@@ -668,8 +772,9 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   function start(focused?: string): void {
     if (stopped) return;
     const ended = everEnded();
-    // Before any rule is held: a flow that has ended reads nothing more.
-    onPage.watch(waiting(ended));
+    // Before any rule is held: a flow that has ended reads nothing more,
+    // unless a resource centre lists it.
+    onPage.watch(watched(ended));
     const holds = (flow: Flow): boolean =>
       !over(flow.id, ended) && failedRule(flow.targeting, audience(ended, flow)) === undefined;
 
@@ -690,7 +795,8 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       // Asked of each as its turn in the list comes: one before it may have
       // ended as it started.
       const on = beside.get(flow.id);
-      const due = holds(flow);
+      // One its user asked for is on the page whatever its rules say.
+      const due = kept.askedBeside.includes(flow.id) || holds(flow);
       if (on && !due) {
         // Off the page, and not ended: its place stays kept for when it is back.
         on.playing?.shown.remove();
@@ -723,7 +829,8 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       });
     }
 
-    // A flow that has just ended may be an item of a checklist on the page.
+    // A flow that has just ended may be an item of a checklist on the page,
+    // and what a rule reads may have changed the lines of a resource centre.
     for (const lane of beside.values()) lane.playing?.shown.refresh?.();
 
     // The rules are held again when the next date of any of them comes. A
@@ -758,8 +865,12 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       return waiting(ended).flatMap((flow) => {
         // The guide that plays is held back by no rule: its rules said where
         // it starts. A flow beside it is on the page only while its rules hold.
-        // Nor is one that starts only when asked for: its rules aren't held.
-        const playing = flow === turn.playing?.flow || onRequest.includes(flow);
+        // Nor is one that starts only when asked for, or that its user asked
+        // for beside the guide: its rules aren't held.
+        const playing =
+          flow === turn.playing?.flow ||
+          onRequest.includes(flow) ||
+          kept.askedBeside.includes(flow.id);
         const failed = playing ? undefined : failedRule(flow.targeting, audience(ended, flow));
         return failed ? [{ flow: flow.id, ...failed }] : [];
       });
@@ -835,8 +946,10 @@ interface Showing {
   readonly close: Control;
   /** A checklist's lines, as they stand each time it asks. */
   readonly lines: (step: ChecklistStep) => readonly ChecklistLine[];
-  /** What a done line's tick is called. */
-  readonly completed: string;
+  /** A resource centre's lines, as they stand each time it asks. */
+  readonly resources: (step: ResourceCentreStep) => readonly ResourceLine[];
+  /** The words a screen reader hears: a done line's tick, and a line that opens a page. */
+  readonly labels: Labels;
   readonly focus: boolean;
   readonly heard: (outcome: Anchoring["outcome"]) => void;
   readonly hidden: (why: Hidden) => void;
@@ -845,13 +958,22 @@ interface Showing {
 function showStep(
   host: Host,
   step: Step,
-  { anchoring, theme, next, close, lines, completed, focus, heard, hidden }: Showing,
+  { anchoring, theme, next, close, lines, resources, labels, focus, heard, hidden }: Showing,
 ): Shown {
   if (step.type === "checklist") {
     return showChecklist(host, step, {
       lines: () => lines(step),
       controls: { next, close },
-      doneLabel: completed,
+      doneLabel: labels.completed,
+      focus,
+      theme,
+    });
+  }
+  if (step.type === "resource_centre") {
+    // No buttons of the guide's: its user neither moves on from it nor ends it.
+    return showResources(host, step, {
+      lines: () => resources(step),
+      newTabLabel: labels.newTab,
       focus,
       theme,
     });

@@ -8,7 +8,7 @@
         "schemaVersion": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 6,
+          "maximum": 7,
           "description": "The oldest schema version a client must understand to play this flow: the lowest that has everything the flow holds, so that the most clients can play it. A client refuses a flow that needs a newer version than it knows. Bumped only by changes an old client can't safely ignore: a new step type, targeting rule or enum value, a renamed field, or an optional field becoming required. New optional fields don't bump it, because clients ignore fields they don't know, except one that changes who the flow is for: a client that ignored it would show the flow to other users. Version 2 added the flow_dismissal targeting rule. Version 3 added the banner step, and flows that play alongside the others (`plays`). Version 4 added the attributes a flow reads from what the screen shows (`shownAttributes`). Version 5 added the schedule targeting rule. Version 6 added the checklist step, and `on_request` for `plays`."
         },
         "id": {
@@ -847,6 +847,9 @@
         },
         {
           "$ref": "#/$defs/ChecklistStep"
+        },
+        {
+          "$ref": "#/$defs/ResourceCentreStep"
         }
       ]
     },
@@ -1080,6 +1083,103 @@
         "label"
       ],
       "description": "One line of a checklist: a guide to do. It is ticked once its user has completed the flow, by moving on from its last step, whether they started it from the checklist or it started by itself, and never by dismissing it. Picking the item starts the flow from its first step, in the turn of any guide then on screen, whatever the flow's targeting rules say, and again for a user who has ended it before. A client leaves out an item whose flow it wasn't sent, unless the item is ticked."
+    },
+    "ResourceCentreStep": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "resource_centre"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the resource centre is called, as plain text: the words on the button that opens it, such as \"Help\"."
+        },
+        "body": {
+          "description": "A line under the title, as plain text.",
+          "type": "string",
+          "minLength": 1
+        },
+        "items": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ResourceItem"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "title",
+        "items"
+      ],
+      "description": "A place where a user finds the customer's guides, checklists and help articles; no target element. It shows as a button in a corner of the window, with its title, and the button opens the list of its items over the page. It takes neither the page nor keyboard focus from the user. A flow with a resource centre plays alongside the others, whatever its `plays` says: it lists guides, and may hold none of them back. Its user never moves on from the step and can't end its flow, so a step after it never shows: it is on the page wherever the flow's targeting rules hold."
+    },
+    "ResourceItem": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ResourceFlow"
+        },
+        {
+          "$ref": "#/$defs/ResourceLink"
+        }
+      ]
+    },
+    "ResourceFlow": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "flow"
+        },
+        "flowId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the flow that picking the item starts: a guide, or a flow with a checklist."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the item says, as plain text."
+        }
+      },
+      "required": [
+        "type",
+        "flowId",
+        "label"
+      ],
+      "description": "An item of a resource centre that starts one of the customer's flows. A client lists it only where it was sent the flow and every targeting rule of the flow but its `route` rules holds for this user now: who they are, what they have completed or dismissed, and the dates. A rule on the page says where a flow starts by itself, and a user who looks in the resource centre is asking for it here. A flow its user has ended is listed too: this is how they find it again. Picking the item starts a guide from its first step, in the turn of any guide then on screen, whatever the flow's `route` rules say. Picking a flow that plays alongside the others, as one with a checklist does, puts it on the page where it wasn't, though its user ended it before, and opens its list."
+    },
+    "ResourceLink": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "link"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https:\\/\\/[^\\s/?#]+[^\\s]*$",
+          "description": "The address of the page the item opens, in full and over https, as `https://help.example.com/invoices`. A client refuses any other kind of address: one that ran script, or loaded over plain http, would be the flow's way into the customer's page."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the item says, as plain text."
+        }
+      },
+      "required": [
+        "type",
+        "url",
+        "label"
+      ],
+      "description": "An item of a resource centre that opens a page, such as an article on the customer's help site. It opens apart from the app, in a new tab on the web, so the user's place in the app is kept, and the page it opens is told nothing of the one it was opened from."
     }
   }
 }

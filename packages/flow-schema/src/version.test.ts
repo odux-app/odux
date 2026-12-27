@@ -116,6 +116,18 @@ describe("the version a flow needs", () => {
     ).toBe(6);
   });
 
+  it("is 7 for a flow with a resource centre, whatever else it holds and whatever it says of playing", () => {
+    const centre: Step = {
+      type: "resource_centre",
+      id: "help",
+      title: "Help",
+      items: [{ type: "link", url: "https://help.example.com/", label: "All help articles" }],
+    };
+    expect(versionNeededBy({ targeting: [], steps: [centre] })).toBe(7);
+    expect(versionNeededBy({ targeting: [], plays: "alongside", steps: [centre] })).toBe(7);
+    expect(versionNeededBy({ targeting: [], plays: "on_request", steps: [modal, centre] })).toBe(7);
+  });
+
   it("is the highest of what its parts need", () => {
     const rule: TargetingRule = { type: "flow_dismissal", flowId: "flow_welcome", dismissed: true };
     expect(versionNeededBy({ targeting: [rule], steps: [modal, banner] })).toBe(3);

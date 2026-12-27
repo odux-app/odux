@@ -1,5 +1,12 @@
 # @odux/engine-core
 
+## 0.14.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @odux/flow-schema@0.14.0
+
 ## 0.13.0
 
 ### Patch Changes

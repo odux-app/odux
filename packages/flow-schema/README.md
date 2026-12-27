@@ -18,7 +18,7 @@ import { Flow, type Fingerprint } from "@odux/flow-schema";
 // Check a flow before storing it:
 const flow = Flow.parse(JSON.parse(text));
 
-// A tooltip or a beacon points at an element by its fingerprint. A modal, a banner or a checklist has none.
+// A tooltip or a beacon points at an element by its fingerprint. A modal, a banner, a checklist or a resource centre has none.
 for (const step of flow.steps) {
   if (step.type === "tooltip" || step.type === "beacon") {
     const fingerprint: Fingerprint = step.target;
@@ -26,9 +26,10 @@ for (const step of flow.steps) {
 }
 ```
 
-- **`Flow`, `Step` and `Fingerprint`** are the schemas, and the types of the same names are what they parse to. A step is a tooltip, a modal, a beacon, a banner or a checklist, and a tooltip or a beacon says how the guide moves on from it (`advance`): by its button, or by a click on its element.
+- **`Flow`, `Step` and `Fingerprint`** are the schemas, and the types of the same names are what they parse to. A step is a tooltip, a modal, a beacon, a banner, a checklist or a resource centre, and a tooltip or a beacon says how the guide moves on from it (`advance`): by its button, or by a click on its element.
 - **A flow is a guide, or something that tells a user one thing.** A hotspot is a flow of one beacon step that plays alongside the others (`plays`), a banner a flow of one banner step, and an announcement pop-up a flow of one modal step.
 - **A checklist is a step that lists guides** (`checklist`): each item names a flow by its id and says what it is for. Picking an item starts its flow, and the item is ticked once its user has completed that flow, never for one they dismissed. A flow that says `plays: "on_request"` never starts by itself: it is one of several things to set up, and plays when picked. Either needs `schemaVersion` 6.
+- **A resource centre is a step that lists what helps a user** (`resource_centre`): each item starts a flow, by its id, or opens a page, by its address, and says what it is. A flow is listed only to the users its rules are for, whatever page they are on. A page is one of the customer's own, as a help article is, and its address is in full and over https. It needs `schemaVersion` 7.
 - **One guide plays on the web and in the mobile apps.** A fingerprint says the platform that made it (`platform`, left out for the web), and a step holds its element as the first platform captured it (`target`) and as the others did (`alternates`). A client plays a step by the first fingerprint made on its own platform and never reads another's.
 - **A flow can carry the engine's weights and thresholds** (`engine`), so that a tuning reaches clients already installed. A client that doesn't know the field keeps its own values.
 - **A flow can carry its own look** (`theme`): colours as `#rrggbb` or `#rrggbbaa`, one font name, and how round its corners are. Never CSS. A client draws what a theme leaves out, and every value it can't use, as its own, and one that doesn't know the field draws the whole guide so.

@@ -6,6 +6,7 @@ import type {
   BeaconStep,
   ChecklistStep,
   ModalStep,
+  ResourceCentreStep,
   TooltipStep,
 } from "@odux/flow-schema";
 import {
@@ -15,6 +16,7 @@ import {
   showBeacon,
   showChecklist,
   showModal,
+  showResources,
   showTooltip,
   type Banner,
   type BannerOptions,
@@ -26,6 +28,8 @@ import {
   type ModalOptions,
   type PlayOptions,
   type Player,
+  type Resources,
+  type ResourcesOptions,
   type Tooltip,
 } from "../../src/index.ts";
 
@@ -54,6 +58,8 @@ export interface TestPage {
   showBanner(step: BannerStep, options?: BannerOptions): Banner;
   /** Shows a checklist step with the page's own copy of the runtime. */
   showChecklist(step: ChecklistStep, options?: ChecklistOptions): Checklist;
+  /** Shows a resource centre step with the page's own copy of the runtime. */
+  showResources(step: ResourceCentreStep, options?: ResourcesOptions): Resources;
   /** Plays flows with the page's own copy of the runtime. */
   play(flows: readonly unknown[], options?: PlayOptions): Player;
   /**
@@ -86,6 +92,7 @@ window.oduxTest = {
   showBeacon: (step) => showBeacon(host, step),
   showBanner: (step, options) => showBanner(host, step, options),
   showChecklist: (step, options) => showChecklist(host, step, options),
+  showResources: (step, options) => showResources(host, step, options),
   play: (flows, options) => play(host, flows, options),
 };
 if (location.search === "?welcome") {

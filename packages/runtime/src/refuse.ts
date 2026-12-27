@@ -6,11 +6,13 @@ import {
   bannerEdges,
   placements,
   playModes,
+  resourceItemTypes,
   rowIndexKinds,
   schemaVersion,
   stepTypes,
   targetingRuleTypes,
 } from "@odux/flow-schema/values";
+import { overHttps } from "./https.ts";
 import { ownTarget } from "./platform.ts";
 
 /** What the runtime doesn't know in a flow. */
@@ -45,7 +47,8 @@ const known = (values: readonly unknown[], value: unknown): boolean => values.in
  * What is checked is every place the flow's schema allows only named values:
  * the flow's `schemaVersion` and how it shares the screen (`plays`), each
  * targeting rule's `type` and a user attribute rule's `operator`, each
- * step's `type`, a tooltip's `placement`, a banner's `edge`, what moves the
+ * step's `type`, a tooltip's `placement`, a banner's `edge`, what each item
+ * of a resource centre is (`type`), what moves the
  * guide on from a step (`advance`), and what the number on its element's
  * row counts (`target.signals.row.index.kind`), which is checked too for
  * each element the flow reads an attribute of its user from
@@ -157,6 +160,30 @@ function inStep(step: Fields, at: string): Refusal | undefined {
       for (const name of ["flowId", "label"]) {
         const value = fields[name];
         if (typeof value !== "string" || value === "") return { at: `${of}.${name}`, value };
+      }
+    }
+  }
+  if (step.type === "resource_centre") {
+    // Its title is its button's words, and each item starts a flow or opens
+    // a page. One of a kind this runtime has never heard of can't be left
+    // out: its user would look for it where its author put it.
+    if (typeof step.title !== "string" || step.title === "") {
+      return { at: `${at}.title`, value: step.title };
+    }
+    if (!Array.isArray(step.items)) return { at: `${at}.items`, value: step.items };
+    for (const [index, item] of step.items.entries()) {
+      const of = `${at}.items[${String(index)}]`;
+      const fields = fieldsOf(item);
+      if (!fields) return { at: of, value: item as unknown };
+      if (!known(resourceItemTypes, fields.type)) return { at: `${of}.type`, value: fields.type };
+      for (const name of [fields.type === "link" ? "url" : "flowId", "label"]) {
+        const value = fields[name];
+        if (typeof value !== "string" || value === "") return { at: `${of}.${name}`, value };
+      }
+      // A page's address is in full and over https. Any other could run
+      // script in the customer's page, as `javascript:` does in a link.
+      if (fields.type === "link" && !overHttps(fields.url as string)) {
+        return { at: `${of}.url`, value: fields.url };
       }
     }
   }

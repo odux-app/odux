@@ -950,8 +950,15 @@ describe("across pages", () => {
       kept: { beside: [{ flow: "tip", step: "export" }], ended: [] },
     },
     { held: JSON.stringify({ beside: "tip", ended: [] }), kept: { beside: [], ended: [] } },
+    {
+      // The flows asked for beside the guide: each an id, and nothing else.
+      held: JSON.stringify({ askedBeside: ["setup", 3, null, { flow: "news" }], ended: [] }),
+      kept: { askedBeside: ["setup"], beside: [], ended: [] },
+    },
+    { held: JSON.stringify({ askedBeside: "setup", ended: [] }), kept: { beside: [], ended: [] } },
   ])("reads $held from the store as $kept", ({ held, kept }) => {
-    expect(readKept(memory(held))).toEqual(kept);
+    // No flow asked for beside the guide, where the store names none.
+    expect(readKept(memory(held))).toEqual({ askedBeside: [], ...kept });
   });
 
   it("plays on within the page with nowhere to keep its place, and starts again on the next", async () => {

@@ -2,7 +2,7 @@
 
 The snippet a customer installs: it draws odux's guides on their page.
 
-So far it holds the loader a customer's script tag loads, the host, the player that starts the flows that are for this page and this user and plays their steps in order, the five kinds of step a flow has (the tooltip, the modal, the beacon, the banner and the checklist) and the check that refuses a flow it can't play. Nothing yet says how often a flow shows.
+So far it holds the loader a customer's script tag loads, the host, the player that starts the flows that are for this page and this user and plays their steps in order, the six kinds of step a flow has (the tooltip, the modal, the beacon, the banner, the checklist and the resource centre) and the check that refuses a flow it can't play. Nothing yet says how often a flow shows.
 
 ## Installing it: one script tag
 
@@ -52,17 +52,17 @@ The loader asks with `answerFor(window, { key, api })`, which resolves to `{ flo
 
 - **A step moves on in the way the flow says,** and in no other. By its button, "Next", or "Done" on the last step. Or, where a tooltip or a beacon says `advance: "target_click"`, by a click on the step's own element, which the page still gets: the step that says "open your invoices" moves on when the user opens them, and has no button.
 - **Every step can be ended.** Each has a cross, and Escape ends it too while keyboard focus is in a tooltip or on a modal. In a beacon's hint Escape hides the hint, as it does without a guide. The guide stops there, which dismisses it: no later step shows.
-- **A guide its user has ended never starts by itself for them again,** whether they dismissed it or completed it by moving on from its last step: not in that tab, not in another, and not on a later visit. A user who closes a guide doesn't get it back the next day. They find it again only where its author listed it in a checklist: see below.
+- **A guide its user has ended never starts by itself for them again,** whether they dismissed it or completed it by moving on from its last step: not in that tab, not in another, and not on a later visit. A user who closes a guide doesn't get it back the next day. They find it again only where its author listed it, in a checklist or a resource centre: see below.
 - **Only one step is on the page.** The step before is taken off, and its search for its element stopped, before the next shows. When the guide ends nothing of it is left: no element, no observer, no timer, no listener.
 - **It carries on across pages.** The user's place is kept in the tab's session storage, written before the click that moved the guide on reaches the page, so the page a link loads carries on at the same step. Where a router changes the page without a load, the next step shows as soon as its element is there.
 - **A step whose element isn't on the page waits for it** and shows nothing meanwhile, for as long as it takes: the guide never skips the step, never ends over it, and never scrolls the page to find it. `onTimedOut` hears when a step has waited its whole `wait` out, once for each wait that ran out.
 - **A step whose element the user can't see waits the same way.** Nothing is drawn while a dialog is over the element, its section is collapsed or its list has scrolled it away, and the step is back in the frame it can be seen again. Covered in part, it shows. `onHidden` hears, with `covered` or `clipped`, when the element has been hidden its whole `wait`, and never of one the user scrolled away from. `src/hidden.ts` says what counts.
 - **It takes the page's flows again while it plays.** `player.update(flows)` is given the flows as the API has them now. One that is the same as it was stays as it is drawn. One that changed is drawn again at the step its user is on, or at its first where that step has left it. One that is gone is taken off the page and isn't ended: published again, it carries on where its user was.
-- **One guide plays at a time.** The one the user is in the middle of carries on. Otherwise the first of `flows` starts that the user hasn't ended and whose rules all hold, and the rest wait for another page. A flow that holds anything this runtime doesn't know is left out whole. A flow that plays alongside the others takes no turn, and one that plays on request starts only when picked from a checklist: see below.
+- **One guide plays at a time.** The one the user is in the middle of carries on. Otherwise the first of `flows` starts that the user hasn't ended and whose rules all hold, and the rest wait for another page. A flow that holds anything this runtime doesn't know is left out whole. A flow that plays alongside the others takes no turn, and one that plays on request starts only when picked from a checklist or a resource centre: see below.
 - **A step is played by its fingerprint made on the web,** wherever the step holds it: its `target`, or the first of its `alternates` that was. A step captured only in a mobile app is left out, and the guide goes from the step before it to the step after. A flow whose steps with an element are all an app's isn't played at all.
 - **A flow's steps are found by the weights and thresholds the flow delivers** (`engine`), where it delivers any: in place of the ones `play` was given, and of the engine's own. A value the engine can't use changes nothing.
 - **Keyboard focus follows the guide** from a step to the next when the user pressed a button of the guide, and stays where it is when they clicked the page.
-- **The buttons' words are the caller's:** `labels: { next, done, close, completed }`, in English where left out. The last is what a screen reader hears a checklist's tick called.
+- **The buttons' words are the caller's:** `labels: { next, done, close, completed, newTab }`, in English where left out. The last two are what a screen reader hears a checklist's tick called, and what it hears after a resource centre's line that opens a page.
 
 The place is kept for the tab only: a link that opens a new tab starts there from what that tab has kept, which is nothing. `store` takes another place to keep it, and `null` keeps it nowhere.
 
@@ -165,6 +165,31 @@ A checklist is a flow with a checklist step: a list of the page's guides, each t
 - **A screen reader hears** whether the list is open, a region named by its title, how far along it is, and each done line's tick by name.
 - **A line that isn't done has a ring, and a done one a tick on a disc:** two shapes, so that neither says it by colour alone.
 - **Its words are text,** never HTML, and it fits a window narrower than itself.
+- **`refresh()`** draws its lines again, `open()` opens its list as its button does, and `remove()` takes it away.
+
+## The resource centre
+
+A resource centre is a flow with a resource centre step: a "Help" button that opens a list of the page's guides, its checklists and the customer's own help articles. `play` plays it with the rest.
+
+- **It plays beside the others,** as a checklist does. Its rules say where it shows and for whom.
+- **Nothing its user does ends it.** It has no cross: it is where they look for help, on every page its rules allow. So a page with one always loads the runtime.
+- **An item starts a flow or opens a page.** A flow is a guide, or one that plays beside it, as a checklist does. A page is an address its author gives, in full and over https.
+- **It lists a flow only to the users that flow is for:** every rule of the flow has to hold now but the ones on the page's route. Who the user is, what they have completed or dismissed, and the dates are all held. A rule on the route says where a flow starts by itself, and a user who looks here is asking for it on this page.
+- **A flow its user has ended is still a line:** this is where they find it again. What a listed flow reads of its user from the page (`shownAttributes`) is read for as long as it is listed.
+- **Picking a guide starts it** from its first step, as a checklist's line does.
+- **Picking a flow that plays beside the guide puts it on the page,** though its own rules keep it from this page and though its user ended it before, and a checklist opens its list. It stays in that tab, on every page, until its user ends it again. For every rule, and in every other tab, it is as ended as before.
+- **An item whose flow the page doesn't have is left out,** and so is the resource centre's own flow. With no line left it isn't drawn.
+
+### The resource centre step
+
+`showResources(host, step, { lines })` shows a resource centre step: a button in the bottom corner of the window that says the step's title. `lines` gives each line as it stands: its words, and what picking it does (`pick`) or the address it opens (`href`).
+
+- **It shares its corner with a checklist's button.** They are in one row, the resource centre's at the window's side, and one list is open at a time.
+- **The list opens and closes as a checklist's does,** and starts closed on every page. It moves none of the page and takes neither the page nor keyboard focus.
+- **A page opens in a new tab,** which is given no way back to this one and isn't told where its visitor came from (`rel="noopener noreferrer"`). Its line ends in an arrow, which a screen reader hears by name.
+- **An address that isn't in full and over https is never made a link:** the line is left out. `refusalOf` refuses a flow that holds one, and this is the second check.
+- **The keyboard reaches its button** after a checklist's, then, while the list is open, each line in order. A guide picked with the keyboard has focus on its first step, and a checklist picked that way on its button.
+- **Its words are text,** never HTML, and it fits a window narrower than itself.
 - **`refresh()`** draws its lines again, and `remove()` takes it away.
 
 ## The banner
@@ -197,7 +222,7 @@ A runtime stays installed for years, bundled into a customer's app or pinned to 
 
 - **It refuses the whole flow.** Playing the rest would show a guide with a step missing, and skipping a rule would show it to users it wasn't meant for.
 - **It says what it didn't know and where:** `{ at: "steps[3].type", value: "survey" }`.
-- **It checks every place the schema allows only named values:** the flow's `schemaVersion`, whether it plays in turn, each targeting rule's type and operator, each step's type, a tooltip's placement, a banner's edge, how a tooltip or a beacon moves on, and how the rows of a step's element are counted. A checklist has to hold its title and, for each item, a flow's id and a label: without them it would be a button that says nothing, or a line that starts nothing.
+- **It checks every place the schema allows only named values:** the flow's `schemaVersion`, whether it plays in turn, each targeting rule's type and operator, each step's type, a tooltip's placement, a banner's edge, how a tooltip or a beacon moves on, and how the rows of a step's element are counted. A checklist has to hold its title and, for each item, a flow's id and a label: without them it would be a button that says nothing, or a line that starts nothing. A resource centre has to hold its title and, for each item, its kind, its label, and a flow's id or an address in full and over https: any other address could run as script in the customer's page.
 - **A field it doesn't know is ignored,** so a flow can gain optional fields without leaving old runtimes behind.
 - **A flow's look is never a reason to refuse it,** nor are the engine's values it delivers: what can't be used there is left out, and the flow plays.
 - **It is not a validation.** odux's API validates a flow against the whole schema when it is published. This reads the schema's plain values and no Zod, which is twice the runtime's size budget.

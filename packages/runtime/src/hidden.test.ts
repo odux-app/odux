@@ -23,6 +23,20 @@ function the(page: Page, selector: string): HTMLElement {
   return element;
 }
 
+/**
+ * Checks what is at a point of a page that nothing has measured yet. It asks
+ * until the answer is the one expected: WebKit on Linux at times has nothing
+ * at any point of a page in a frame that has only just loaded.
+ */
+async function atPoint(
+  within: Document | ShadowRoot,
+  x: number,
+  y: number,
+  expected: Element | null,
+): Promise<void> {
+  await expect.poll(() => within.elementFromPoint(x, y)).toBe(expected);
+}
+
 /** What a click at the middle of the element's box would land on. */
 function atTheMiddleOf(target: Element): Element | null {
   const { left, top, width, height } = target.getBoundingClientRect();
@@ -382,7 +396,7 @@ describe("an element a box around it clips", () => {
       `<div style="position: absolute; left: 100px; top: 100px; width: 300px; height: 100px; overflow: auto"><table data-target style="height: 2000px; width: 100%"><tbody><tr><td>Invoices</td></tr></tbody></table></div>
        <footer id="footer" style="position: absolute; left: 0; top: 300px; width: 1024px; height: 468px; background: #eee">Footer</footer>`,
     );
-    expect(page.document.elementFromPoint(250, 434)).toBe(the(page, "#footer"));
+    await atPoint(page.document, 250, 434, the(page, "#footer"));
 
     expect(hiddenBy(target, page.document)).toBeUndefined();
   });
@@ -566,7 +580,7 @@ describe("an element in a web component", () => {
     const root = the(page, "app-part").attachShadow({ mode: "open" });
     root.innerHTML = `<button id="inside" style="width: 300px; height: 100px">Upgrade</button>`;
     const target = targetIn(page.document);
-    expect(root.elementFromPoint(250, 150)).toBe(root.querySelector("#inside"));
+    await atPoint(root, 250, 150, root.querySelector("#inside"));
 
     expect(hiddenBy(target, page.document)).toBeUndefined();
   });
@@ -646,14 +660,14 @@ describe("an element in an iframe", () => {
       `${inside}<div id='dot' style='position: absolute; left: 65px; top: 30px; width: 10px; height: 10px; background: red'>!</div><div id='other' style='position: absolute; left: 200px; top: 100px; width: 100px; height: 100px; background: white'>Other</div>`,
     );
     const within = frame.contentDocument;
-    // Asked again until the frame has been laid out: until then nothing is at any point of it.
-    await expect.poll(() => within?.elementFromPoint(70, 35)).toBe(within?.querySelector("#dot"));
+    if (!within) throw new Error("The frame has no document.");
+    await atPoint(within, 70, 35, within.querySelector("#dot"));
     for (const [x, y] of [
       [255, 132.5],
       [275, 140],
       [295, 147.5],
     ] as const) {
-      expect(within?.elementFromPoint(x, y)).toBe(within?.querySelector("#other"));
+      expect(within.elementFromPoint(x, y)).toBe(within.querySelector("#other"));
     }
 
     expect(hiddenBy(target, page.document)).toBeUndefined();

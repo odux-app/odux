@@ -2,10 +2,27 @@
 // and kept in the browser so that they still play when it can't be asked
 // (answer.ts), with the ones this runtime can't play left out.
 import type { Flow } from "@odux/flow-schema";
-import { answerFor, type Answer, type FlowStore, type Install } from "./answer.ts";
+import { answerFor, type Answer, type FlowStore } from "./answer.ts";
+import { flowsAddress } from "./hosts.ts";
 import { refusalOf } from "./refuse.ts";
 
-export { flowsKey, type FlowStore, type Install } from "./answer.ts";
+export { flowsKey, type FlowStore } from "./answer.ts";
+
+/** What a page that bundles the runtime says of its install. */
+export interface Install {
+  /**
+   * The page's install key, which stands for the customer's app in one
+   * environment, such as its staging. It is no secret: it is in the page of
+   * every visitor.
+   */
+  readonly key: string;
+  /**
+   * Where the API is, for a customer who serves it from their own site: its
+   * address up to the API's own paths, with no slash at the end, as
+   * `https://app.example/odux`. Left out, odux's own is asked (hosts.ts).
+   */
+  readonly api?: string;
+}
 
 export interface LoadOptions {
   /**
@@ -63,6 +80,10 @@ export const playable = (flows: readonly unknown[]): readonly Flow[] =>
  * A flow this runtime can't play is left out, whether it was fetched or
  * kept (refuse.ts). What is kept is the answer as it came.
  *
+ * The API is asked at odux's own address unless the page gives another
+ * (`api`), as a customer does who serves the API from their own site, where
+ * no block list's rule for odux's host can match it.
+ *
  * Nothing here throws or rejects: a page with the snippet on it is the
  * customer's, and no request of ours may break it.
  */
@@ -71,5 +92,6 @@ export async function loadFlows(
   install: Install,
   options?: LoadOptions,
 ): Promise<Loaded> {
-  return loadedFrom(await answerFor(view, install, options));
+  const asked = { key: install.key, api: install.api ?? flowsAddress };
+  return loadedFrom(await answerFor(view, asked, options));
 }

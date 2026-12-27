@@ -7,13 +7,13 @@ So far it holds the loader a customer's script tag loads, the host, the player t
 ## Installing it: one script tag
 
 ```html
-<script async src="https://<odux's host>/loader.js" data-odux-key="<install key>"></script>
+<script async src="https://flows.odux.app/loader.js" data-odux-key="<install key>"></script>
 ```
 
 The tag loads the loader, which is all a page pays where its user has no guide to see: about 1.3 kB gzipped, and one request.
 
 - **It asks odux's API for the page's flows, and loads the runtime only where one could play.** The runtime is the engine and everything that draws, about 30 kB gzipped. A page whose answer holds no flow loads none of it, and neither does a page whose user has ended every flow in the answer, by completing or closing it: an ended flow never starts again, so a user who has seen the product tour pays for no runtime from then on. Which of the rest starts, and when, takes the engine to say, so one flow not ended loads it.
-- **The tag gives the install key,** and nothing happens without one. The API is asked on the host the loader came from, so a customer's Content Security Policy names one host: in `script-src` for the two files and in `connect-src` for the request. `data-odux-api="https://…"` gives another address, for a customer who serves the API from their own site.
+- **The tag gives the install key,** and nothing happens without one. The API is asked on the host the loader came from, `flows.odux.app`, so a customer's Content Security Policy names one host: in `script-src` for the two files and in `connect-src` for the request. No hostname is built into the loader: one served from a customer's own site asks there. `data-odux-api="https://…"` gives another address, for a customer who serves the API from their own site.
 - **The runtime's file is held to its hash.** The loader names the one file it loads and carries that file's integrity hash, so the browser runs the file only if its bytes are the ones the loader was built with. The file's name holds its hash too, so a release never changes a file that was served: it serves another. A customer who pins the loader with an integrity hash of their own has pinned everything it loads.
 - **It tells the API which engine would play the answer** (`&engine=0.10.0`), after the install key and the highest `schemaVersion` it plays.
 - **It asks again while the page stays open,** fifty seconds after each answer. So a flow published, changed or taken down is on a page that was already open within a minute, with no page load, and a page that loaded no runtime loads it for the first flow that could play. A page in the background asks when it is next looked at. Each request that fails doubles the wait, up to an hour, and the API can name another wait with its answer (`again`, from ten seconds to an hour).
@@ -33,7 +33,7 @@ The tag loads the loader, which is all a page pays where its user has no guide t
 
 ## Getting the page's flows
 
-The loader asks with `answerFor(window, { key, api })`, which resolves to `{ flows, from, ahead }`: the API's flows for the page's install key as they came, whether the API gave them to this page (`api`) or an earlier answer left them in the browser (`kept`), and how far the API's clock was ahead of the device's, where the API gave its time. `loadFlows` is the same with the flows this runtime can't play left out, for a page that bundles the runtime and has no loader.
+The loader asks with `answerFor(window, { key, api })`, which resolves to `{ flows, from, ahead }`: the API's flows for the page's install key as they came, whether the API gave them to this page (`api`) or an earlier answer left them in the browser (`kept`), and how far the API's clock was ahead of the device's, where the API gave its time. `loadFlows` is the same with the flows this runtime can't play left out, for a page that bundles the runtime and has no loader: `loadFlows(window, { key })` asks `https://flows.odux.app`, and `api` gives another address, for a customer who serves the API from their own site.
 
 - **The API is asked every time, and what it answers plays.** A flow taken down or changed is gone or changed on the user's next page load, and within a minute on a page that stays open. The request is a plain GET, `/v1/flows?key=…&schema=…`, with the highest `schemaVersion` this runtime understands, and no cookie goes with it. The loader adds the version of its engine, `&engine=…`.
 - **A request says which flows the page has, and is sent none where they are still the ones.** The API names each list it sends (`version`), the name is kept with the flows, and the next request says it (`&have=…`). An answer with that name and no flows means the kept flows are the answer: nothing is sent or written again, on a page load or a minute later.

@@ -522,6 +522,64 @@ describe("the API's time", () => {
 // every load and each minute it stays open. So the API names each list it
 // sends, and a page that says the name of the one it has is sent the name
 // alone (answer.ts).
+describe("the address the API is asked at", () => {
+  /**
+   * A page whose requests are counted, and answered here or failed as a
+   * blocked one fails, so that none leaves the machine.
+   */
+  async function countingPage(answers = true) {
+    const { window } = await page();
+    const asked: URL[] = [];
+    window.fetch = (input) => {
+      asked.push(new URL(input instanceof window.Request ? input.url : String(input)));
+      return answers
+        ? Promise.resolve(new window.Response(JSON.stringify({ flows: [invoice] })))
+        : Promise.reject(new TypeError("Failed to fetch"));
+    };
+    return { window, asked };
+  }
+
+  it("is odux's own, flows.odux.app, where the page gives none", async () => {
+    const { window, asked } = await countingPage();
+
+    const loaded = await loadFlows(window, { key }, { store: null });
+
+    expect(asked.map((url) => url.origin + url.pathname)).toEqual([
+      "https://flows.odux.app/v1/flows",
+    ]);
+    expect(asked[0]?.searchParams.get("key")).toBe(key);
+    expect(loaded).toEqual({ flows: [invoice], from: "api" });
+  });
+
+  it("is the customer's where the page gives one, and odux's is asked nothing", async () => {
+    const { window, asked } = await countingPage();
+
+    const loaded = await loadFlows(
+      window,
+      { key, api: "https://app.example/odux" },
+      { store: null },
+    );
+
+    expect(asked.map((url) => url.origin + url.pathname)).toEqual([
+      "https://app.example/odux/v1/flows",
+    ]);
+    expect(loaded).toEqual({ flows: [invoice], from: "api" });
+  });
+
+  it("is the customer's alone: a request that fails there isn't made again at odux's", async () => {
+    const { window, asked } = await countingPage(false);
+
+    const loaded = await loadFlows(
+      window,
+      { key, api: "https://app.example/odux" },
+      { store: null },
+    );
+
+    expect(asked.map((url) => url.origin)).toEqual(["https://app.example"]);
+    expect(loaded).toEqual({ flows: [], from: "kept" });
+  });
+});
+
 describe("the name the API gives a list of flows", () => {
   /** A store that counts how often it was written to. */
   function counting() {

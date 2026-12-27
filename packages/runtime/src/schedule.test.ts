@@ -65,6 +65,22 @@ function from(moment: number) {
 }
 
 /**
+ * A clock that stands at one moment until the test moves it. A test that
+ * needs something done before a date, or looks at the page between two
+ * dates, moves the clock itself: on a busy machine a real one runs past the
+ * date while the test is still waiting for a page to open.
+ */
+function moved(moment: number) {
+  let now = moment;
+  return {
+    now: () => now,
+    to(next: number) {
+      now = next;
+    },
+  };
+}
+
+/**
  * How long a test waits for a date to come. One 150 ms off comes at once on
  * a quiet machine, and a wait ends as soon as it has. On a busy one it can be
  * seconds: in CI, a timer set 150 ms ahead once hadn't run two seconds later.
@@ -178,12 +194,15 @@ describe("a date that comes while the page is open", () => {
 
   it("puts up a banner at its start date, and takes it down at its stop date", async () => {
     const page = await openAppAt("/");
-    const { root, player } = playOn(page, [news([between(opens, opens + 300)])], from(opens - 150));
+    const clock = moved(opens - 150);
+    const { root, player } = playOn(page, [news([between(opens, opens + 300)])], clock);
     expect(banners(root)).toEqual([]);
 
+    clock.to(opens);
     await expect.poll(() => banners(root), soon).toEqual(["Two months free."]);
     expect(player.beside).toEqual([{ flow: "news", step: "news" }]);
 
+    clock.to(opens + 300);
     await expect.poll(() => banners(root), soon).toEqual([]);
     expect(player.beside).toEqual([]);
     expect(player.heldBack).toMatchObject([{ flow: "news", when: "after" }]);
@@ -232,8 +251,10 @@ describe("a date that comes while the page is open", () => {
       hello("second", [between(opens + 100, undefined)]),
       hello("first", [between(opens, undefined)]),
     ];
-    const { root, player } = playOn(page, flows, from(opens - 150));
+    const clock = moved(opens - 150);
+    const { root, player } = playOn(page, flows, clock);
 
+    clock.to(opens);
     await expect
       .poll(() => player.at, soon)
       .toEqual({
@@ -241,6 +262,7 @@ describe("a date that comes while the page is open", () => {
         step: "first-welcome",
       });
     // The second's date comes while the first plays, and one guide plays at a time.
+    clock.to(opens + 100);
     await aWhile();
     expect(player.at).toEqual({ flow: "first", step: "first-welcome" });
     expect(player.heldBack).toEqual([]);
@@ -267,14 +289,16 @@ describe("a date that comes while the page is open", () => {
 
   it("doesn't start a guide its user has ended in another tab by the time its date comes here", async () => {
     // The other tab's clock is a moment ahead: the guide starts there first,
-    // and its user ends it before this tab's timer runs.
+    // and its user ends it before the date comes in this tab.
     const ended = memory();
     const page = await openAppAt("/");
     const flows = [hello("launch", [between(opens, undefined)])];
-    const { root } = playOn(page, flows, { ...from(opens - 150), ended });
+    const clock = moved(opens - 150);
+    const { root } = playOn(page, flows, { now: clock.now, ended });
     const other = playOn(await openAppAt("/"), flows, { ...at(opens), ended });
     button(other.root, "next").click();
 
+    clock.to(opens);
     await aWhile();
 
     expect(drawn(root)).toEqual([]);
@@ -368,19 +392,19 @@ describe("what a flow that waits for a date leaves running", () => {
     expect(set.mock.calls.length).toBe(calls + 1);
   });
 
-  it("a timer set again where it ran before the date, by a clock that runs slow", async () => {
-    // The date is 150 ms away by the caller's clock, which then runs at a
-    // quarter of the timer's pace: the timer finds the date still to come.
+  it("a timer set again where it ran before the date, by a clock that stands still", async () => {
+    // The date is 150 ms away by the caller's clock, which then stands still:
+    // the timer runs and finds the date still to come. The test moves the
+    // clock itself, so a wait that overruns on a busy machine changes nothing.
     const page = await openAppAt("/");
-    const began = performance.now();
-    const slow = { now: () => opens - 150 + (performance.now() - began) / 4 };
-    const { root, player } = playOn(page, [hello("launch", [between(opens, undefined)])], slow);
+    const clock = moved(opens - 150);
+    const { root, player } = playOn(page, [hello("launch", [between(opens, undefined)])], clock);
 
     await aWhile();
     expect(drawn(root)).toEqual([]);
     expect(player.heldBack).toMatchObject([{ when: "before" }]);
 
-    await expect.poll(() => drawn(root), { timeout: 3000 }).toEqual(["modal"]);
-    expect(slow.now()).toBeGreaterThanOrEqual(opens);
+    clock.to(opens);
+    await expect.poll(() => drawn(root), soon).toEqual(["modal"]);
   });
 });

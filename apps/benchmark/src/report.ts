@@ -242,6 +242,12 @@ function ticketsFor(listed: readonly { readonly key: string }[]): Record<string,
   return tickets;
 }
 
+/**
+ * Where the benchmark's own test keeps the report of its full run
+ * (parity.test.ts), which the results page is deployed from.
+ */
+export const ciReport = new URL("../results/ci.report.json", import.meta.url);
+
 /** Where a run's report is written: beside its results, as `latest.report.json` for `latest.json`. */
 export function reportFile(resultsFile: string): string {
   return resultsFile.replace(/(\.json)?$/, ".report.json");

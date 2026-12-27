@@ -311,6 +311,7 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     "turbo.json",
     "packages/config/turbo.json",
     "apps/web/turbo.json",
+    "apps/benchmark/turbo.json",
     ".github/workflows/ci.yml",
     ".github/workflows/deploy-web.yml",
     ".github/actions/setup/action.yml",

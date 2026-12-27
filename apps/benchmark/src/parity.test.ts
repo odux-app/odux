@@ -1,3 +1,4 @@
+import { mkdir, writeFile } from "node:fs/promises";
 import type { AbstainReason } from "@odux/engine-core";
 import { describe, expect, it } from "vitest";
 import { listFixtures } from "./fixtures.ts";
@@ -18,7 +19,7 @@ import {
   notShown,
   parityProblems,
 } from "./parity.ts";
-import { buildReport, type Report } from "./report.ts";
+import { buildReport, ciReport, type Report } from "./report.ts";
 import { baselineNames, engines } from "./tally.ts";
 import { shownRight, unchangedTable } from "./unchanged.ts";
 import { checkWrongPages, wrongPageProblems } from "./wrong-page.ts";
@@ -524,6 +525,14 @@ describe("checkParity", () => {
 // And it holds the report's tables to each other (report.ts). Each is made
 // from the same rows by its own module, so a look one table counted and
 // another didn't shows up as two numbers that should agree and don't.
+//
+// Last, it keeps the report (ciReport), which is the one `pnpm bench` writes
+// for the same files: every fixture, every mutation, seed 1. The results
+// page is deployed from it (.github/workflows/deploy-benchmark.yml), so the
+// benchmark isn't run a second time for the page, about 15 minutes of CI's
+// runner for each merge that changes a number. Turborepo keeps the file with
+// this test's result (turbo.json), so a run that replays the test has it
+// too.
 it(
   "breaks parity, misses steps, flags steps on unchanged pages, shows steps on another page and shows steps whose element is gone only where src/known-breaks.ts says",
   { timeout: 1_800_000 },
@@ -553,6 +562,10 @@ it(
       expect(shownRight(counts) + counts.wrong + counts.abstained, counts.name).toBe(counts.steps);
     }
 
-    expect(disagreements(buildReport(results))).toEqual([]);
+    const report = buildReport(results);
+    expect(disagreements(report)).toEqual([]);
+
+    await mkdir(new URL(".", ciReport), { recursive: true });
+    await writeFile(ciReport, `${JSON.stringify(report, null, 2)}\n`);
   },
 );

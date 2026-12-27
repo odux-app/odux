@@ -4,8 +4,9 @@
 // prints its address. It refuses a page that can't go live, saying why
 // (site/deployable.ts). It runs in CI once CI has passed on a merge to master
 // that can change the page (.github/workflows/deploy-benchmark.yml), and never
-// by hand (decided on 9 Dec 2026): CI runs `pnpm bench` on that
-// commit, which anyone can check out, and the page is written from that run.
+// by hand (decided on 9 Dec 2026): the page is written from the report CI's
+// run made of that commit's files, and it names that commit, which anyone
+// can check out.
 //
 // Wrangler runs at the exact version below, through `pnpm dlx`, and isn't a
 // dependency: as one, every `pnpm install` would fetch it and the Workers

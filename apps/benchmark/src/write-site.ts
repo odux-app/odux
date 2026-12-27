@@ -6,11 +6,19 @@
 // it (site/page.ts). Beside them goes `_headers`, the response headers
 // Cloudflare serves the page with, so the folder is the whole deploy
 // (deploy-site.ts). Options:
-//   --in <file>   the report to render (default results/latest.report.json)
-//   --out <dir>   where to write the page (default dist/site)
+//   --in <file>     the report to render (default results/latest.report.json)
+//   --out <dir>     where to write the page (default dist/site)
+//   --at-checkout   has the page name the commit this checkout is at, in
+//                   place of the one the report was made at. For the deploy,
+//                   whose report CI's test made of the same files: at an
+//                   earlier commit, where no file the benchmark reads has
+//                   changed since, or on a pull request's merge commit,
+//                   which no checkout of master has. A reader who checks
+//                   out the commit the page names gets the page's numbers.
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { currentCommit } from "./commit.ts";
 import type { Report } from "./report.ts";
 import { renderPage } from "./site/page.ts";
 
@@ -18,9 +26,18 @@ const { values } = parseArgs({
   options: {
     in: { type: "string", default: "results/latest.report.json" },
     out: { type: "string", default: "dist/site" },
+    "at-checkout": { type: "boolean", default: false },
   },
 });
-const report = JSON.parse(await readFile(values.in, "utf8")) as Report;
+let report = JSON.parse(await readFile(values.in, "utf8")) as Report;
+if (values["at-checkout"]) {
+  const commit = currentCommit();
+  if (commit === null) {
+    console.error("git can't say which commit this checkout is at, so the page can't name it.");
+    process.exit(1);
+  }
+  report = { ...report, run: { ...report.run, commit } };
+}
 const out = path.resolve(values.out);
 await mkdir(out, { recursive: true });
 await writeFile(path.join(out, "index.html"), renderPage(report));

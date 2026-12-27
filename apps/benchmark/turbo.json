@@ -1,0 +1,12 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // The report its full run keeps (src/parity.test.ts), which the results
+    // page is deployed from. Kept with the test's result, so a run that
+    // replays the test has the file too.
+    "test": {
+      "outputs": ["results/ci.report.json"]
+    }
+  }
+}

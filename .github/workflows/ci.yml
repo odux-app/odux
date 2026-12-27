@@ -268,6 +268,22 @@ jobs:
         env:
           TASKS: ${{ steps.plan.outputs.test }}
         run: pnpm exec turbo run $TASKS --concurrency=1
+      # The report the benchmark's test made of its full run
+      # (apps/benchmark/src/parity.test.ts), or the one Turborepo put back
+      # where it replayed that test. A run on master has every check in it,
+      # so it always has one. The results page is deployed from it once this
+      # run has passed (deploy-benchmark.yml), so the deploy runs no
+      # benchmark of its own. Kept 7 days. Not keeping it fails nothing: the
+      # deploy then runs the benchmark itself.
+      - name: Keep the benchmark's report for the results page
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-report
+          path: apps/benchmark/results/ci.report.json
+          retention-days: 7
+          overwrite: true
       - name: Build
         if: steps.plan.outputs.build != ''
         env:

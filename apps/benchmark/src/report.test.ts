@@ -1,9 +1,12 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { classTables } from "./classes.ts";
 import { findsTable } from "./finds.ts";
 import { groupsTable, totalsOf } from "./groups.ts";
 import { pairTable } from "./paired.ts";
-import { buildReport, reportFile } from "./report.ts";
+import { buildReport, ciReport, reportFile } from "./report.ts";
 import type {
   BenchmarkResults,
   OtherPage,
@@ -219,5 +222,17 @@ describe("reportFile", () => {
     expect(reportFile("results/latest.json")).toBe("results/latest.report.json");
     expect(reportFile("/tmp/before-seed2.json")).toBe("/tmp/before-seed2.report.json");
     expect(reportFile("results/run")).toBe("results/run.report.json");
+  });
+});
+
+describe("ciReport", () => {
+  // Turborepo puts back only the files a task says it writes. A report kept
+  // anywhere else would be missing from every run that replays the test, and
+  // each deploy of the results page would run the benchmark again.
+  it("is the file apps/benchmark/turbo.json says the tests write", () => {
+    const app = fileURLToPath(new URL("..", import.meta.url));
+    const kept = path.relative(app, fileURLToPath(ciReport));
+    expect(kept).toBe("results/ci.report.json");
+    expect(readFileSync(path.join(app, "turbo.json"), "utf8")).toContain(`"outputs": ["${kept}"]`);
   });
 });

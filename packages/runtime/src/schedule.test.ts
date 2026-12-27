@@ -81,6 +81,17 @@ function moved(moment: number) {
 }
 
 /**
+ * A clock that reads half a millisecond before this moment, and a
+ * millisecond later each time it is read after: the moment comes between its
+ * first two readings, as a date does when a timer runs a moment early and
+ * the page takes a while to draw.
+ */
+function passing(moment: number) {
+  let now = moment - 1.5;
+  return { now: () => (now += 1) };
+}
+
+/**
  * How long a test waits for a date to come. One 150 ms off comes at once on
  * a quiet machine, and a wait ends as soon as it has. On a busy one it can be
  * seconds: in CI, a timer set 150 ms ahead once hadn't run two seconds later.
@@ -271,6 +282,25 @@ describe("a date that comes while the page is open", () => {
     routeTo(page, "/invoices");
 
     await expect.poll(() => player.at).toEqual({ flow: "second", step: "second-welcome" });
+  });
+
+  it("starts a guide whose start date comes while its rules are being held", async () => {
+    // Held at one reading of the clock, the rule says the date is still to
+    // come. A timer set from a later reading, past the date, would find no
+    // date ahead, and the guide would wait for the next page load.
+    const page = await openAppAt("/");
+    const flows = [hello("launch", [between(opens, undefined)])];
+    const { root } = playOn(page, flows, passing(opens));
+
+    await expect.poll(() => drawn(root), soon).toEqual(["modal"]);
+  });
+
+  it("takes down a banner whose stop date comes while its rules are being held", async () => {
+    const page = await openAppAt("/");
+    const { root } = playOn(page, [news([between(undefined, opens)])], passing(opens));
+    expect(banners(root)).toEqual(["Two months free."]);
+
+    await expect.poll(() => banners(root), soon).toEqual([]);
   });
 
   it("doesn't start a guide whose date comes after the player was stopped", async () => {

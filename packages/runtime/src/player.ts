@@ -503,11 +503,11 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
     return Object.fromEntries([...passed, ...read]);
   };
 
-  const audience = (ended: Ended, flow: Flow): Audience => ({
+  const audience = (ended: Ended, flow: Flow, now = clock()): Audience => ({
     onRoute: (pattern) => pageOnRoute(document, pattern),
     user: userOf(flow),
     ...ended,
-    now: clock(),
+    now,
   });
 
   /** The guide: the one flow that has the turn. */
@@ -772,11 +772,16 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   function start(focused?: string): void {
     if (stopped) return;
     const ended = everEnded();
+    // One reading of the clock for the rules and for the timer set below. A
+    // date that came between two readings would be before the one its rule
+    // is held at and not after the one its timer is set from: nothing would
+    // act on it until the next page load.
+    const now = clock();
     // Before any rule is held: a flow that has ended reads nothing more,
     // unless a resource centre lists it.
     onPage.watch(watched(ended));
     const holds = (flow: Flow): boolean =>
-      !over(flow.id, ended) && failedRule(flow.targeting, audience(ended, flow)) === undefined;
+      !over(flow.id, ended) && failedRule(flow.targeting, audience(ended, flow, now)) === undefined;
 
     if (!turn.playing) {
       const place = kept.at;
@@ -833,11 +838,11 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
     // and what a rule reads may have changed the lines of a resource centre.
     for (const lane of beside.values()) lane.playing?.shown.refresh?.();
 
-    // The rules are held again when the next date of any of them comes. A
-    // timer that runs early by the device's clock, or one cut short below,
-    // finds nothing due and is set again.
+    // The rules are held again when the next date of any of them comes: the
+    // next after the reading they were held at. A timer that runs early by
+    // the device's clock, or one cut short below, finds nothing due and is
+    // set again.
     clearTimeout(atNextDate);
-    const now = clock();
     const moments = waiting(ended).flatMap((flow) => nextMoment(flow.targeting, now) ?? []);
     atNextDate =
       moments.length > 0

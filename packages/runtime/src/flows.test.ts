@@ -1,6 +1,7 @@
 import { schemaVersion } from "@odux/flow-schema/values";
 import { beforeEach, describe, expect, it, onTestFinished } from "vitest";
-import { apiBase, type Answer, type Asked } from "../test/api.ts";
+import { apiThatAnswers as standIn, drop, list, listUnder } from "../test/answers.ts";
+import type { Answer } from "../test/api.ts";
 import { flowOf, welcome } from "../test/guide.ts";
 import { html, open, settle, type Page } from "../test/page.ts";
 import { flowsKey, loadFlows, type FlowStore, type Loaded } from "./flows.ts";
@@ -10,38 +11,13 @@ const key = "pk_live_4f2a";
 const invoice = flowOf("first-invoice", [welcome]);
 const team = flowOf("invite-team", [welcome]);
 
-/** The API's answer with these flows, under these headers. */
-const listUnder = (
-  headers: Readonly<Record<string, string>>,
-  ...flows: readonly unknown[]
-): Answer => ({ status: 200, body: JSON.stringify({ flows }), headers });
-
-/** The API's answer with these flows. */
-const list = (...flows: readonly unknown[]): Answer => listUnder({}, ...flows);
-
-/** The connection dropped with nothing sent: what a script sees of a network that is gone. */
-const drop: Answer = "drop";
-
-/** An API that gives this answer to every request, until it is told another (test/api.ts). */
+/** An API of the test's own, and a visit to a page of the customer's app that has its address and this key. */
 async function apiThatAnswers(first: Answer) {
-  const api = `${location.origin}${apiBase}${crypto.randomUUID()}`;
-  /** From now on it answers this: a flow is published or taken down, or the network goes. */
-  const answers = async (answer: Answer): Promise<void> => {
-    const written = btoa(JSON.stringify(answer))
-      .replaceAll("+", "-")
-      .replaceAll("/", "_")
-      .replaceAll("=", "");
-    await fetch(`${api}/answer/${written}`);
-  };
-  await answers(first);
+  const api = await standIn(first);
   return {
-    api,
-    answers,
-    /** What it has been asked, in order. A browser asks again when a connection drops. */
-    asked: async (): Promise<Asked[]> => (await (await fetch(`${api}/asked`)).json()) as Asked[],
-    /** A visit to a page of the customer's app that has this API's address and this key. */
+    ...api,
     visit: async (as = key, options?: Parameters<typeof loadFlows>[2]): Promise<Loaded> =>
-      loadFlows((await page()).window, { key: as, api }, options),
+      loadFlows((await page()).window, { key: as, api: api.api }, options),
   };
 }
 

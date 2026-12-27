@@ -7,6 +7,13 @@
 // 2026.
 import type { BuildOptions, Metafile, Plugin } from "esbuild";
 import type { SizeLimitConfig } from "size-limit";
+import { buildSnippet, builtName } from "./packages/runtime/snippet/build.ts";
+
+// What the build writes into the loader: the name and the hash of the
+// runtime's file as it is built now, and the engine's version. So the loader
+// measured here is the one a customer's page loads, byte for byte.
+const { runtime, engine } = await buildSnippet();
+const built = JSON.stringify({ file: runtime.name, integrity: runtime.integrity, engine });
 
 export default [
   {
@@ -35,10 +42,10 @@ export default [
     // player, flow cache, telemetry and loader. So the tooltip places itself
     // and follows its element in 0.8 kB of its own, where Floating UI with
     // the middleware a tooltip needs is 7.1 kB and with flip and shift alone
-    // 5.5 kB (measured 23 Dec 2026). Two planned parts of the runtime give
-    // some of the engine's share back: a loader of about 1 kB loads the engine only
-    // for a user who has a flow, and the snippet loads only the route reader
-    // of the app's own router, about a fifth of what is measured here.
+    // 5.5 kB (measured 23 Dec 2026). The loader below gives some of the
+    // engine's share back: it loads the engine only where a flow could
+    // play. One planned part gives more: the snippet loads only the route
+    // reader of the app's own router, about a fifth of what is measured here.
     limit: "26 kB",
     gzip: true,
     modifyEsbuildConfig: (config: BuildOptions) => ({
@@ -47,16 +54,38 @@ export default [
     }),
   },
   {
+    name: "The loader: all a page loads where its user has no guide to see",
+    path: "packages/runtime/snippet/loader.ts",
+    // What a customer's script tag loads on every page view, and most page
+    // views have no guide to show: it asks the API for the page's flows and
+    // loads the rest only where one could play. Set on 27 Dec 2026, when it
+    // measured 971 B. The rest is for the one thing planned for it that it
+    // doesn't do yet: checking the browser once, and loading nothing below
+    // the floor (ODUX-256). Its share is part of the runtime's 45 kB below,
+    // not on top of it.
+    limit: "1.2 kB",
+    gzip: true,
+    modifyEsbuildConfig: (config: BuildOptions) => ({
+      ...config,
+      define: { [builtName]: built },
+      plugins: [refuseZod("the loader")],
+    }),
+  },
+  {
     name: "The whole runtime: everything the snippet loads",
-    path: "packages/runtime/src/index.ts",
-    // All of it, the engine's share above included once the runtime loads
-    // the engine. It is the number a buyer compares, and the note above has
-    // how it was set. Held from the runtime's first day, so that a change
-    // which takes it over is seen in its own PR and not at the end.
+    // The loader, and the file it loads where the user has a flow: the
+    // engine, the player and everything that draws. The two files as the
+    // build makes them (packages/runtime/snippet/build.ts), added up.
+    path: ["packages/runtime/snippet/loader.ts", "packages/runtime/snippet/runtime.ts"],
+    // All of it, the engine's share above included. It is the number a
+    // buyer compares, and the first note above has how it was set. Held
+    // from the runtime's first day, so that a change which takes it over is
+    // seen in its own PR and not at the end.
     limit: "45 kB",
     gzip: true,
     modifyEsbuildConfig: (config: BuildOptions) => ({
       ...config,
+      define: { [builtName]: built },
       plugins: [refuseZod("the runtime")],
     }),
   },

@@ -13,5 +13,5 @@
     // without Node types, so source code can't come to depend on them.
     "types": ["node", "@vitest/browser-playwright"]
   },
-  "include": ["src", "test", "*.ts"]
+  "include": ["src", "snippet", "test", "*.ts"]
 }

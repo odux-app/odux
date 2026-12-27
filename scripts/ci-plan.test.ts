@@ -204,11 +204,17 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
   },
   {
     // The demo app loads the runtime as its snippet, and nothing else
-    // depends on the runtime. Its whole bundle has a budget, so
-    // `pnpm size` reads it. It isn't published, so `pnpm check:packages`
-    // doesn't. Its tests serve pages from test/, in all three browsers.
-    change: "the runtime, and the pages its tests serve",
-    files: ["packages/runtime/src/host.ts", "packages/runtime/test/pages.ts"],
+    // depends on the runtime. Its two files have a budget, so `pnpm size`
+    // reads it, and builds them with the runtime's own build
+    // (snippet/build.ts), as the demo's server does. It isn't published, so
+    // `pnpm check:packages` doesn't. Its tests serve pages from test/, in
+    // all three browsers.
+    change: "the runtime, the build of its two files, and the pages its tests serve",
+    files: [
+      "packages/runtime/src/host.ts",
+      "packages/runtime/snippet/build.ts",
+      "packages/runtime/test/pages.ts",
+    ],
     expect: { runs: checksOf("runtime", "demo"), size: true, browsers: allBrowsers },
   },
   {
@@ -235,7 +241,7 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     change: "the demo app: a page, its snippet, its flow file and a test",
     files: [
       "apps/demo/src/pages/Invoices.tsx",
-      "apps/demo/snippet/snippet.ts",
+      "apps/demo/snippet/runtime.ts",
       "apps/demo/public/flows/first-invoice.json",
       "apps/demo/test/guide.spec.ts",
     ],

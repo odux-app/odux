@@ -10,6 +10,7 @@ export { showModal, type Modal, type ModalOptions } from "./modal.ts";
 export { play, type HeldBack, type Labels, type PlayOptions, type Player } from "./player.ts";
 export type { Place, Store } from "./progress.ts";
 export { refusalOf, type Refusal } from "./refuse.ts";
+export { start, type Started, type StartOptions } from "./start.ts";
 export type { FailedRule, User } from "./targeting.ts";
 export type { Themed } from "./theme.ts";
 export { showTooltip, type Tooltip, type TooltipOptions } from "./tooltip.ts";

@@ -143,6 +143,23 @@ function inStep(step: Fields, at: string): Refusal | undefined {
   if (step.type === "banner" && step.edge !== undefined && !known(bannerEdges, step.edge)) {
     return { at: `${at}.edge`, value: step.edge };
   }
+  if (step.type === "checklist") {
+    // Its title is its button's words, and each item names a flow: one that
+    // can't be read would be a button that says nothing, or starts nothing.
+    if (typeof step.title !== "string" || step.title === "") {
+      return { at: `${at}.title`, value: step.title };
+    }
+    if (!Array.isArray(step.items)) return { at: `${at}.items`, value: step.items };
+    for (const [index, item] of step.items.entries()) {
+      const of = `${at}.items[${String(index)}]`;
+      const fields = fieldsOf(item);
+      if (!fields) return { at: of, value: item as unknown };
+      for (const name of ["flowId", "label"]) {
+        const value = fields[name];
+        if (typeof value !== "string" || value === "") return { at: `${of}.${name}`, value };
+      }
+    }
+  }
   if (step.type === "tooltip" || step.type === "beacon") {
     // What moves the guide on from the step, where it says.
     if (step.advance !== undefined && !known(advanceConditions, step.advance)) {

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 6,
+  "id": "flow_add_customer",
+  "name": "Add a customer",
+  "targeting": [],
+  "plays": "on_request",
+  "steps": [
+    {
+      "type": "modal",
+      "id": "who",
+      "title": "Who do you bill?",
+      "body": "Add each customer once. Their details then fill in on every invoice you send them."
+    },
+    {
+      "type": "tooltip",
+      "id": "add",
+      "body": "Add your first customer from here.",
+      "placement": "bottom",
+      "target": {
+        "signals": {
+          "role": "button",
+          "accessibleName": "Add customer",
+          "routePattern": "/customers"
+        }
+      }
+    }
+  ]
+}

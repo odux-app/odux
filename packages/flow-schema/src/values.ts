@@ -21,10 +21,11 @@
  *   can't ignore: it would hold the flow's rules against what the app
  *   passes under the same names, and show the flow to other users.
  * - 5: the `schedule` targeting rule.
+ * - 6: the `checklist` step, and `on_request` for a flow's `plays`.
  */
-export const schemaVersion = 5;
+export const schemaVersion = 6;
 
-export const stepTypes = ["tooltip", "modal", "beacon", "banner"] as const;
+export const stepTypes = ["tooltip", "modal", "beacon", "banner", "checklist"] as const;
 
 /**
  * Where a fingerprint was made (a fingerprint's `platform`): the web, or a
@@ -42,8 +43,10 @@ export const platforms = ["web", "ios", "android", "react_native"] as const;
  *   end.
  * - `alongside`: the flow plays beside whatever else is playing. It waits
  *   for no other flow, and none waits for it.
+ * - `on_request`: the flow never starts by itself. It takes its turn when
+ *   its user asks for it, by picking it in a checklist.
  */
-export const playModes = ["in_turn", "alongside"] as const;
+export const playModes = ["in_turn", "alongside", "on_request"] as const;
 
 /** The edge of the window a banner step lies along (a banner's `edge`). */
 export const bannerEdges = ["top", "bottom"] as const;

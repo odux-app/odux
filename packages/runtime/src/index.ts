@@ -1,6 +1,12 @@
 export { showBanner, type Banner, type BannerOptions } from "./banner.ts";
 export { showBeacon, type Beacon, type BeaconOptions } from "./beacon.ts";
 export { takeCalls, type Calls } from "./calls.ts";
+export {
+  showChecklist,
+  type Checklist,
+  type ChecklistLine,
+  type ChecklistOptions,
+} from "./checklist.ts";
 export type { Control, Controls } from "./controls.ts";
 export { loadFlows, type FlowStore, type Install, type Loaded, type LoadOptions } from "./flows.ts";
 export type { StepOptions } from "./follow.ts";

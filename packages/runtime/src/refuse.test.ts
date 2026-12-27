@@ -44,6 +44,12 @@ const flow = {
     { type: "tooltip", id: "open", body: "Open it from here.", placement: "bottom", target },
     { type: "beacon", id: "invite", body: "Invite a teammate.", target },
     { type: "banner", id: "sent", body: "Your first invoice is on its way.", edge: "bottom" },
+    {
+      type: "checklist",
+      id: "next",
+      title: "What to do next",
+      items: [{ flowId: "flow_add_customer", label: "Add a customer" }],
+    },
   ],
 };
 
@@ -232,13 +238,13 @@ describe("a flow that holds something this runtime doesn't know is refused whole
       refusal: { at: "schemaVersion", value: schemaVersion + 1 },
     },
     {
-      // A checklist among steps this runtime knows: it plays none of them.
+      // A survey among steps this runtime knows: it plays none of them.
       case: "an unknown step type",
       later: {
         ...flow,
-        steps: [...flow.steps, { type: "checklist", id: "todo", body: "Three things." }],
+        steps: [...flow.steps, { type: "survey", id: "ask", body: "How was it?" }],
       },
-      refusal: { at: "steps[4].type", value: "checklist" },
+      refusal: { at: "steps[5].type", value: "survey" },
     },
     {
       // A rule it can't judge: skipping it would show the flow to everyone.
@@ -344,6 +350,75 @@ describe("a flow with a start and a stop date", () => {
   ])("isn't refused for a date it can't read, which the schema refuses: $case", ({ dates }) => {
     expect(refusalOf(scheduled(dates))).toBeUndefined();
     expect(schemaAccepts(scheduled(dates))).toBe(false);
+  });
+});
+
+// A checklist's button says its title, and each of its lines names a flow and
+// says what it is for. One that holds none of these as text would be a button
+// that says nothing, or a line that starts nothing, on a customer's page.
+describe("a flow with a checklist", () => {
+  const item = { flowId: "flow_add_customer", label: "Add a customer" };
+  const listed = (change: object) => withStep(4, change);
+
+  it.each([
+    { case: "a line under its title", change: { body: "Two things, about a minute." } },
+    { case: "several items, two of them for the same flow", change: { items: [item, item] } },
+  ])("plays with $case, as the schema accepts it", ({ change }) => {
+    expect(refusalOf(listed(change))).toBeUndefined();
+    expect(schemaAccepts(listed(change))).toBe(true);
+  });
+
+  it.each([
+    { case: "no title", change: { title: undefined }, at: "title", value: undefined },
+    { case: "an empty title", change: { title: "" }, at: "title", value: "" },
+    { case: "a title that is no text", change: { title: 3 }, at: "title", value: 3 },
+    { case: "no items", change: { items: undefined }, at: "items", value: undefined },
+    { case: "items that are no list", change: { items: item }, at: "items", value: item },
+    {
+      case: "an item that is a flow's id alone",
+      change: { items: [item, "flow_add_customer"] },
+      at: "items[1]",
+      value: "flow_add_customer",
+    },
+    { case: "an item that is nothing", change: { items: [null] }, at: "items[0]", value: null },
+    {
+      case: "an item with no flow",
+      change: { items: [{ label: "Add a customer" }] },
+      at: "items[0].flowId",
+      value: undefined,
+    },
+    {
+      case: "an item with an empty flow id",
+      change: { items: [{ ...item, flowId: "" }] },
+      at: "items[0].flowId",
+      value: "",
+    },
+    {
+      case: "an item with nothing to say",
+      change: { items: [item, { flowId: "flow_add_customer" }] },
+      at: "items[1].label",
+      value: undefined,
+    },
+    {
+      case: "an item whose words are no text",
+      change: { items: [{ ...item, label: ["Add", "a customer"] }] },
+      at: "items[0].label",
+      value: ["Add", "a customer"],
+    },
+  ])("is refused whole for $case, which the schema refuses too", ({ change, at, value }) => {
+    expect(refusalOf(listed(change))).toEqual({ at: `steps[4].${at}`, value });
+    expect(schemaAccepts(listed(change))).toBe(false);
+  });
+
+  it("isn't refused for an empty list, which the schema refuses: it has nothing to draw", () => {
+    expect(refusalOf(listed({ items: [] }))).toBeUndefined();
+    expect(schemaAccepts(listed({ items: [] }))).toBe(false);
+  });
+
+  it("isn't refused for an item whose flow isn't on the page: the line is left out", () => {
+    const elsewhere = listed({ items: [{ flowId: "flow_never_published", label: "Do it" }] });
+    expect(refusalOf(elsewhere)).toBeUndefined();
+    expect(schemaAccepts(elsewhere)).toBe(true);
   });
 });
 
@@ -669,6 +744,7 @@ describe("every place the schema allows only named values", () => {
       "BannerEdge",
       "BannerStep.type",
       "BeaconStep.type",
+      "ChecklistStep.type",
       "Flow.schemaVersion",
       "FlowCompletionRule.type",
       "FlowDismissalRule.type",
@@ -701,6 +777,7 @@ describe("every place the schema allows only named values", () => {
       "Signals.row -> Row",
       "Step -> BannerStep",
       "Step -> BeaconStep",
+      "Step -> ChecklistStep",
       "Step -> ModalStep",
       "Step -> TooltipStep",
       "TargetingRule -> FlowCompletionRule",

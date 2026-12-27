@@ -1010,7 +1010,7 @@ describe("which flow plays", () => {
     const page = await openApp();
     const later = {
       ...flowOf("later", [tooltipOn(page, "new")]),
-      steps: [tooltipOn(page, "new"), { type: "checklist", id: "todo", body: "Three things." }],
+      steps: [tooltipOn(page, "new"), { type: "survey", id: "ask", body: "How was it?" }],
     };
     const known = flowOf("known", [tooltipOn(page, "invite")]);
 

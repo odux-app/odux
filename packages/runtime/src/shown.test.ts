@@ -416,6 +416,34 @@ describe("a step on a control named after what the page shows", () => {
     expect(outcomes).toEqual(["exact"]);
   });
 
+  it("is looked for under the viewer's own when they pick its guide from a checklist, having ended it before", async () => {
+    const { shown, step } = await settingsStep();
+    const page = await openApp(withPlan("Pro plan", "Okapi Works"));
+    const outcomes: string[] = [];
+    const checklist: Flow = {
+      ...flowOf("setup", [
+        {
+          type: "checklist",
+          id: "list",
+          title: "Set up",
+          items: [{ flowId: "tour", label: "Find your settings" }],
+        },
+      ]),
+      schemaVersion: 6,
+    };
+    // A flow that has ended reads nothing of the page, until it is asked for.
+    const ended = memory(JSON.stringify({ completed: ["tour"], dismissed: [] }));
+    const { root } = playOn(page, [checklist, tour(shown, step)], { ...tiers(outcomes), ended });
+    expect(root.querySelector(".tooltip")).toBeNull();
+    expect(outcomes).toEqual([]);
+
+    root.querySelector<HTMLElement>("button.line")?.click();
+    await reported(page);
+
+    expect(root.querySelector(".tooltip")).not.toBeNull();
+    expect(outcomes.at(-1)).toBe("exact");
+  });
+
   it("is looked for again when the page shows another workspace, and not when it writes the same again", async () => {
     const { shown, step } = await settingsStep();
     const page = await openApp(withPlan("Pro plan", "Okapi Works"));

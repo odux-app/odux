@@ -9,7 +9,7 @@ import { playModes, schemaVersion } from "./values.ts";
 export const Plays = z
   .enum(playModes)
   .describe(
-    "How a flow shares the screen with the others. `in_turn`: one such flow plays at a time, and the next starts only once it has ended. `alongside`: the flow plays beside whatever else is playing: it waits for no other flow, and none waits for it. It is for what tells a user something without walking them through steps, as a hotspot or a banner does, and can stay on the page for days without holding a guide back. Its targeting rules say where it shows, and not only where it starts: a client takes it off the screen when they stop holding, and brings it back, at the step it was at, when they hold again.",
+    "How a flow shares the screen with the others. `in_turn`: one such flow plays at a time, and the next starts only once it has ended. `alongside`: the flow plays beside whatever else is playing: it waits for no other flow, and none waits for it. It is for what tells a user something without walking them through steps, as a hotspot or a banner does, and can stay on the page for days without holding a guide back. Its targeting rules say where it shows, and not only where it starts: a client takes it off the screen when they stop holding, and brings it back, at the step it was at, when they hold again. `on_request`: the flow never starts by itself, whatever its targeting rules say. It takes its turn when its user asks for it, by picking it in a checklist, as a guide that is one of several things to set up does.",
   )
   .meta({ id: "Plays" });
 export type Plays = z.infer<typeof Plays>;
@@ -21,7 +21,7 @@ export const Flow = z
       .min(1)
       .max(schemaVersion)
       .describe(
-        "The oldest schema version a client must understand to play this flow: the lowest that has everything the flow holds, so that the most clients can play it. A client refuses a flow that needs a newer version than it knows. Bumped only by changes an old client can't safely ignore: a new step type, targeting rule or enum value, a renamed field, or an optional field becoming required. New optional fields don't bump it, because clients ignore fields they don't know, except one that changes who the flow is for: a client that ignored it would show the flow to other users. Version 2 added the flow_dismissal targeting rule. Version 3 added the banner step, and flows that play alongside the others (`plays`). Version 4 added the attributes a flow reads from what the screen shows (`shownAttributes`). Version 5 added the schedule targeting rule.",
+        "The oldest schema version a client must understand to play this flow: the lowest that has everything the flow holds, so that the most clients can play it. A client refuses a flow that needs a newer version than it knows. Bumped only by changes an old client can't safely ignore: a new step type, targeting rule or enum value, a renamed field, or an optional field becoming required. New optional fields don't bump it, because clients ignore fields they don't know, except one that changes who the flow is for: a client that ignored it would show the flow to other users. Version 2 added the flow_dismissal targeting rule. Version 3 added the banner step, and flows that play alongside the others (`plays`). Version 4 added the attributes a flow reads from what the screen shows (`shownAttributes`). Version 5 added the schedule targeting rule. Version 6 added the checklist step, and `on_request` for `plays`.",
       ),
     id: z.string().min(1),
     name: z.string().min(1),

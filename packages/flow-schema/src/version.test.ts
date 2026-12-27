@@ -93,6 +93,29 @@ describe("the version a flow needs", () => {
     expect(versionNeededBy(withRules([{ type: "route", pattern: "/" }, rule]))).toBe(5);
   });
 
+  it("is 6 for a flow with a checklist, whatever else it holds and whatever it says of playing", () => {
+    const checklist: Step = {
+      type: "checklist",
+      id: "setup",
+      title: "Set up your workspace",
+      items: [{ flowId: "flow_first_invoice", label: "Send your first invoice" }],
+    };
+    expect(versionNeededBy({ targeting: [], steps: [checklist] })).toBe(6);
+    expect(versionNeededBy({ targeting: [], plays: "alongside", steps: [checklist] })).toBe(6);
+    expect(versionNeededBy({ targeting: [], steps: [modal, checklist] })).toBe(6);
+  });
+
+  it("is 6 for a flow that plays only when its user asks for it, whatever it holds", () => {
+    expect(versionNeededBy({ targeting: [], plays: "on_request", steps: [modal] })).toBe(6);
+    expect(
+      versionNeededBy({
+        targeting: [{ type: "route", pattern: "/customers" }],
+        plays: "on_request",
+        steps: [modal],
+      }),
+    ).toBe(6);
+  });
+
   it("is the highest of what its parts need", () => {
     const rule: TargetingRule = { type: "flow_dismissal", flowId: "flow_welcome", dismissed: true };
     expect(versionNeededBy({ targeting: [rule], steps: [modal, banner] })).toBe(3);

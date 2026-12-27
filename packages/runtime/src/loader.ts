@@ -14,9 +14,10 @@ import { handoffOn, leaveHandoff } from "./handoff.ts";
  * - **Most page views have no guide to show,** so they cost the loader and
  *   one request, and nothing else is fetched, parsed or run. That is a page
  *   whose answer holds no flow, and a page whose user has ended every flow
- *   in it, by completing or closing it: an ended flow never starts again
- *   (ended.ts), so a user who has seen the product tour pays for no runtime
- *   from then on. Which of the rest starts, and when, takes the engine to
+ *   in it, by completing or closing it: an ended flow never starts by itself
+ *   again (ended.ts), and the checklist that could start it is a flow like
+ *   the rest, ended with them. So a user who has seen the product tour pays
+ *   for no runtime from then on. Which of the rest starts, and when, takes the engine to
  *   say, so one flow not ended loads it.
  * - **The tag gives the install key** (`data-odux-key`), and nothing happens
  *   without one. The API is asked at the address the loader itself came

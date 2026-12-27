@@ -1,5 +1,15 @@
 # @odux/flow-schema
 
+## 0.13.0
+
+### Minor Changes
+
+- A flow can hold a checklist: a list of guides for its user to do, each ticked once it is done.
+  
+  - **A new step, `checklist`** (`ChecklistStep`): a title, a line under it, and its items (`ChecklistItem`), each a flow's id and what the item says. Picking an item starts its flow, and the item is ticked once its user has completed that flow, never for one they dismissed.
+  - **A new value for a flow's `plays`, `on_request`:** the flow never starts by itself, and plays when its user picks it from a checklist.
+  - **`schemaVersion` is now 6.** A flow with a checklist, or one that plays on request, needs it, and `versionNeededBy` says so: a client that didn't know `on_request` would start the flow by itself. Every other flow keeps the version it has.
+
 ## 0.12.0
 
 ### Minor Changes

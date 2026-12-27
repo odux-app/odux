@@ -1,7 +1,7 @@
 // The flows a user has ended for good, kept in the browser, so that it holds
 // in every tab and on a later visit: the ones they completed, and the ones
-// they dismissed. Neither starts for them again, and another flow's rule can
-// ask for either.
+// they dismissed. Neither starts by itself for them again, and another
+// flow's rule can ask for either.
 import type { Store } from "./progress.ts";
 
 /** The one entry they are kept under, apart from the guide's place and the page's flows. */
@@ -54,12 +54,25 @@ export function readEnded(store: Store | undefined): Ended {
  * Adds a flow to the ones the store holds as ended, by how it ended. What is
  * there is read again first, since another tab may have added to it. A store
  * that is full or refuses the write keeps what it had.
+ *
+ * A flow can end twice now that a checklist starts a guide again for a user
+ * who has ended it (checklist.ts). Completed counts for good: a guide its
+ * user closed, and then did to its end from the checklist, is completed and
+ * no longer dismissed, and one they did and later closed half way through a
+ * second look is still completed.
  */
 export function addEnded(store: Store | undefined, flow: string, how: How): void {
   const ended = readEnded(store);
-  if (ended[how].includes(flow)) return;
+  if (ended.completed.includes(flow) || ended[how].includes(flow)) return;
+  const next: Ended =
+    how === "completed"
+      ? {
+          completed: [...ended.completed, flow],
+          dismissed: ended.dismissed.filter((id) => id !== flow),
+        }
+      : { ...ended, dismissed: [...ended.dismissed, flow] };
   try {
-    store?.setItem(endedKey, JSON.stringify({ ...ended, [how]: [...ended[how], flow] }));
+    store?.setItem(endedKey, JSON.stringify(next));
   } catch {
     // Nothing to do: the flow counts as ended for as long as the tab knows it.
   }

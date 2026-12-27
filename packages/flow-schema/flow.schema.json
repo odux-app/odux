@@ -8,8 +8,8 @@
         "schemaVersion": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 5,
-          "description": "The oldest schema version a client must understand to play this flow: the lowest that has everything the flow holds, so that the most clients can play it. A client refuses a flow that needs a newer version than it knows. Bumped only by changes an old client can't safely ignore: a new step type, targeting rule or enum value, a renamed field, or an optional field becoming required. New optional fields don't bump it, because clients ignore fields they don't know, except one that changes who the flow is for: a client that ignored it would show the flow to other users. Version 2 added the flow_dismissal targeting rule. Version 3 added the banner step, and flows that play alongside the others (`plays`). Version 4 added the attributes a flow reads from what the screen shows (`shownAttributes`). Version 5 added the schedule targeting rule."
+          "maximum": 6,
+          "description": "The oldest schema version a client must understand to play this flow: the lowest that has everything the flow holds, so that the most clients can play it. A client refuses a flow that needs a newer version than it knows. Bumped only by changes an old client can't safely ignore: a new step type, targeting rule or enum value, a renamed field, or an optional field becoming required. New optional fields don't bump it, because clients ignore fields they don't know, except one that changes who the flow is for: a client that ignored it would show the flow to other users. Version 2 added the flow_dismissal targeting rule. Version 3 added the banner step, and flows that play alongside the others (`plays`). Version 4 added the attributes a flow reads from what the screen shows (`shownAttributes`). Version 5 added the schedule targeting rule. Version 6 added the checklist step, and `on_request` for `plays`."
         },
         "id": {
           "type": "string",
@@ -666,9 +666,10 @@
       "type": "string",
       "enum": [
         "in_turn",
-        "alongside"
+        "alongside",
+        "on_request"
       ],
-      "description": "How a flow shares the screen with the others. `in_turn`: one such flow plays at a time, and the next starts only once it has ended. `alongside`: the flow plays beside whatever else is playing: it waits for no other flow, and none waits for it. It is for what tells a user something without walking them through steps, as a hotspot or a banner does, and can stay on the page for days without holding a guide back. Its targeting rules say where it shows, and not only where it starts: a client takes it off the screen when they stop holding, and brings it back, at the step it was at, when they hold again."
+      "description": "How a flow shares the screen with the others. `in_turn`: one such flow plays at a time, and the next starts only once it has ended. `alongside`: the flow plays beside whatever else is playing: it waits for no other flow, and none waits for it. It is for what tells a user something without walking them through steps, as a hotspot or a banner does, and can stay on the page for days without holding a guide back. Its targeting rules say where it shows, and not only where it starts: a client takes it off the screen when they stop holding, and brings it back, at the step it was at, when they hold again. `on_request`: the flow never starts by itself, whatever its targeting rules say. It takes its turn when its user asks for it, by picking it in a checklist, as a guide that is one of several things to set up does."
     },
     "EngineTuning": {
       "type": "object",
@@ -843,6 +844,9 @@
         },
         {
           "$ref": "#/$defs/BannerStep"
+        },
+        {
+          "$ref": "#/$defs/ChecklistStep"
         }
       ]
     },
@@ -1019,6 +1023,63 @@
         "top",
         "bottom"
       ]
+    },
+    "ChecklistStep": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "checklist"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the list is called, as plain text: the words on the button that opens it."
+        },
+        "body": {
+          "description": "A line under the title, as plain text.",
+          "type": "string",
+          "minLength": 1
+        },
+        "items": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChecklistItem"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "title",
+        "items"
+      ],
+      "description": "A list of guides for the user to do in the order they choose, each ticked once it is done; no target element. It shows as a button in a corner of the window, with the list's title and how many of its items are ticked, and the button opens the list over the page. It takes neither the page nor keyboard focus from the user. A flow with a checklist plays alongside the others, whatever its `plays` says: it lists guides, and may hold none of them back. Its user moves on from the step only once every item is ticked, which completes a flow it is the last step of, and can dismiss the flow at any time."
+    },
+    "ChecklistItem": {
+      "type": "object",
+      "properties": {
+        "flowId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the flow the item is for: the guide that picking the item starts, and the one whose completion ticks it."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the item says, as plain text."
+        }
+      },
+      "required": [
+        "flowId",
+        "label"
+      ],
+      "description": "One line of a checklist: a guide to do. It is ticked once its user has completed the flow, by moving on from its last step, whether they started it from the checklist or it started by itself, and never by dismissing it. Picking the item starts the flow from its first step, in the turn of any guide then on screen, whatever the flow's targeting rules say, and again for a user who has ended it before. A client leaves out an item whose flow it wasn't sent, unless the item is ticked."
     }
   }
 }

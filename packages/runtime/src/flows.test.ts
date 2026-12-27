@@ -197,7 +197,7 @@ describe("a flow taken down on the server", () => {
 
 describe("a flow the runtime can't play", () => {
   // Published after this runtime was built, with a kind of step it has never heard of.
-  const later = { ...invoice, id: "checklist-tour", steps: [{ type: "checklist", id: "start" }] };
+  const later = { ...invoice, id: "survey-tour", steps: [{ type: "survey", id: "start" }] };
   const newer = { ...invoice, id: "needs-two", schemaVersion: schemaVersion + 1 };
 
   it("is refused whole where it was fetched, and the others play", async () => {

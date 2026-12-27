@@ -29,7 +29,8 @@ export interface Controls {
  * The cross is two bars of its own, so the page loads no icon. In a bubble
  * its button is 24 pixels square, the least a pointer target should be, in
  * the bubble's corner at the end of its first line. A banner's is the same
- * button, at the end of its row (banner.ts).
+ * button, at the end of its row (banner.ts), and a checklist's in the
+ * corner of its list (checklist.ts).
  */
 const styles = `.next {
   box-sizing: border-box;
@@ -69,7 +70,8 @@ const styles = `.next {
   inset-inline-end: 8px;
 }
 .bubble > .close,
-.banner > .close {
+.banner > .close,
+.checklist > .close {
   box-sizing: border-box;
   width: 24px;
   height: 24px;
@@ -83,7 +85,8 @@ const styles = `.next {
   -webkit-appearance: none;
   appearance: none;
 }
-.bubble > .close:hover {
+.bubble > .close:hover,
+.checklist > .close:hover {
   background: var(--odux-surface);
   color: var(--odux-ink);
 }
@@ -92,14 +95,17 @@ const styles = `.next {
   color: var(--odux-ink);
 }
 .bubble > .close:focus-visible,
-.banner > .close:focus-visible {
+.banner > .close:focus-visible,
+.checklist > .close:focus-visible {
   outline: 2px solid var(--odux-focus);
   outline-offset: 2px;
 }
 .bubble > .close::before,
 .bubble > .close::after,
 .banner > .close::before,
-.banner > .close::after {
+.banner > .close::after,
+.checklist > .close::before,
+.checklist > .close::after {
   content: "";
   position: absolute;
   top: 11px;
@@ -111,7 +117,8 @@ const styles = `.next {
   transform: rotate(45deg);
 }
 .bubble > .close::after,
-.banner > .close::after {
+.banner > .close::after,
+.checklist > .close::after {
   transform: rotate(-45deg);
 }
 .bubble.closable > :first-child {
@@ -139,7 +146,7 @@ export function nextButton(host: Host, control: Control): HTMLElement {
   return row;
 }
 
-/** The cross that ends the guide, for a bubble's corner or the end of a banner. */
+/** The cross that ends the guide, for a bubble's corner, the end of a banner or a checklist's corner. */
 export function closeButton(host: Host, control: Control): HTMLButtonElement {
   const page = host.element.ownerDocument;
   adopt(host.root, tokens);

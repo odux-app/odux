@@ -2,9 +2,10 @@ import { z } from "zod";
 import { Fingerprint } from "./fingerprint.ts";
 import { advanceConditions, bannerEdges, placements } from "./values.ts";
 
-// Tooltip, modal, beacon and banner. A hotspot and an announcement pop-up
-// need no step of their own: a hotspot is a beacon in a flow that plays
-// alongside the others, and an announcement is a flow of one modal.
+// Tooltip, modal, beacon, banner and checklist. A hotspot and an
+// announcement pop-up need no step of their own: a hotspot is a beacon in a
+// flow that plays alongside the others, and an announcement is a flow of one
+// modal.
 
 const content = {
   id: z.string().min(1),
@@ -98,8 +99,41 @@ export const BannerStep = z
   .meta({ id: "BannerStep" });
 export type BannerStep = z.infer<typeof BannerStep>;
 
+export const ChecklistItem = z
+  .object({
+    flowId: z
+      .string()
+      .min(1)
+      .describe(
+        "The id of the flow the item is for: the guide that picking the item starts, and the one whose completion ticks it.",
+      ),
+    label: z.string().min(1).describe("What the item says, as plain text."),
+  })
+  .describe(
+    "One line of a checklist: a guide to do. It is ticked once its user has completed the flow, by moving on from its last step, whether they started it from the checklist or it started by itself, and never by dismissing it. Picking the item starts the flow from its first step, in the turn of any guide then on screen, whatever the flow's targeting rules say, and again for a user who has ended it before. A client leaves out an item whose flow it wasn't sent, unless the item is ticked.",
+  )
+  .meta({ id: "ChecklistItem" });
+export type ChecklistItem = z.infer<typeof ChecklistItem>;
+
+export const ChecklistStep = z
+  .object({
+    type: z.literal("checklist"),
+    id: z.string().min(1),
+    title: z
+      .string()
+      .min(1)
+      .describe("What the list is called, as plain text: the words on the button that opens it."),
+    body: z.string().min(1).optional().describe("A line under the title, as plain text."),
+    items: z.array(ChecklistItem).min(1),
+  })
+  .describe(
+    "A list of guides for the user to do in the order they choose, each ticked once it is done; no target element. It shows as a button in a corner of the window, with the list's title and how many of its items are ticked, and the button opens the list over the page. It takes neither the page nor keyboard focus from the user. A flow with a checklist plays alongside the others, whatever its `plays` says: it lists guides, and may hold none of them back. Its user moves on from the step only once every item is ticked, which completes a flow it is the last step of, and can dismiss the flow at any time.",
+  )
+  .meta({ id: "ChecklistStep" });
+export type ChecklistStep = z.infer<typeof ChecklistStep>;
+
 export const Step = z
-  .discriminatedUnion("type", [TooltipStep, ModalStep, BeaconStep, BannerStep])
+  .discriminatedUnion("type", [TooltipStep, ModalStep, BeaconStep, BannerStep, ChecklistStep])
   .meta({ id: "Step" });
 export type Step = z.infer<typeof Step>;
 export type StepType = Step["type"];

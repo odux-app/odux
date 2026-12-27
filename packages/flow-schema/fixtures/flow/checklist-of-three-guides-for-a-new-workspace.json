@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 6,
+  "id": "flow_setup_checklist",
+  "name": "Checklist: set up your workspace",
+  "targeting": [
+    {
+      "type": "user_attribute",
+      "attribute": "role",
+      "operator": "equals",
+      "value": "owner"
+    }
+  ],
+  "plays": "alongside",
+  "steps": [
+    {
+      "type": "checklist",
+      "id": "setup",
+      "title": "Set up your workspace",
+      "body": "Three things, about five minutes.",
+      "items": [
+        {
+          "flowId": "flow_first_invoice",
+          "label": "Send your first invoice"
+        },
+        {
+          "flowId": "flow_add_customer",
+          "label": "Add a customer"
+        },
+        {
+          "flowId": "flow_company_details",
+          "label": "Add your company's details"
+        }
+      ]
+    }
+  ]
+}

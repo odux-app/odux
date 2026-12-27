@@ -1,6 +1,6 @@
 // A banner step: a bar along the top or the bottom of the window, over the
 // page, with no element to point at.
-import type { BannerStep } from "@odux/flow-schema";
+import type { BannerEdge, BannerStep } from "@odux/flow-schema";
 import { closeButton, nextButton, type Controls } from "./controls.ts";
 import type { Host } from "./host.ts";
 import { adopt } from "./sheet.ts";
@@ -90,6 +90,28 @@ const styles = `.banners {
   margin: 2px 0;
 }`;
 
+/**
+ * The box along one edge of the window that the bars there share, made
+ * where the root has none yet. A checklist's corner is docked in the bottom
+ * one, above its bars (checklist.ts).
+ */
+export function edgeBox(host: Host, edge: BannerEdge): Element {
+  adopt(host.root, styles);
+  return (
+    host.root.querySelector(`.banners.${edge}`) ??
+    host.root.appendChild(
+      Object.assign(host.element.ownerDocument.createElement("div"), {
+        className: `banners ${edge}`,
+      }),
+    )
+  );
+}
+
+/** Takes an edge's box away once it holds nothing, so that nothing of odux's is left on the page. */
+export function leaveBox(box: Element): void {
+  if (box.childElementCount === 0) box.remove();
+}
+
 /** How many banners this script has made, so that each one's title and body have ids of their own. */
 let made = 0;
 
@@ -160,20 +182,14 @@ export function showBanner(host: Host, step: BannerStep, options: BannerOptions 
     controls.close.press();
   });
 
-  const edge = step.edge ?? "top";
-  const row =
-    host.root.querySelector(`.banners.${edge}`) ??
-    host.root.appendChild(
-      Object.assign(page.createElement("div"), { className: `banners ${edge}` }),
-    );
+  const row = edgeBox(host, step.edge ?? "top");
   row.append(element);
   if (options.focus === true) element.focus({ preventScroll: true });
 
   return {
     remove() {
       element.remove();
-      // The box goes with its last banner, so that nothing of odux's is left on the page.
-      if (row.childElementCount === 0) row.remove();
+      leaveBox(row);
     },
   };
 }

@@ -69,6 +69,40 @@ describe("the flows a user has ended", () => {
     expect(readEnded(store).dismissed).toEqual(["tour"]);
   });
 
+  // A checklist starts a guide again for a user who closed it, so a flow can
+  // end a second time, another way.
+  it("count a flow completed for good: one dismissed and then completed is completed, and no longer dismissed", () => {
+    const store = holding();
+    addEnded(store, "reports_tour", "dismissed");
+    addEnded(store, "tour", "dismissed");
+    addEnded(store, "exports_tour", "dismissed");
+
+    addEnded(store, "tour", "completed");
+
+    expect(readEnded(store)).toEqual({
+      completed: ["tour"],
+      dismissed: ["reports_tour", "exports_tour"],
+    });
+  });
+
+  it("keep a flow completed, and write nothing, when it is dismissed on a second look", () => {
+    const written: string[] = [];
+    const store = holding();
+    addEnded(store, "tour", "completed");
+    const watched: Store = {
+      getItem: (key) => store.getItem(key),
+      setItem: (key, value) => {
+        written.push(value);
+        store.setItem(key, value);
+      },
+    };
+
+    addEnded(watched, "tour", "dismissed");
+
+    expect(readEnded(store)).toEqual({ completed: ["tour"], dismissed: [] });
+    expect(written).toEqual([]);
+  });
+
   it.each([
     { case: "text that isn't JSON", held: "{" },
     { case: "JSON that is no object", held: "null" },

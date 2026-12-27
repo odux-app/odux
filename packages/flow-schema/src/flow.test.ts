@@ -19,11 +19,11 @@ describe("Flow", () => {
   });
 
   it("accepts every version up to the newest this schema describes, and no newer one", () => {
-    expect(schemaVersion).toBe(5);
-    for (const version of [1, 2, 3, 4, 5]) {
+    expect(schemaVersion).toBe(6);
+    for (const version of [1, 2, 3, 4, 5, 6]) {
       expect(Flow.safeParse({ ...minimalFlow, schemaVersion: version }).success).toBe(true);
     }
-    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 6 }).success).toBe(false);
+    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 7 }).success).toBe(false);
   });
 
   it.each([0, -1, 1.5, "1", null])(
@@ -39,7 +39,7 @@ describe("Flow", () => {
     expect(Flow.safeParse(unversioned).success).toBe(false);
   });
 
-  it.each(["in_turn", "alongside"])(
+  it.each(["in_turn", "alongside", "on_request"])(
     "accepts a flow that plays %s, and one that doesn't say",
     (plays) => {
       expect(Flow.parse({ ...minimalFlow, plays })).toEqual({ ...minimalFlow, plays });
@@ -48,7 +48,7 @@ describe("Flow", () => {
   );
 
   it("rejects a way of sharing the screen the player doesn't have", () => {
-    expect(Flow.safeParse({ ...minimalFlow, plays: "on_demand" }).success).toBe(false);
+    expect(Flow.safeParse({ ...minimalFlow, plays: "on_exit" }).success).toBe(false);
   });
 
   it("rejects a flow with no steps", () => {
@@ -242,8 +242,71 @@ describe("Step", () => {
     expect(Step.parse({ ...banner, target, advance: "target_click" })).toEqual(banner);
   });
 
-  it("rejects step types outside tooltip, modal, beacon and banner", () => {
-    expect(Step.safeParse({ type: "checklist", id: "c", body: "Do things" }).success).toBe(false);
+  it("rejects step types outside tooltip, modal, beacon, banner and checklist", () => {
+    expect(Step.safeParse({ type: "survey", id: "s", body: "How was it?" }).success).toBe(false);
+  });
+
+  // A list of guides for a new user to set up with, each ticked once done.
+  describe("a checklist", () => {
+    const checklist = {
+      type: "checklist",
+      id: "setup",
+      title: "Set up your workspace",
+      items: [
+        { flowId: "flow_first_invoice", label: "Send your first invoice" },
+        { flowId: "flow_add_customer", label: "Add a customer" },
+      ],
+    };
+
+    it("holds a title and its items, each a flow's id and what the item says", () => {
+      expect(Step.parse(checklist)).toEqual(checklist);
+    });
+
+    it("holds a line under its title, where it has one", () => {
+      const withBody = { ...checklist, body: "Three things, about five minutes." };
+      expect(Step.parse(withBody)).toEqual(withBody);
+    });
+
+    it("holds one item, and the same flow twice: what an item means is its flow's to say", () => {
+      const [first] = checklist.items;
+      expect(Step.safeParse({ ...checklist, items: [first] }).success).toBe(true);
+      expect(Step.safeParse({ ...checklist, items: [first, first] }).success).toBe(true);
+    });
+
+    it.each([
+      { case: "no title, which is what its button says", change: { title: undefined } },
+      { case: "an empty title", change: { title: "" } },
+      { case: "an empty line under its title", change: { body: "" } },
+      { case: "no items", change: { items: undefined } },
+      { case: "an empty list of items", change: { items: [] } },
+      { case: "an item that is a flow's id alone", change: { items: ["flow_first_invoice"] } },
+      { case: "an item with no flow", change: { items: [{ label: "Send your first invoice" }] } },
+      {
+        case: "an item with nothing to say",
+        change: { items: [{ flowId: "flow_first_invoice" }] },
+      },
+      {
+        case: "an item with an empty flow id",
+        change: { items: [{ flowId: "", label: "Send your first invoice" }] },
+      },
+      {
+        case: "an item with an empty label",
+        change: { items: [{ flowId: "flow_first_invoice", label: "" }] },
+      },
+    ])("rejects one with $case", ({ change }) => {
+      expect(Step.safeParse({ ...checklist, ...change }).success).toBe(false);
+    });
+
+    it("drops an element, a way of moving on and an edge, which it has none of", () => {
+      const more = { ...checklist, target, advance: "target_click", edge: "bottom" };
+      expect(Step.parse(more)).toEqual(checklist);
+    });
+
+    it("drops what an item doesn't hold, such as an address to open", () => {
+      const [first] = checklist.items;
+      const items = [{ ...first, url: "/invoices/new" }];
+      expect(Step.parse({ ...checklist, items })).toEqual({ ...checklist, items: [first] });
+    });
   });
 
   it("rejects a tooltip or beacon without a target element", () => {

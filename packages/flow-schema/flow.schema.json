@@ -8,8 +8,8 @@
         "schemaVersion": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 4,
-          "description": "The oldest schema version a client must understand to play this flow: the lowest that has everything the flow holds, so that the most clients can play it. A client refuses a flow that needs a newer version than it knows. Bumped only by changes an old client can't safely ignore: a new step type, targeting rule or enum value, a renamed field, or an optional field becoming required. New optional fields don't bump it, because clients ignore fields they don't know, except one that changes who the flow is for: a client that ignored it would show the flow to other users. Version 2 added the flow_dismissal targeting rule. Version 3 added the banner step, and flows that play alongside the others (`plays`). Version 4 added the attributes a flow reads from what the screen shows (`shownAttributes`)."
+          "maximum": 5,
+          "description": "The oldest schema version a client must understand to play this flow: the lowest that has everything the flow holds, so that the most clients can play it. A client refuses a flow that needs a newer version than it knows. Bumped only by changes an old client can't safely ignore: a new step type, targeting rule or enum value, a renamed field, or an optional field becoming required. New optional fields don't bump it, because clients ignore fields they don't know, except one that changes who the flow is for: a client that ignored it would show the flow to other users. Version 2 added the flow_dismissal targeting rule. Version 3 added the banner step, and flows that play alongside the others (`plays`). Version 4 added the attributes a flow reads from what the screen shows (`shownAttributes`). Version 5 added the schedule targeting rule."
         },
         "id": {
           "type": "string",
@@ -76,6 +76,9 @@
         },
         {
           "$ref": "#/$defs/FlowDismissalRule"
+        },
+        {
+          "$ref": "#/$defs/ScheduleRule"
         }
       ]
     },
@@ -175,6 +178,31 @@
         "dismissed"
       ],
       "description": "Show only if another flow has (or has not) been dismissed by this user: ended with a control that closes it, before its last step was done. A dismissed flow is not a completed one, and a flow the user has dismissed or completed doesn't start for them again."
+    },
+    "ScheduleRule": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "schedule"
+        },
+        "from": {
+          "description": "The first moment the rule holds. Omit for a flow that may start at once.",
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "until": {
+          "description": "The first moment the rule no longer holds. Omit for a flow with no last day.",
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "description": "Start only from one moment and until another: a guide for a launch, which goes live and comes down by itself. Each is one moment for every user, written with its seconds and its offset from UTC (2027-01-15T09:00:00Z, 2027-01-15T09:00:00+01:00), never a time of day on each user's own clock. A client holds the rule by the time the API gave with the flows, counted on from then, since a device's clock may be wrong, and by the device's own only where the API gave none. It holds the flow's rules again when either moment comes, so a flow starts on a page its user already has open. Like every rule it says when the flow starts, not when it ends: a guide that has started plays to its end, and a flow that plays alongside the others goes at `until`. A client fails a rule whose moment it can't read."
     },
     "ShownAttribute": {
       "type": "object",

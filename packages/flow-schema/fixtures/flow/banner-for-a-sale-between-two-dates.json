@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 5,
+  "id": "flow_spring_sale_banner",
+  "name": "Banner: spring sale",
+  "targeting": [
+    { "type": "route", "pattern": "/billing/*" },
+    {
+      "type": "schedule",
+      "from": "2027-03-01T09:00:00+01:00",
+      "until": "2027-03-15T00:00:00+01:00"
+    }
+  ],
+  "plays": "alongside",
+  "steps": [
+    {
+      "type": "banner",
+      "id": "sale",
+      "title": "Two months free on a yearly plan.",
+      "body": "Until 14 March.",
+      "edge": "top"
+    }
+  ]
+}

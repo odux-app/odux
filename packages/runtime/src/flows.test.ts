@@ -375,6 +375,142 @@ describe("an answer that isn't the API's list", () => {
   });
 });
 
+// The API says what time it is with its answer, since a device's clock may
+// be wrong, and a flow's start and stop dates are held to the API's.
+describe("the API's time", () => {
+  const day = 86_400_000;
+  /** The API's answer with these flows, at this time by its own clock. */
+  const listAt = (now: unknown, ...flows: readonly unknown[]): Answer => ({
+    status: 200,
+    body: JSON.stringify({ flows, now }),
+  });
+  /** How long a request may take on a busy machine. */
+  const slack = 10_000;
+
+  it.each([
+    { case: "a day ahead", deviceAhead: day },
+    { case: "a day behind", deviceAhead: -day },
+    { case: "right", deviceAhead: 0 },
+  ])(
+    "is handed on as how far it is ahead of a device whose clock is $case, and kept with the flows",
+    async ({ deviceAhead }) => {
+      const now = Date.now() - deviceAhead;
+      const api = await apiThatAnswers(listAt(now, invoice));
+
+      const loaded = await api.visit();
+
+      expect(loaded).toEqual({
+        flows: [invoice],
+        from: "api",
+        ahead: expect.any(Number) as number,
+      });
+      // The API's clock read the time before the device did, by the request's own time at most.
+      expect(loaded.ahead).toBeLessThanOrEqual(-deviceAhead);
+      expect(loaded.ahead).toBeGreaterThan(-deviceAhead - slack);
+      // Kept as the API said it, beside the device's time then.
+      expect(kept()).toEqual({ key, at: now - (loaded.ahead ?? 0), flows: [invoice], now });
+    },
+  );
+
+  it("goes with the kept flows while the API can't be asked, as it was when they were kept", async () => {
+    const api = await apiThatAnswers(listAt(Date.now() - day, invoice));
+    const { ahead } = await api.visit();
+    await api.answers(drop);
+
+    expect(await api.visit()).toEqual({ flows: [invoice], from: "kept", ahead });
+    expect(await api.visit()).toEqual({ flows: [invoice], from: "kept", ahead });
+  });
+
+  it("is the latest answer's: a time kept before is replaced, and taken out by an answer with none", async () => {
+    const api = await apiThatAnswers(listAt(Date.now() - day, invoice));
+    await api.visit();
+
+    await api.answers(listAt(Date.now() + day, invoice));
+    const later = await api.visit();
+    expect(later.ahead).toBeGreaterThan(day - slack);
+    await api.answers(drop);
+    expect((await api.visit()).ahead).toBe(later.ahead);
+
+    await api.answers(list(invoice));
+    expect(await api.visit()).toEqual({ flows: [invoice], from: "api" });
+    expect(kept()).toEqual({ key, at: expect.any(Number) as number, flows: [invoice] });
+    await api.answers(drop);
+    expect(await api.visit()).toEqual({ flows: [invoice], from: "kept" });
+  });
+
+  it.each<{ case: string; body: string }>([
+    { case: "nothing, said as null, which would count as 1970", body: '{"flows":[],"now":null}' },
+    { case: "a date as text", body: '{"flows":[],"now":"2027-03-01T09:00:00Z"}' },
+    { case: "digits as text", body: '{"flows":[],"now":"1803891600000"}' },
+    { case: "a number past any a clock holds", body: '{"flows":[],"now":1e999}' },
+    { case: "true", body: '{"flows":[],"now":true}' },
+    { case: "a list", body: '{"flows":[],"now":[1803891600000]}' },
+  ])(
+    "is no time where it is no number, and the flows play all the same: $case",
+    async ({ body }) => {
+      const api = await apiThatAnswers({ status: 200, body });
+
+      const loaded = await api.visit();
+      await api.answers(drop);
+      const offline = await api.visit();
+
+      expect(loaded).toEqual({ flows: [], from: "api" });
+      expect("ahead" in loaded).toBe(false);
+      expect(offline).toEqual({ flows: [], from: "kept" });
+      expect("ahead" in offline).toBe(false);
+    },
+  );
+
+  it.each([
+    { case: "the API's time is text", time: { now: "a day ago", at: 1 } },
+    { case: "the API's time is null", time: { now: null, at: 1 } },
+    { case: "the API's time is true", time: { now: true, at: 1 } },
+    { case: "when it was given is text", time: { now: 1, at: "then" } },
+    { case: "when it was given is null", time: { now: 1, at: null } },
+    { case: "when it was given is missing", time: { now: 1 } },
+  ])("is no time where what was kept of it is not two numbers: $case", async ({ time }) => {
+    const api = await apiThatAnswers(drop);
+    const store = holding(JSON.stringify({ key, flows: [invoice], ...time }));
+
+    const loaded = await api.visit(key, { store });
+
+    expect(loaded).toEqual({ flows: [invoice], from: "kept" });
+    expect("ahead" in loaded).toBe(false);
+  });
+
+  it("is kept as the API gave it, beside the flows: one number more in what the browser holds", async () => {
+    const store = holding();
+    const api = await apiThatAnswers(listAt(1_804_248_000_000, invoice));
+
+    await api.visit(key, { store });
+
+    expect(JSON.parse(store.held() ?? "null")).toEqual({
+      flows: [invoice],
+      now: 1_804_248_000_000,
+      key,
+      at: expect.any(Number) as number,
+    });
+  });
+
+  it("is never read from an answer in place of the key the answer is kept under", async () => {
+    // An answer that holds a key and a time of its own keeps neither.
+    const store = holding();
+    const before = Date.now();
+    const api = await apiThatAnswers({
+      status: 200,
+      body: JSON.stringify({ flows: [invoice], key: "another-app", at: 1, from: "kept" }),
+    });
+
+    expect(await api.visit(key, { store })).toEqual({ flows: [invoice], from: "api" });
+
+    const held = JSON.parse(store.held() ?? "null") as { key: string; at: number };
+    expect(held.key).toBe(key);
+    expect(held.at).toBeGreaterThanOrEqual(before);
+    await api.answers(drop);
+    expect(await api.visit(key, { store })).toEqual({ flows: [invoice], from: "kept" });
+  });
+});
+
 describe("what the browser keeps under odux's entry", () => {
   it.each([
     { case: "text that isn't JSON", held: "{" },
@@ -394,10 +530,10 @@ describe("what the browser keeps under odux's entry", () => {
 
     await api.visit(key, { store });
 
-    expect(Object.keys(JSON.parse(store.held() ?? "null") as object)).toEqual([
-      "key",
+    expect(Object.keys(JSON.parse(store.held() ?? "null") as object).sort()).toEqual([
       "at",
       "flows",
+      "key",
     ]);
   });
 });

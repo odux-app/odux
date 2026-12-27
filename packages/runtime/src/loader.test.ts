@@ -246,6 +246,30 @@ describe("a page whose user has a flow", () => {
     expect(thrown).toEqual([]);
   });
 
+  it("plays a flow with a start date by the API's clock, on a device whose own is a day ahead", async () => {
+    const day = 86_400_000;
+    // The API's time is a day behind this device's. By the device's clock
+    // the first guide went live a day ago, less a minute, and by the API's
+    // it has a minute to go.
+    const apiNow = Date.now() - day;
+    const live = (id: string, from: number) =>
+      flowOf(id, [welcome], [{ type: "schedule", from: new Date(from).toISOString() }]);
+    const flows = [live("next-week", apiNow + 60_000), live("this-week", apiNow - 60_000)];
+    const api = await apiThatAnswers({
+      status: 200,
+      body: JSON.stringify({ flows, now: apiNow }),
+    });
+    const { page, thrown } = await appPage();
+
+    await install(page, { api: api.api });
+    const running = await started(page);
+    const player = await running.player;
+
+    expect(player?.at).toEqual({ flow: "this-week", step: "welcome" });
+    expect(player?.heldBack).toMatchObject([{ flow: "next-week", index: 0, when: "before" }]);
+    expect(thrown).toEqual([]);
+  });
+
   it("asks the API once: the runtime plays what the loader was given", async () => {
     const api = await apiThatAnswers(list(invoice));
     const { page } = await appPage();

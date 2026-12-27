@@ -1,5 +1,11 @@
 # @odux/flow-schema
 
+## 0.12.0
+
+### Minor Changes
+
+- A flow can start on one date and stop on another: a new targeting rule, `schedule`, with `from` and `until`, each a date and time with its offset from UTC, and either left out. `schemaVersion` is now 5, and `versionNeededBy` says 5 for a flow with such a rule, so a client that doesn't know the rule is never sent the flow. A client holds the dates to the API's clock, which the API gives with the flows.
+
 ## 0.11.0
 
 ### Minor Changes

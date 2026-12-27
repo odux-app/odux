@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { attributeOperators } from "./values.ts";
 
-// Basic targeting only: route, user attribute equality, and whether the user
-// has completed or dismissed another flow. Richer segmentation is out of
-// scope.
+// Basic targeting only: route, user attribute equality, whether the user has
+// completed or dismissed another flow, and the dates a flow starts and stops
+// on. Richer segmentation is out of scope.
 
 export const RouteRule = z
   .object({
@@ -56,7 +56,32 @@ export const FlowDismissalRule = z
   .meta({ id: "FlowDismissalRule" });
 export type FlowDismissalRule = z.infer<typeof FlowDismissalRule>;
 
+/** A moment, the same one for every user: a date and a time with its offset from UTC. */
+const moment = () => z.iso.datetime({ offset: true });
+
+export const ScheduleRule = z
+  .object({
+    type: z.literal("schedule"),
+    from: moment()
+      .optional()
+      .describe("The first moment the rule holds. Omit for a flow that may start at once."),
+    until: moment()
+      .optional()
+      .describe("The first moment the rule no longer holds. Omit for a flow with no last day."),
+  })
+  .describe(
+    "Start only from one moment and until another: a guide for a launch, which goes live and comes down by itself. Each is one moment for every user, written with its seconds and its offset from UTC (2027-01-15T09:00:00Z, 2027-01-15T09:00:00+01:00), never a time of day on each user's own clock. A client holds the rule by the time the API gave with the flows, counted on from then, since a device's clock may be wrong, and by the device's own only where the API gave none. It holds the flow's rules again when either moment comes, so a flow starts on a page its user already has open. Like every rule it says when the flow starts, not when it ends: a guide that has started plays to its end, and a flow that plays alongside the others goes at `until`. A client fails a rule whose moment it can't read.",
+  )
+  .meta({ id: "ScheduleRule" });
+export type ScheduleRule = z.infer<typeof ScheduleRule>;
+
 export const TargetingRule = z
-  .discriminatedUnion("type", [RouteRule, UserAttributeRule, FlowCompletionRule, FlowDismissalRule])
+  .discriminatedUnion("type", [
+    RouteRule,
+    UserAttributeRule,
+    FlowCompletionRule,
+    FlowDismissalRule,
+    ScheduleRule,
+  ])
   .meta({ id: "TargetingRule" });
 export type TargetingRule = z.infer<typeof TargetingRule>;

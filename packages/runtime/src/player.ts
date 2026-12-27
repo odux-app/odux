@@ -16,7 +16,14 @@ import { onThisPlatform } from "./platform.ts";
 import { readKept, storeOf, writeKept, type Kept, type Place, type Store } from "./progress.ts";
 import { refusalOf } from "./refuse.ts";
 import { readShown, type ShownAt } from "./shown.ts";
-import { failedRule, namesOf, type Audience, type FailedRule, type User } from "./targeting.ts";
+import {
+  failedRule,
+  namesOf,
+  nextMoment,
+  type Audience,
+  type FailedRule,
+  type User,
+} from "./targeting.ts";
 import { showTooltip } from "./tooltip.ts";
 
 /** The words on a guide's buttons. */
@@ -58,6 +65,13 @@ export interface PlayOptions extends Omit<AnchorOptions, "user"> {
    * then known to the tab alone.
    */
   readonly ended?: Store | null;
+  /**
+   * The time it is, in milliseconds since 1970, which a flow's start and
+   * stop dates are held against. The device's clock when left out. A caller
+   * that knows the API's time gives that, counted on by the device's: a
+   * device's clock may be a day out.
+   */
+  readonly now?: () => number;
   /** Told the step now on screen each time it changes, and undefined once the guide has ended. */
   readonly onChange?: (at: Place | undefined) => void;
   /**
@@ -184,6 +198,13 @@ interface Lane {
  * its second step. The cost: a guide half way through carries on in its tab
  * for whoever signs in there next.
  *
+ * **From one date until another.** A flow with a start and a stop date (a
+ * `schedule` rule) is held to the time the caller gives, and its rules are
+ * held again at the moment each date comes: a guide for a launch starts on
+ * the page its user has had open since the morning, with no page load. A
+ * stop date is a rule like the others, so a guide on screen when it passes
+ * plays to its end, and a banner goes.
+ *
  * **Beside the guide.** A flow that says it plays alongside the others
  * (`plays`) takes no turn: it is on the page whenever its rules hold,
  * whatever else is playing, and nothing waits for it. That is a hotspot, a
@@ -282,6 +303,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
     user: first,
     store: given,
     ended: givenEnded,
+    now: clock = Date.now,
     onChange,
     onOutcome,
     onTimedOut,
@@ -361,6 +383,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
     onRoute: (pattern) => pageOnRoute(document, pattern),
     user: userOf(flow),
     ...ended,
+    now: clock(),
   });
 
   /** The guide: the one flow that has the turn. */
@@ -379,6 +402,8 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   // Set where a guide has just ended, until the page's address changes.
   let endedHere = false;
   let unwatch: (() => void) | undefined;
+  // The timer for the next start or stop date of a flow that could still start.
+  let atNextDate: ReturnType<typeof setTimeout> | undefined;
 
   /** Whether the user has ended a flow, in this tab or for good. */
   const over = (flow: string, { completed, dismissed }: Ended): boolean =>
@@ -551,12 +576,23 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
     if (!byAddress) {
       unwatch?.();
       unwatch = undefined;
-      return;
+    } else {
+      unwatch ??= watchAddress(document, () => {
+        endedHere = false;
+        start();
+      });
     }
-    unwatch ??= watchAddress(document, () => {
-      endedHere = false;
-      start();
-    });
+
+    // The rules are held again when the next date of any of them comes. A
+    // timer that runs early by the device's clock, or one cut short below,
+    // finds nothing due and is set again.
+    clearTimeout(atNextDate);
+    const now = clock();
+    const moments = waiting(ended).flatMap((flow) => nextMoment(flow.targeting, now) ?? []);
+    atNextDate =
+      moments.length > 0
+        ? setTimeout(start, Math.min(Math.min(...moments) - now, longestTimer))
+        : undefined;
   }
 
   start();
@@ -590,6 +626,8 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       onPage.stop();
       unwatch?.();
       unwatch = undefined;
+      clearTimeout(atNextDate);
+      atNextDate = undefined;
       for (const lane of lanes()) {
         lane.playing?.shown.remove();
         lane.playing = undefined;
@@ -599,6 +637,12 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
     },
   };
 }
+
+/**
+ * The longest a browser's timer waits, a little under 25 days: one asked
+ * for longer runs at once.
+ */
+const longestTimer = 2 ** 31 - 1;
 
 /** Whether two sets of the attributes the engine is told hold the same. */
 function sameNames(

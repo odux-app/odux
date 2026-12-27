@@ -32,11 +32,12 @@ The tag loads the loader, which is all a page pays where its user has no guide t
 
 ## Getting the page's flows
 
-The loader asks with `answerFor(window, { key, api })`, which resolves to `{ flows, from }`: the API's flows for the page's install key as they came, and whether the API gave them to this page (`api`) or an earlier answer left them in the browser (`kept`). `loadFlows` is the same with the flows this runtime can't play left out, for a page that bundles the runtime and has no loader.
+The loader asks with `answerFor(window, { key, api })`, which resolves to `{ flows, from, ahead }`: the API's flows for the page's install key as they came, whether the API gave them to this page (`api`) or an earlier answer left them in the browser (`kept`), and how far the API's clock was ahead of the device's, where the API gave its time. `loadFlows` is the same with the flows this runtime can't play left out, for a page that bundles the runtime and has no loader.
 
 - **The API is asked every time, and what it answers plays.** A flow taken down or changed is gone or changed on the user's next page load. The request is a plain GET, `/v1/flows?key=…&schema=…`, with the highest `schemaVersion` this runtime understands, and no cookie goes with it. The loader adds the version of its engine, `&engine=…`.
 - **While the API can't be asked, the last answer plays.** Offline, behind an extension that blocks the request, or when what comes back isn't the API's list, the flows its last answer left in the site's storage play, however old. With none kept there are none to play.
 - **Nothing is thrown into the page,** whatever the request or the storage does. Where the browser refuses storage, or has no room, the flows play from the API's answer and nothing is kept.
+- **The API's time comes with its answer,** and a flow's start and stop dates are held to it: the device's clock, put right by how far the API's was ahead when it answered. The difference is kept with the flows, for while the API can't be asked.
 - **The flows are kept under the install key,** one answer at a time. A page whose key changes, as a developer's localhost does between staging's and production's, never plays the other's.
 - **A flow this runtime can't play is left out whole,** fetched or kept.
 
@@ -84,10 +85,11 @@ A flow's `targeting` rules say where it starts and for whom. All of them must ho
 - **A user attribute rule** compares what the app says of its signed-in user. `equals` holds when the app passed the attribute with that value, of the same type and case, and `not_equals` when it passed it with any other. Neither holds for an attribute the app never passed.
 - **A flow completion rule** holds once the user has completed another flow, or until they have. Moving on from a flow's last step completes it. Ending it with its cross does not.
 - **A flow dismissal rule** holds once the user has dismissed another flow, with its cross or Escape, or until they have: a reminder for those who closed the tour. A completed flow was not dismissed.
-- **The rules are held again when what they read changes:** the page's address, with or without a page load, and what the app says of its user. A flow for the settings starts when the user gets there.
+- **A schedule rule** holds from one moment until another: a guide for a sale, which goes live and comes down by itself. Either date can be left out. Each is one moment for every user, written with its offset from UTC, and held to the API's clock, so a laptop whose clock is a day ahead doesn't start it a day early. A moment written any other way fails the rule.
+- **The rules are held again when what they read changes:** the page's address, with or without a page load, what the app says of its user, and the time, when a flow's next date comes. A flow for the settings starts when the user gets there, and a launch's guide on the page its user has had open since the morning.
 - **They decide whether a guide starts.** One that has started plays to its end, wherever its steps are. A flow that plays alongside the others is on the page only while they hold.
 - **A flow can read an attribute from the page** (`shownAttributes`), for an app whose developer passes none: it names the element that shows the plan, and the text there is the plan, for that flow's rules and for its steps' labels. The page's words stand in for what the app passes under the same name, found or not, since the rules were written against them. They are read again whenever the element or its text changes, and stay in the page: nothing read is stored or sent, and `onShown` hears what the engine says of the element, never its text.
-- **`player.heldBack` says why a flow isn't showing:** each flow a rule keeps from starting, with the first of its rules that fails, and whether its attribute is missing: the app never passed it, or the page the flow reads it from doesn't show it.
+- **`player.heldBack` says why a flow isn't showing:** each flow a rule keeps from starting, with the first of its rules that fails, whether its attribute is missing (the app never passed it, or the page the flow reads it from doesn't show it), and for a schedule whether its start is still to come or its stop has passed.
 
 **The app says who its user is** with one line of its own code, wherever it knows:
 

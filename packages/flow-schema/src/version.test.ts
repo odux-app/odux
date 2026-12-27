@@ -82,6 +82,17 @@ describe("the version a flow needs", () => {
     ).toBe(4);
   });
 
+  it.each([
+    { case: "a start", dates: { from: "2027-01-15T09:00:00Z" } },
+    { case: "a stop", dates: { until: "2027-02-01T00:00:00Z" } },
+    { case: "both", dates: { from: "2027-01-15T09:00:00Z", until: "2027-02-01T00:00:00Z" } },
+    { case: "neither, which holds always", dates: {} },
+  ])("is 5 for a flow with a schedule rule that has $case, wherever the rule is", ({ dates }) => {
+    const rule: TargetingRule = { type: "schedule", ...dates };
+    expect(versionNeededBy(withRules([rule]))).toBe(5);
+    expect(versionNeededBy(withRules([{ type: "route", pattern: "/" }, rule]))).toBe(5);
+  });
+
   it("is the highest of what its parts need", () => {
     const rule: TargetingRule = { type: "flow_dismissal", flowId: "flow_welcome", dismissed: true };
     expect(versionNeededBy({ targeting: [rule], steps: [modal, banner] })).toBe(3);

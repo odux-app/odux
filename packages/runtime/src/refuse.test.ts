@@ -37,6 +37,7 @@ const flow = {
     { type: "user_attribute", attribute: "plan", operator: "equals", value: "trial" },
     { type: "flow_completion", flowId: "flow_welcome", completed: false },
     { type: "flow_dismissal", flowId: "flow_welcome", dismissed: false },
+    { type: "schedule", from: "2027-03-01T09:00:00+01:00", until: "2027-03-15T00:00:00+01:00" },
   ],
   steps: [
     { type: "modal", id: "welcome", title: "Welcome", body: "Let's send your first invoice." },
@@ -246,7 +247,7 @@ describe("a flow that holds something this runtime doesn't know is refused whole
         ...flow,
         targeting: [...flow.targeting, { type: "segment", segmentId: "power-users" }],
       },
-      refusal: { at: "targeting[4].type", value: "segment" },
+      refusal: { at: "targeting[5].type", value: "segment" },
     },
     {
       // Played in its turn instead, it would hold the guides back for as long as it stays.
@@ -316,6 +317,33 @@ describe("a flow that holds something this runtime doesn't know is refused whole
       targeting: [{ type: "segment" }],
     };
     expect(refusalOf(later)).toEqual({ at: "targeting[0].type", value: "segment" });
+  });
+});
+
+// A flow's dates are its rule's to hold (targeting.ts): a date this runtime
+// can't read fails the rule, so the flow never starts, and that is said by
+// `heldBack`, where its author looks for why a flow isn't showing. Refused
+// whole, the flow would be missing from that list.
+describe("a flow with a start and a stop date", () => {
+  const scheduled = (dates: object) => ({ ...flow, targeting: [{ type: "schedule", ...dates }] });
+
+  it.each([
+    { case: "both dates", dates: { from: "2027-03-01T09:00:00Z", until: "2027-03-15T00:00:00Z" } },
+    { case: "a start alone", dates: { from: "2027-03-01T09:00:00Z" } },
+    { case: "a stop alone", dates: { until: "2027-03-15T00:00:00Z" } },
+    { case: "neither", dates: {} },
+  ])("plays with $case, as the schema accepts it", ({ dates }) => {
+    expect(refusalOf(scheduled(dates))).toBeUndefined();
+    expect(schemaAccepts(scheduled(dates))).toBe(true);
+  });
+
+  it.each([
+    { case: "a day with no time", dates: { from: "2027-03-01" } },
+    { case: "a number", dates: { until: 1_804_248_000_000 } },
+    { case: "null", dates: { from: null } },
+  ])("isn't refused for a date it can't read, which the schema refuses: $case", ({ dates }) => {
+    expect(refusalOf(scheduled(dates))).toBeUndefined();
+    expect(schemaAccepts(scheduled(dates))).toBe(false);
   });
 });
 
@@ -649,6 +677,7 @@ describe("every place the schema allows only named values", () => {
       "Plays",
       "RouteRule.type",
       "RowIndex.kind",
+      "ScheduleRule.type",
       "TooltipStep.type",
       "UserAttributeRule.operator",
       "UserAttributeRule.type",
@@ -677,6 +706,7 @@ describe("every place the schema allows only named values", () => {
       "TargetingRule -> FlowCompletionRule",
       "TargetingRule -> FlowDismissalRule",
       "TargetingRule -> RouteRule",
+      "TargetingRule -> ScheduleRule",
       "TargetingRule -> UserAttributeRule",
       "TooltipStep.advance -> Advance",
       "TooltipStep.alternates -> Fingerprint",

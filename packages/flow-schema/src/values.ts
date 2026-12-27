@@ -20,8 +20,9 @@
  *   (`shownAttributes`). An optional field, and still one an older client
  *   can't ignore: it would hold the flow's rules against what the app
  *   passes under the same names, and show the flow to other users.
+ * - 5: the `schedule` targeting rule.
  */
-export const schemaVersion = 4;
+export const schemaVersion = 5;
 
 export const stepTypes = ["tooltip", "modal", "beacon", "banner"] as const;
 
@@ -63,6 +64,7 @@ export const targetingRuleTypes = [
   "user_attribute",
   "flow_completion",
   "flow_dismissal",
+  "schedule",
 ] as const;
 
 export const attributeOperators = ["equals", "not_equals"] as const;

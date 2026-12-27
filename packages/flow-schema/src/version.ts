@@ -12,6 +12,7 @@ import type { Flow } from "./flow.ts";
 export function versionNeededBy(
   flow: Pick<Flow, "targeting" | "steps" | "plays" | "shownAttributes">,
 ): number {
+  if (flow.targeting.some((rule) => rule.type === "schedule")) return 5;
   if (flow.shownAttributes !== undefined) return 4;
   // Asking for its turn is what every client does with a flow that doesn't say.
   if (flow.plays === "alongside" || flow.steps.some((step) => step.type === "banner")) return 3;

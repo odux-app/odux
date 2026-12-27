@@ -42,19 +42,31 @@ export interface AskOptions {
   readonly engine?: string;
 }
 
-/** The flows a page was given, as they came. */
+/**
+ * What a page was given: the API's answer as it came, and when it came.
+ * Nothing here has checked more of it than that its flows are a list.
+ */
 export interface Answer {
   /** In the order of their priority. Nothing has checked that this runtime can play them. */
   readonly flows: readonly unknown[];
   /** Whether they are the API's answer to this page, or what an earlier answer left in the browser. */
   readonly from: "api" | "kept";
+  /**
+   * The API's time as it answered, as it said it: milliseconds since 1970.
+   * Left out where it gave none.
+   */
+  readonly now?: unknown;
+  /**
+   * The device's time when the API answered, in milliseconds since 1970.
+   * Left out where the API was never asked with an answer. With `now` it
+   * says how far the device's clock is from the API's (`aheadOf` in
+   * flows.ts).
+   */
+  readonly at?: unknown;
 }
 
-/** What is kept: the API's last answer, for which key, and when it gave it. */
-interface Kept {
-  readonly key: string;
-  /** When the API gave them, in milliseconds since 1970. */
-  readonly at: number;
+/** The API's answer, as far as it was read: a list of flows, and whatever came with it. */
+interface Given {
   readonly flows: readonly unknown[];
 }
 
@@ -92,6 +104,14 @@ interface Kept {
  * its answer: a proxy that drops the API's `no-store` would otherwise let a
  * taken-down flow play on.
  *
+ * **The time.** The API says what time it is with its answer (`now`), and
+ * the device's time then is put beside it (`at`). Both are handed on and
+ * kept with the flows, as they came: a flow with a start and a stop date is
+ * held to the API's clock, since a laptop whose clock is a day ahead would
+ * otherwise start a launch's guide a day early, and the kept flows are held
+ * to it while the API can't be asked. What the two make of the time is the
+ * runtime's to work out, not the loader's.
+ *
  * The flows are kept under the install key. A page whose key changes, as a
  * developer's localhost does between staging's and production's, never plays
  * the other's: one answer is kept at a time, and it is read only by its own
@@ -115,18 +135,20 @@ export async function answerFor(
 
   const answered = await ask(view, install, options?.engine);
   if (answered) {
-    keep(store, { key: install.key, at: Date.now(), flows: answered });
-    return { flows: answered, from: "api" };
+    // Ours last: nothing the answer holds stands in for the key it is kept under.
+    const kept = { ...answered, key: install.key, at: Date.now() };
+    keep(store, kept);
+    return { ...kept, from: "api" };
   }
-  return { flows: keptFor(store, install.key), from: "kept" };
+  return { ...keptFor(store, install.key), from: "kept" };
 }
 
-/** The API's list, or undefined where the request didn't end in one. */
+/** The API's answer, or undefined where the request didn't end in a list of flows. */
 async function ask(
   view: Window,
   { api, key }: Install,
   engine: string | undefined,
-): Promise<readonly unknown[] | undefined> {
+): Promise<Given | undefined> {
   try {
     const response = await view.fetch(
       `${api}/v1/flows?key=${encodeURIComponent(key)}&schema=${String(schemaVersion)}` +
@@ -139,28 +161,30 @@ async function ask(
       await response.body?.cancel();
       return undefined;
     }
-    const answer: unknown = await response.json();
     // Reading this off a body that is null throws, as a body that isn't JSON does.
-    const { flows } = answer as { flows?: unknown };
-    return Array.isArray(flows) ? (flows as readonly unknown[]) : undefined;
+    const answer = (await response.json()) as { flows?: unknown };
+    return Array.isArray(answer.flows) ? (answer as Given) : undefined;
   } catch {
     return undefined;
   }
 }
 
-/** The flows kept for this key, or none where nothing odux can read is kept for it. */
-function keptFor(store: FlowStore | undefined, key: string): readonly unknown[] {
+/** What is kept for this key, or no flows where nothing odux can read is kept for it. */
+function keptFor(store: FlowStore | undefined, key: string): Given {
   try {
-    const kept: unknown = JSON.parse(store?.getItem(flowsKey) ?? "null");
     // Nothing kept yet is null, and reading these off null throws, as text that isn't JSON does.
-    const { key: of, flows } = kept as { key?: unknown; flows?: unknown };
-    return of === key && Array.isArray(flows) ? (flows as readonly unknown[]) : [];
+    const kept = JSON.parse(store?.getItem(flowsKey) ?? "null") as {
+      key?: unknown;
+      flows?: unknown;
+    };
+    if (kept.key === key && Array.isArray(kept.flows)) return kept as Given;
   } catch {
-    return [];
+    // Nothing odux can read.
   }
+  return { flows: [] };
 }
 
-function keep(store: FlowStore | undefined, kept: Kept): void {
+function keep(store: FlowStore | undefined, kept: Given): void {
   try {
     store?.setItem(flowsKey, JSON.stringify(kept));
   } catch {

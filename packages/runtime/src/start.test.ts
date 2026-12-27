@@ -130,6 +130,114 @@ describe("who the app says its user is", () => {
   });
 });
 
+// The loader hands on the API's time and the device's when it answered
+// (answer.ts), and a flow's dates are held to the device's clock put right
+// by the difference.
+describe("a flow with a start and a stop date", () => {
+  const hour = 3_600_000;
+  const day = 24 * hour;
+  /** A guide that is live from, or until, this long from now by the API's clock. */
+  const guide = (ahead: number, date: "from" | "until", fromNow: number) =>
+    flowOf(
+      "launch",
+      [welcome],
+      [{ type: "schedule", [date]: new Date(Date.now() + ahead + fromNow).toISOString() }],
+    );
+  /** The loader's answer with these flows, from an API whose clock is this far ahead of the device's. */
+  const answer = (
+    ahead: number,
+    flows: readonly unknown[],
+    from: Answer["from"] = "api",
+  ): Answer => {
+    const at = Date.now();
+    return { flows, from, now: at + ahead, at };
+  };
+  const at = async (started: Started) => (await started.player)?.at;
+  const live = { flow: "launch", step: "welcome" };
+
+  it.each([
+    { case: "a day ahead", ahead: -day },
+    { case: "a day behind", ahead: day },
+    { case: "ten minutes ahead", ahead: -hour / 6 },
+    { case: "right", ahead: 0 },
+  ])("starts and stops by the API's clock on a device whose own is $case", async ({ ahead }) => {
+    const play = async (date: "from" | "until", fromNow: number) =>
+      at(startOn(await loaded(answer(ahead, [guide(ahead, date, fromNow)]))));
+
+    // A minute before its start, and a minute after.
+    expect(await play("from", 60_000)).toBeUndefined();
+    expect(await play("from", -60_000)).toEqual(live);
+    // A minute before its stop, and a minute after.
+    expect(await play("until", 60_000)).toEqual(live);
+    expect(await play("until", -60_000)).toBeUndefined();
+  });
+
+  it("says how far the API's clock was ahead, with the flows", async () => {
+    const started = startOn(await loaded(answer(-day, [invoice])));
+
+    expect(await started.flows).toEqual({ flows: [invoice], from: "api", ahead: -day });
+  });
+
+  it("says the start is still to come to a device that thinks it has passed", async () => {
+    // The laptop's clock is a day ahead: by it, the guide went live 23 hours ago.
+    const flow = guide(-day, "from", hour);
+    const started = startOn(await loaded(answer(-day, [flow])));
+
+    expect((await started.player)?.heldBack).toEqual([
+      { flow: "launch", index: 0, rule: flow.targeting[0], when: "before" },
+    ]);
+  });
+
+  it("is held to the device's own clock where the API gave no time", async () => {
+    const play = async (date: "from" | "until", fromNow: number) =>
+      at(startOn(await loaded({ flows: [guide(0, date, fromNow)], from: "api", at: Date.now() })));
+
+    expect(await play("from", 60_000)).toBeUndefined();
+    expect(await play("from", -60_000)).toEqual(live);
+    expect(await play("until", -60_000)).toBeUndefined();
+  });
+
+  // What an API that isn't odux's own might say, or a browser's storage hold:
+  // read as a time, `null` would be 1970 and every guide's start still to come.
+  it.each([
+    { case: "the API's time is null", time: { now: null, at: Date.now() } },
+    { case: "the API's time is a date as text", time: { now: "2027-03-01T09:00:00Z", at: 1 } },
+    { case: "the API's time is digits as text", time: { now: "1", at: Date.now() } },
+    { case: "the API's time is true", time: { now: true, at: Date.now() } },
+    { case: "when it was given is missing", time: { now: 1 } },
+    { case: "when it was given is null", time: { now: 1, at: null } },
+    { case: "when it was given is text", time: { now: 1, at: "yesterday" } },
+  ])("is held to the device's own clock where $case", async ({ time }) => {
+    const play = async (date: "from" | "until", fromNow: number) => {
+      const started = startOn(
+        await loaded({ flows: [guide(0, date, fromNow)], from: "kept", ...time }),
+      );
+      expect(await started.flows).not.toHaveProperty("ahead");
+      return at(started);
+    };
+
+    expect(await play("from", 60_000)).toBeUndefined();
+    expect(await play("from", -60_000)).toEqual(live);
+  });
+
+  it("is held to the API's clock as it was kept, where the flows are the kept ones", async () => {
+    // Offline on a device a day ahead: the API said so when it last answered.
+    const play = async (date: "from" | "until", fromNow: number) =>
+      at(startOn(await loaded(answer(-day, [guide(-day, date, fromNow)], "kept"))));
+
+    expect(await play("from", hour)).toBeUndefined();
+    expect(await play("until", hour)).toEqual(live);
+  });
+
+  it("starts when its date comes by the API's clock, on a page that stays open", async () => {
+    const started = startOn(await loaded(answer(-day, [guide(-day, "from", 200)])));
+    const player = await started.player;
+    expect(player?.at).toBeUndefined();
+
+    await expect.poll(() => player?.at, { timeout: 2000 }).toEqual(live);
+  });
+});
+
 describe("started twice on one page", () => {
   it("hands back what the first start left, and plays one guide", async () => {
     const page = await loaded({ flows: [invoice], from: "api" });

@@ -19,11 +19,11 @@ describe("Flow", () => {
   });
 
   it("accepts every version up to the newest this schema describes, and no newer one", () => {
-    expect(schemaVersion).toBe(4);
-    for (const version of [1, 2, 3, 4]) {
+    expect(schemaVersion).toBe(5);
+    for (const version of [1, 2, 3, 4, 5]) {
       expect(Flow.safeParse({ ...minimalFlow, schemaVersion: version }).success).toBe(true);
     }
-    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 5 }).success).toBe(false);
+    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 6 }).success).toBe(false);
   });
 
   it.each([0, -1, 1.5, "1", null])(
@@ -359,5 +359,47 @@ describe("TargetingRule", () => {
     expect(
       TargetingRule.safeParse({ type: "flow_dismissal", flowId: "", dismissed: true }).success,
     ).toBe(false);
+  });
+
+  describe("a schedule", () => {
+    it.each([
+      {
+        case: "a start and a stop",
+        dates: { from: "2027-01-15T09:00:00Z", until: "2027-02-01T00:00:00Z" },
+      },
+      { case: "a start alone", dates: { from: "2027-01-15T09:00:00Z" } },
+      { case: "a stop alone", dates: { until: "2027-02-01T00:00:00Z" } },
+      { case: "neither, which holds always", dates: {} },
+      {
+        case: "a moment written in the author's own offset",
+        dates: { from: "2027-01-15T09:00:00+01:00" },
+      },
+      { case: "a moment with parts of a second", dates: { until: "2027-02-01T00:00:00.500Z" } },
+    ])("holds $case, as given", ({ dates }) => {
+      const rule = { type: "schedule", ...dates };
+      expect(TargetingRule.parse(rule)).toEqual(rule);
+    });
+
+    // A time with no offset is another moment for each user: nine in the
+    // morning in Sydney is ten hours before nine in London.
+    it.each([
+      { case: "a day with no time", moment: "2027-01-15" },
+      { case: "a time with no offset, which is each user's own", moment: "2027-01-15T09:00:00" },
+      { case: "a time with no seconds", moment: "2027-01-15T09:00Z" },
+      { case: "a date as people write it", moment: "15 Jan 2027" },
+      { case: "a day the month doesn't have", moment: "2027-02-30T00:00:00Z" },
+      { case: "an offset of a whole day", moment: "2027-01-15T09:00:00+24:00" },
+      { case: "an offset of sixty minutes", moment: "2027-01-15T09:00:00+01:60" },
+      { case: "a number of milliseconds", moment: 1800003600000 },
+      { case: "nothing, said as empty text", moment: "" },
+    ])("rejects $case for a start, and for a stop", ({ moment }) => {
+      expect(TargetingRule.safeParse({ type: "schedule", from: moment }).success).toBe(false);
+      expect(TargetingRule.safeParse({ type: "schedule", until: moment }).success).toBe(false);
+    });
+
+    it("drops what it doesn't know, such as a time zone's name", () => {
+      const rule = { type: "schedule", from: "2027-01-15T09:00:00Z", zone: "Europe/London" };
+      expect(TargetingRule.parse(rule)).toEqual({ type: "schedule", from: "2027-01-15T09:00:00Z" });
+    });
   });
 });

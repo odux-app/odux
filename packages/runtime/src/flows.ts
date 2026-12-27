@@ -2,7 +2,7 @@
 // and kept in the browser so that they still play when it can't be asked
 // (answer.ts), with the ones this runtime can't play left out.
 import type { Flow } from "@odux/flow-schema";
-import { answerFor, type FlowStore, type Install } from "./answer.ts";
+import { answerFor, type Answer, type FlowStore, type Install } from "./answer.ts";
 import { refusalOf } from "./refuse.ts";
 
 export { flowsKey, type FlowStore, type Install } from "./answer.ts";
@@ -22,6 +22,33 @@ export interface Loaded {
   readonly flows: readonly Flow[];
   /** Whether they are the API's answer to this page, or what an earlier answer left in the browser. */
   readonly from: "api" | "kept";
+  /**
+   * How far the API's clock was ahead of this device's when it answered, in
+   * milliseconds: what to add to the device's time for the time it is. Left
+   * out where the API gave no time, and the device's clock is all there is.
+   */
+  readonly ahead?: number;
+}
+
+/**
+ * How far the API's clock was ahead of the device's when it gave this
+ * answer, or undefined where it gave no time, or what it gave or what was
+ * kept of it is no number: `null` would otherwise count as 1970.
+ *
+ * It is behind the API's by as long as the answer took to arrive.
+ */
+export function aheadOf({ now, at }: Pick<Answer, "now" | "at">): number | undefined {
+  return Number.isFinite(now) && Number.isFinite(at) ? (now as number) - (at as number) : undefined;
+}
+
+/** What a runtime has to play of an answer: its flows that this runtime can play, and its time. */
+export function loadedFrom(answer: Answer): Loaded {
+  const ahead = aheadOf(answer);
+  return {
+    flows: playable(answer.flows),
+    from: answer.from,
+    ...(ahead === undefined ? {} : { ahead }),
+  };
 }
 
 /** The flows of these that this runtime can play (refuse.ts). */
@@ -44,6 +71,5 @@ export async function loadFlows(
   install: Install,
   options?: LoadOptions,
 ): Promise<Loaded> {
-  const { flows, from } = await answerFor(view, install, options);
-  return { flows: playable(flows), from };
+  return loadedFrom(await answerFor(view, install, options));
 }

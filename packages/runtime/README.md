@@ -10,17 +10,18 @@ So far it holds the loader a customer's script tag loads, the host, the player t
 <script async src="https://<odux's host>/loader.js" data-odux-key="<install key>"></script>
 ```
 
-The tag loads the loader, which is all a page pays where its user has no guide to see: under a kilobyte gzipped, and one request.
+The tag loads the loader, which is all a page pays where its user has no guide to see: about 1.3 kB gzipped, and one request.
 
 - **It asks odux's API for the page's flows, and loads the runtime only where one could play.** The runtime is the engine and everything that draws, about 30 kB gzipped. A page whose answer holds no flow loads none of it, and neither does a page whose user has ended every flow in the answer, by completing or closing it: an ended flow never starts again, so a user who has seen the product tour pays for no runtime from then on. Which of the rest starts, and when, takes the engine to say, so one flow not ended loads it.
 - **The tag gives the install key,** and nothing happens without one. The API is asked on the host the loader came from, so a customer's Content Security Policy names one host: in `script-src` for the two files and in `connect-src` for the request. `data-odux-api="https://…"` gives another address, for a customer who serves the API from their own site.
 - **The runtime's file is held to its hash.** The loader names the one file it loads and carries that file's integrity hash, so the browser runs the file only if its bytes are the ones the loader was built with. The file's name holds its hash too, so a release never changes a file that was served: it serves another. A customer who pins the loader with an integrity hash of their own has pinned everything it loads.
 - **It tells the API which engine would play the answer** (`&engine=0.10.0`), after the install key and the highest `schemaVersion` it plays.
-- **A snippet pasted twice starts once:** one request, one runtime, one host.
+- **It asks again while the page stays open,** fifty seconds after each answer. So a flow published, changed or taken down is on a page that was already open within a minute, with no page load, and a page that loaded no runtime loads it for the first flow that could play. A page in the background asks when it is next looked at. Each request that fails doubles the wait, up to an hour, and the API can name another wait with its answer (`again`, from ten seconds to an hour).
+- **A snippet pasted twice starts once:** one request at a time, one runtime, one host.
 - **Nothing inline, nothing evaluated.** Where a policy allows scripts by nonce, the runtime's tag carries the loader's.
 - **Nothing is thrown into the page,** and nothing waits on it: the tag is `async`, and so is the runtime's.
 
-`load` in `src/loader.ts` is the loader, and `start` in `src/start.ts` is what the runtime's file runs: it plays the flows the loader was given, and asks nothing again. `buildSnippet()` in `snippet/build.ts` builds the two files, `loader.js` and `runtime.<hash>.js`, and gives each one's integrity hash. Whoever serves them serves both with `Access-Control-Allow-Origin`: a browser checks a file from another origin against its hash only then. Nothing serves them to customers yet.
+`load` in `src/loader.ts` is the loader, and `start` in `src/start.ts` is what the runtime's file runs: it plays the flows the loader was given, then each list the loader is given after that, and asks nothing itself. `buildSnippet()` in `snippet/build.ts` builds the two files, `loader.js` and `runtime.<hash>.js`, and gives each one's integrity hash. Whoever serves them serves both with `Access-Control-Allow-Origin`: a browser checks a file from another origin against its hash only then. Nothing serves them to customers yet.
 
 ## The host
 
@@ -34,7 +35,9 @@ The tag loads the loader, which is all a page pays where its user has no guide t
 
 The loader asks with `answerFor(window, { key, api })`, which resolves to `{ flows, from, ahead }`: the API's flows for the page's install key as they came, whether the API gave them to this page (`api`) or an earlier answer left them in the browser (`kept`), and how far the API's clock was ahead of the device's, where the API gave its time. `loadFlows` is the same with the flows this runtime can't play left out, for a page that bundles the runtime and has no loader.
 
-- **The API is asked every time, and what it answers plays.** A flow taken down or changed is gone or changed on the user's next page load. The request is a plain GET, `/v1/flows?key=…&schema=…`, with the highest `schemaVersion` this runtime understands, and no cookie goes with it. The loader adds the version of its engine, `&engine=…`.
+- **The API is asked every time, and what it answers plays.** A flow taken down or changed is gone or changed on the user's next page load, and within a minute on a page that stays open. The request is a plain GET, `/v1/flows?key=…&schema=…`, with the highest `schemaVersion` this runtime understands, and no cookie goes with it. The loader adds the version of its engine, `&engine=…`.
+- **A request says which flows the page has, and is sent none where they are still the ones.** The API names each list it sends (`version`), the name is kept with the flows, and the next request says it (`&have=…`). An answer with that name and no flows means the kept flows are the answer: nothing is sent or written again, on a page load or a minute later.
+- **A request is given five seconds.** One that hasn't answered by then counts as one that failed, so a network that swallows a request holds a guide back five seconds and not minutes.
 - **While the API can't be asked, the last answer plays.** Offline, behind an extension that blocks the request, or when what comes back isn't the API's list, the flows its last answer left in the site's storage play, however old. With none kept there are none to play.
 - **Nothing is thrown into the page,** whatever the request or the storage does. Where the browser refuses storage, or has no room, the flows play from the API's answer and nothing is kept.
 - **The API's time comes with its answer,** and a flow's start and stop dates are held to it: the device's clock, put right by how far the API's was ahead when it answered. The difference is kept with the flows, for while the API can't be asked.
@@ -54,6 +57,7 @@ The loader asks with `answerFor(window, { key, api })`, which resolves to `{ flo
 - **It carries on across pages.** The user's place is kept in the tab's session storage, written before the click that moved the guide on reaches the page, so the page a link loads carries on at the same step. Where a router changes the page without a load, the next step shows as soon as its element is there.
 - **A step whose element isn't on the page waits for it** and shows nothing meanwhile, for as long as it takes: the guide never skips the step, never ends over it, and never scrolls the page to find it. `onTimedOut` hears when a step has waited its whole `wait` out, once for each wait that ran out.
 - **A step whose element the user can't see waits the same way.** Nothing is drawn while a dialog is over the element, its section is collapsed or its list has scrolled it away, and the step is back in the frame it can be seen again. Covered in part, it shows. `onHidden` hears, with `covered` or `clipped`, when the element has been hidden its whole `wait`, and never of one the user scrolled away from. `src/hidden.ts` says what counts.
+- **It takes the page's flows again while it plays.** `player.update(flows)` is given the flows as the API has them now. One that is the same as it was stays as it is drawn. One that changed is drawn again at the step its user is on, or at its first where that step has left it. One that is gone is taken off the page and isn't ended: published again, it carries on where its user was.
 - **One guide plays at a time.** The one the user is in the middle of carries on. Otherwise the first of `flows` starts that the user hasn't ended and whose rules all hold, and the rest wait for another page. A flow that holds anything this runtime doesn't know is left out whole. A flow that plays alongside the others takes no turn, and one that plays on request starts only when picked from a checklist: see below.
 - **A step is played by its fingerprint made on the web,** wherever the step holds it: its `target`, or the first of its `alternates` that was. A step captured only in a mobile app is left out, and the guide goes from the step before it to the step after. A flow whose steps with an element are all an app's isn't played at all.
 - **A flow's steps are found by the weights and thresholds the flow delivers** (`engine`), where it delivers any: in place of the ones `play` was given, and of the engine's own. A value the engine can't use changes nothing.
@@ -204,7 +208,7 @@ It isn't on npm yet.
 
 ## Browsers
 
-Safari 16.4 and later, Chrome and Edge 87, and Firefox 101. That Safari and that Firefox are the first with stylesheets a root can adopt, and that Chrome and Edge the first to lay the modal out.
+Safari 16.4 and later, Chrome and Edge 87, and Firefox 101. That Safari and that Firefox are the first with stylesheets a root can adopt, and that Chrome and Edge the first to lay the modal out. A request for the flows is given up after five seconds from Chrome and Edge 103, the first with a timer for a request: before that it waits as long as the browser lets it.
 
 ## Licence
 

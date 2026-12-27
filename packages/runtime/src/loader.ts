@@ -2,10 +2,21 @@
 // page pays where its user has no guide to see.
 //
 //     <script async src="https://<odux's host>/loader.js" data-odux-key="<install key>"></script>
-import { answerFor } from "./answer.ts";
+import { answerFor, type Answer } from "./answer.ts";
 import type { Built } from "./built.ts";
 import { browserStoreOf, readEnded } from "./ended.ts";
-import { handoffOn, leaveHandoff } from "./handoff.ts";
+import { handoffOn, leaveHandoff, type Handoff } from "./handoff.ts";
+
+/**
+ * How long the API is left after an answer before it is asked again, in
+ * milliseconds. With the five seconds a request is given (answer.ts) it is
+ * under a minute from one answer to the next.
+ */
+const usualWait = 50_000;
+/** The shortest wait the API can name. A shorter one, or none, is the usual one. */
+const shortestWait = 10_000;
+/** The longest wait there is, an hour: after requests that failed, or by the API's word. */
+const longestWait = 3_600_000;
 
 /**
  * Asks odux's API for the page's flows, and loads the runtime, which is the
@@ -36,6 +47,24 @@ import { handoffOn, leaveHandoff } from "./handoff.ts";
  *   count** (answer.ts): the runtime is loaded for them.
  * - **A snippet pasted twice starts once.** The first loader leaves its
  *   hand-off on the window, and a second finds it there and does nothing.
+ * - **It asks again for as long as the page stays open,** fifty seconds
+ *   after each answer. So a flow published, changed or taken down is on a
+ *   page that was already open within a minute, with no page load: the
+ *   fifty seconds, and the five a request is given. Until the runtime is
+ *   loaded, each answer is held to the same question as the first, whether
+ *   a flow in it could play, so the first guide an app ever publishes
+ *   starts on the pages its users have had open since the morning. Once it
+ *   is loaded, the runtime is told each answer (handoff.ts), and a request
+ *   says which flows the page has, so that an answer with nothing new in it
+ *   is a hundred bytes (answer.ts).
+ * - **A page nobody is looking at doesn't ask.** A tab in the background
+ *   asks when it is next looked at, if its wait has passed by then.
+ * - **The API can name another wait with its answer** (`again`), of ten
+ *   seconds to an hour, so that the wait can be changed for the loaders
+ *   already installed, which stay installed for years.
+ * - **Each request that fails doubles the wait, up to an hour,** until one
+ *   is answered. A page that an extension keeps from the API would
+ *   otherwise fail once a minute for as long as it is open.
  *
  * It needs no more of a Content Security Policy than leave to load scripts
  * from odux's host and to ask it: nothing inline, nothing evaluated. Where a
@@ -43,7 +72,9 @@ import { handoffOn, leaveHandoff } from "./handoff.ts";
  *
  * The tag is `async`, and nothing here waits on the page or holds it up.
  * Nothing here throws, and what it returns never rejects: a page with the
- * snippet on it is the customer's, and nothing of ours may break it.
+ * snippet on it is the customer's, and nothing of ours may break it. It
+ * settles once the first answer has been dealt with, and the asking goes on
+ * after that.
  */
 export async function load(
   view: Window,
@@ -58,23 +89,65 @@ export async function load(
     const file = new URL(built.file, tag.src);
     // An address pasted with a slash at its end asks what one without it asks.
     const api = (tag.dataset.oduxApi ?? file.origin).replace(/\/+$/, "");
-    const flows = answerFor(view, { key, api }, { engine: built.engine });
+    const { document } = view;
+    const ask = (): Promise<Answer> => answerFor(view, { key, api }, { engine: built.engine });
     // Left before the answer is in, so a second tag on the page finds it.
-    leaveHandoff(view, { key, api, flows });
+    const handoff: Handoff = { key, api, flows: ask() };
+    leaveHandoff(view, handoff);
 
-    const { flows: given } = await flows;
-    const { completed, dismissed } = readEnded(browserStoreOf(view));
-    const over = [...completed, ...dismissed];
-    if (given.every((flow) => over.includes((flow as { id?: string } | null)?.id ?? ""))) return;
+    // Whether the runtime's tag is on the page.
+    let loaded = false;
+    let wait = 0;
+    // Set where a wait ran out with the page hidden: what asks again once it is seen.
+    let seen: (() => void) | undefined;
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) seen?.();
+    });
 
-    const runtime = view.document.createElement("script");
-    runtime.src = file.href;
-    runtime.integrity = built.integrity;
-    // A file from another origin is held to its hash only when it is asked for this way.
-    runtime.crossOrigin = "anonymous";
-    runtime.nonce = tag.nonce;
-    // Not beside the tag: a tag manager may have taken that off the page by now.
-    view.document.head.append(runtime);
+    /**
+     * Deals with the answer last asked for: loads the runtime for it, or
+     * tells the runtime of it, and sets when the API is asked again.
+     */
+    const deal = async (): Promise<void> => {
+      try {
+        const answer = await handoff.flows;
+        if (loaded) handoff.fresh?.(answer);
+        else {
+          const { completed, dismissed } = readEnded(browserStoreOf(view));
+          const over = [...completed, ...dismissed];
+          if (
+            !answer.flows.every((flow) => over.includes((flow as { id?: string } | null)?.id ?? ""))
+          ) {
+            loaded = true;
+            const runtime = document.createElement("script");
+            runtime.src = file.href;
+            runtime.integrity = built.integrity;
+            // A file from another origin is held to its hash only when it is asked for this way.
+            runtime.crossOrigin = "anonymous";
+            runtime.nonce = tag.nonce;
+            // Not beside the tag: a tag manager may have taken that off the page by now.
+            document.head.append(runtime);
+          }
+        }
+
+        const named = Number(answer.again);
+        const usual = named >= shortestWait ? named : usualWait;
+        // Never longer than the longest: a browser runs a timer set for longer than it can count at once.
+        wait = Math.min(answer.from === "kept" ? wait * 2 || usual : usual, longestWait);
+        const again = (): void => {
+          seen = undefined;
+          handoff.flows = ask();
+          void deal();
+        };
+        view.setTimeout(() => {
+          if (document.hidden) seen = again;
+          else again();
+        }, wait);
+      } catch {
+        // The page goes on as it is, and nothing more is asked.
+      }
+    };
+    await deal();
   } catch {
     // Nothing is loaded, and the page goes on as it does without the snippet.
   }

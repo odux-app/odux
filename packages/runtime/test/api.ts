@@ -14,7 +14,11 @@ import type { Plugin } from "vitest/config";
 /** Where the stand-in is served, below the test server's own address. */
 export const apiBase = "/odux-test-api/";
 
-/** One answer: a status and a body, or the connection dropped with nothing sent, as a network that fails does. */
+/**
+ * One answer: a status and a body, or the connection dropped with nothing
+ * sent, as a network that fails does, or held open with nothing sent, as a
+ * network does that swallows a request.
+ */
 export type Answer =
   | {
       readonly status: number;
@@ -22,7 +26,8 @@ export type Answer =
       /** Headers of its own, beside `Content-Type: application/json`. */
       readonly headers?: Readonly<Record<string, string>>;
     }
-  | "drop";
+  | "drop"
+  | "hang";
 
 /** One request, as the stand-in got it. */
 export interface Asked {
@@ -73,6 +78,8 @@ export function testApi(): Plugin {
           request.socket.destroy();
           return;
         }
+        // Nothing is ever sent: the browser's side gives up, or the server closes.
+        if (answer === "hang") return;
         response.statusCode = answer.status;
         response.removeHeader("Cache-Control");
         for (const [name, value] of Object.entries(answer.headers ?? {})) {

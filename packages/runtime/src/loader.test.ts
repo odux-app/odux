@@ -1,126 +1,36 @@
 import { schemaVersion } from "@odux/flow-schema/values";
 import { beforeEach, describe, expect, it, onTestFinished } from "vitest";
 import { apiThatAnswers, drop, list } from "../test/answers.ts";
-import { drawn, flowOf, openAppAt, welcome } from "../test/guide.ts";
+import { flowOf, welcome } from "../test/guide.ts";
+import {
+  answered,
+  appPage,
+  forget,
+  hosts,
+  install,
+  key,
+  ran,
+  runtimeTag,
+  scripts,
+  showing,
+  started,
+  tagOn,
+  type Watched,
+} from "../test/installed.ts";
 import { open, settle, type Page } from "../test/page.ts";
 import { installedPage, snippetFolder, tamperedFolder } from "../test/where.ts";
-import { flowsKey } from "./answer.ts";
 import { endedKey } from "./ended.ts";
 import { handoffOn } from "./handoff.ts";
-import { hostTag } from "./host.ts";
 import type { Built } from "./built.ts";
 import { load } from "./loader.ts";
 import { key as placeKey } from "./progress.ts";
-import type { Started } from "./start.ts";
 
 // The loader as the build makes it (snippet/build.ts), loaded by a script
 // tag on a page of a customer's app, as a customer installs it. The files
 // come from the test server, which stands in for odux's host and its API.
 
-const key = "pk_live_4f2a";
-
 const invoice = flowOf("first-invoice", [welcome]);
 const team = flowOf("invite-team", [welcome]);
-
-/** What a test finds on a page's window beside what the page's own code left. */
-type Watched = Window & {
-  /** Left by the runtime file whose bytes were changed, where the browser ran it. */
-  oduxTampered?: boolean;
-  /** What the installed page's policy refused (test/pages.ts). */
-  oduxRefused?: string[];
-  /** What was thrown into the installed page. */
-  oduxThrown?: string[];
-  /** What the app says to the snippet (calls.ts). */
-  odux?: unknown[];
-};
-
-interface Tag {
-  /** The install key, or null for a tag that gives none. */
-  readonly key?: string | null;
-  /** The API's address, where the tag gives one. */
-  readonly api?: string;
-  /** The folder the loader is served from. */
-  readonly from?: string;
-}
-
-/** The snippet's tag, as a customer pastes it. */
-function tagOn(page: Page, { key: as = key, api, from = snippetFolder }: Tag): HTMLScriptElement {
-  const tag = page.document.createElement("script");
-  tag.async = true;
-  tag.src = `${from}loader.js`;
-  if (as !== null) tag.dataset.oduxKey = as;
-  if (api !== undefined) tag.dataset.oduxApi = api;
-  return tag;
-}
-
-const ran = (tag: HTMLScriptElement): Promise<string> =>
-  new Promise((resolve) => {
-    tag.addEventListener("load", () => {
-      resolve("ran");
-    });
-    tag.addEventListener("error", () => {
-      resolve("refused");
-    });
-  });
-
-/** Adds the snippet's tag to the page and waits until the loader has run. */
-async function install(page: Page, tag: Tag = {}): Promise<void> {
-  const added = tagOn(page, tag);
-  const done = ran(added);
-  page.document.head.append(added);
-  await done;
-}
-
-/** A page of the customer's app, with everything thrown into it. */
-async function appPage() {
-  const page = await openAppAt("/invoices");
-  const thrown: unknown[] = [];
-  page.window.addEventListener("error", (event) => thrown.push(event.message));
-  page.window.addEventListener("unhandledrejection", (event) => thrown.push(event.reason));
-  return { page, thrown };
-}
-
-/** Waits for the loader's answer, and for the browser to have asked for whatever the loader loads on it. */
-async function answered(page: Page): Promise<void> {
-  await handoffOn(page.window)?.flows;
-  await settle();
-}
-
-/** What the runtime started on the page, once the loader has loaded it. */
-async function started(page: Page): Promise<Started> {
-  await expect.poll(() => handoffOn(page.window)?.started, { timeout: 10_000 }).toBeDefined();
-  return handoffOn(page.window)?.started as Started;
-}
-
-/** The scripts on the page, by file name, with the hash left out of the runtime's. */
-const scripts = (page: Page): string[] =>
-  Array.from(
-    page.document.scripts,
-    (script) =>
-      script.src
-        .split("/")
-        .at(-1)
-        ?.replace(/\.[0-9a-f]{16}\./, ".<hash>.") ?? "",
-  );
-
-/** The runtime's tag, which the loader added, or a failed test. */
-function runtimeTag(page: Page): HTMLScriptElement {
-  const tag = page.document.querySelector<HTMLScriptElement>('script[src*="/runtime."]');
-  if (!tag) throw new Error("The loader added no tag for the runtime.");
-  return tag;
-}
-
-/** How many hosts the page has: one where the runtime started, none where it never ran. */
-const hosts = (page: Page): number => page.document.querySelectorAll(hostTag).length;
-
-/** What the guide has drawn on the page. */
-const showing = (running: Started): string[] => drawn(running.host.root);
-
-const forget = (): void => {
-  localStorage.removeItem(flowsKey);
-  localStorage.removeItem(endedKey);
-  sessionStorage.removeItem(placeKey);
-};
 
 beforeEach(() => {
   forget();

@@ -1,6 +1,13 @@
 import { schemaVersion } from "@odux/flow-schema/values";
 import { beforeEach, describe, expect, it, onTestFinished } from "vitest";
-import { apiThatAnswers as standIn, drop, list, listUnder } from "../test/answers.ts";
+import {
+  apiThatAnswers as standIn,
+  drop,
+  list,
+  listUnder,
+  listWith,
+  stillThe,
+} from "../test/answers.ts";
 import type { Answer } from "../test/api.ts";
 import { flowOf, welcome } from "../test/guide.ts";
 import { html, open, settle, type Page } from "../test/page.ts";
@@ -508,6 +515,199 @@ describe("the API's time", () => {
     expect(held.at).toBeGreaterThanOrEqual(before);
     await api.answers(drop);
     expect(await api.visit(key, { store })).toEqual({ flows: [invoice], from: "kept" });
+  });
+});
+
+// An app's flows run to tens of kilobytes, and a page asks for them at
+// every load and each minute it stays open. So the API names each list it
+// sends, and a page that says the name of the one it has is sent the name
+// alone (answer.ts).
+describe("the name the API gives a list of flows", () => {
+  /** A store that counts how often it was written to. */
+  function counting() {
+    const store = holding();
+    let writes = 0;
+    return {
+      ...store,
+      setItem: (name: string, value: string) => {
+        writes += 1;
+        store.setItem(name, value);
+      },
+      writes: () => writes,
+    };
+  }
+  const have = (asked: { readonly search: string } | undefined): string | null =>
+    new URLSearchParams(asked?.search).get("have");
+
+  it("is kept with the flows, as the API gave it", async () => {
+    const store = holding();
+    const api = await apiThatAnswers(listWith({ version: "5f2a9c1e0b7d4a63" }, invoice));
+
+    await api.visit(key, { store });
+
+    expect(JSON.parse(store.held() ?? "null")).toEqual({
+      key,
+      at: expect.any(Number) as number,
+      version: "5f2a9c1e0b7d4a63",
+      flows: [invoice],
+    });
+  });
+
+  it("is said with the next request, after the key and the schema", async () => {
+    const store = holding();
+    const api = await apiThatAnswers(listWith({ version: "5f2a9c1e0b7d4a63" }, invoice));
+
+    await api.visit(key, { store });
+    await api.visit(key, { store });
+
+    expect((await api.asked()).map(({ search }) => search)).toEqual([
+      `?key=${key}&schema=${String(schemaVersion)}`,
+      `?key=${key}&schema=${String(schemaVersion)}&have=5f2a9c1e0b7d4a63`,
+    ]);
+  });
+
+  it("is said whole, whatever letters the API made it of", async () => {
+    const store = holding();
+    const name = "a b&c=d/%?#+";
+    const api = await apiThatAnswers(listWith({ version: name }, invoice));
+
+    await api.visit(key, { store });
+    await api.visit(key, { store });
+
+    expect(have((await api.asked()).at(-1))).toBe(name);
+  });
+
+  it("alone, where it is the page's own, is the API's answer with the flows the page has", async () => {
+    const store = counting();
+    const api = await apiThatAnswers(listWith({ version: "v1" }, invoice, team));
+    await api.visit(key, { store });
+    const held = store.held();
+
+    await api.answers(stillThe("v1"));
+
+    expect(await api.visit(key, { store })).toEqual({ flows: [invoice, team], from: "api" });
+    // Nothing is written again: what is kept is already those flows.
+    expect(store.writes()).toBe(1);
+    expect(store.held()).toBe(held);
+  });
+
+  it("alone, gives the API's time as it is now for the flows the page has", async () => {
+    const store = holding();
+    const day = 86_400_000;
+    const api = await apiThatAnswers(listWith({ version: "v1", now: Date.now() }, invoice));
+    await api.visit(key, { store });
+
+    await api.answers(stillThe("v1", { now: Date.now() + day }));
+    const { ahead } = await api.visit(key, { store });
+
+    expect(ahead).toBeGreaterThan(day - 60_000);
+    expect(ahead).toBeLessThan(day + 60_000);
+  });
+
+  it.for(['"v2"', '"V1"', '"v1 "', '" v1"', '""', "1", "null", "true", '["v1"]', '{"0":"v1"}'])(
+    "alone, where it is %s and the page's is v1, is a request that failed: the kept flows play",
+    async (version) => {
+      const store = counting();
+      const api = await apiThatAnswers(listWith({ version: "v1" }, invoice));
+      await api.visit(key, { store });
+
+      await api.answers({ status: 200, body: `{"version":${version}}` });
+
+      expect(await api.visit(key, { store })).toEqual({ flows: [invoice], from: "kept" });
+      expect(store.writes()).toBe(1);
+    },
+  );
+
+  it("alone, on a first visit, is a request that failed: there are no flows it could mean", async () => {
+    const api = await apiThatAnswers(stillThe("v1"));
+
+    expect(await api.visit(key, { store: holding() })).toEqual({ flows: [], from: "kept" });
+  });
+
+  it("with flows, is what the page has from then on, though it is the name the page said", async () => {
+    const store = counting();
+    const api = await apiThatAnswers(listWith({ version: "v1" }, invoice));
+    await api.visit(key, { store });
+
+    await api.answers(listWith({ version: "v1" }, team));
+
+    expect(await api.visit(key, { store })).toEqual({ flows: [team], from: "api" });
+    expect(store.writes()).toBe(2);
+    expect(JSON.parse(store.held() ?? "null")).toMatchObject({ version: "v1", flows: [team] });
+  });
+
+  it("with flows, takes the place of the one kept before, and is the one said next", async () => {
+    const store = holding();
+    const api = await apiThatAnswers(listWith({ version: "v1" }, invoice));
+    await api.visit(key, { store });
+    await api.answers(listWith({ version: "v2" }, invoice, team));
+    await api.visit(key, { store });
+
+    await api.visit(key, { store });
+
+    expect((await api.asked()).map(have)).toEqual([null, "v1", "v2"]);
+  });
+
+  it("is gone with the flows it named, where the next answer has none: nothing is said after that", async () => {
+    const store = holding();
+    const api = await apiThatAnswers(listWith({ version: "v1" }, invoice));
+    await api.visit(key, { store });
+    await api.answers(list(invoice));
+    await api.visit(key, { store });
+
+    await api.visit(key, { store });
+
+    expect((await api.asked()).map(have)).toEqual([null, "v1", null]);
+    expect(JSON.parse(store.held() ?? "null")).not.toHaveProperty("version");
+  });
+
+  it.for(['""', "0", "null", "false"])(
+    "isn't said where the API gave %s for it, which names nothing",
+    async (version) => {
+      const store = holding();
+      const api = await apiThatAnswers({
+        status: 200,
+        body: `{"flows":[],"version":${version}}`,
+      });
+
+      await api.visit(key, { store });
+      await api.visit(key, { store });
+
+      expect((await api.asked()).map(have)).toEqual([null, null]);
+    },
+  );
+
+  it("isn't said for another key's flows, which this key is never sent in place of its own", async () => {
+    const store = holding();
+    const api = await apiThatAnswers(listWith({ version: "v1" }, invoice));
+    await api.visit("pk_test_staging", { store });
+
+    await api.answers(stillThe("v1"));
+
+    expect(await api.visit(key, { store })).toEqual({ flows: [], from: "kept" });
+    expect(have((await api.asked()).at(-1))).toBeNull();
+  });
+
+  it("isn't said by a page that keeps nothing, which is sent its flows each time", async () => {
+    const api = await apiThatAnswers(listWith({ version: "v1" }, invoice));
+
+    await api.visit(key, { store: null });
+    await api.visit(key, { store: null });
+
+    expect((await api.asked()).map(have)).toEqual([null, null]);
+  });
+
+  it("is said as text where what is kept of it is a number, and only that number comes back as it", async () => {
+    const store = holding();
+    const api = await apiThatAnswers(listWith({ version: 7 }, invoice));
+    await api.visit(key, { store });
+
+    await api.answers({ status: 200, body: '{"version":"7"}' });
+    expect(await api.visit(key, { store })).toEqual({ flows: [invoice], from: "kept" });
+    await api.answers({ status: 200, body: '{"version":7}' });
+    expect(await api.visit(key, { store })).toEqual({ flows: [invoice], from: "api" });
+
+    expect((await api.asked()).map(have)).toEqual([null, "7", "7"]);
   });
 });
 

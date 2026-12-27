@@ -13,12 +13,18 @@ const place = Symbol.for("odux.loader");
 /** What the loader hands the runtime. */
 export interface Handoff extends Install {
   /**
-   * The page's flows, once the API has answered or failed to (answer.ts).
-   * It never rejects.
+   * The page's flows as the loader last asked for them, once the API has
+   * answered or failed to (answer.ts). It never rejects. The loader asks
+   * again while the page stays open, and this is then its latest request.
    */
-  readonly flows: Promise<Answer>;
+  flows: Promise<Answer>;
   /** What the runtime left here once it started, so that a second copy of it starts nothing. */
   started?: unknown;
+  /**
+   * Left here by the runtime once it started: the loader tells it each
+   * answer that comes after that.
+   */
+  fresh?: (answer: Answer) => void;
 }
 
 type Held = Partial<Record<typeof place, Handoff>>;

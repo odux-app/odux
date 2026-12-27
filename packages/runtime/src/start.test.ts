@@ -238,6 +238,146 @@ describe("a flow with a start and a stop date", () => {
   });
 });
 
+// The loader asks the API again while the page stays open (loader.ts), and
+// says each answer to the runtime it loaded.
+describe("an answer the loader gets after the first", () => {
+  /** What the loader does with a later answer: says it by what the runtime left it. */
+  function tells(page: Page, answer: Answer): void {
+    const fresh = handoffOn(page.window)?.fresh;
+    if (!fresh) throw new Error("The runtime left the loader nothing to tell it by.");
+    fresh(answer);
+  }
+
+  it("plays in place of the first: a flow taken down goes, and one published starts", async () => {
+    const page = await loaded({ flows: [invoice], from: "api" });
+    const started = startOn(page);
+    const player = await started.player;
+    expect(drawn(started.host.root)).toEqual(["modal"]);
+
+    tells(page, { flows: [], from: "api" });
+
+    expect(await started.flows).toEqual({ flows: [], from: "api" });
+    expect(player?.at).toBeUndefined();
+    expect(drawn(started.host.root)).toEqual([]);
+
+    tells(page, { flows: [invoice], from: "api" });
+
+    expect(await started.flows).toEqual({ flows: [invoice], from: "api" });
+    expect(player?.at).toEqual({ flow: "first-invoice", step: "welcome" });
+    expect(await started.player).toBe(player);
+    expect(hosts(page)).toBe(1);
+  });
+
+  it("starts the page's first guide where the first answer had no flow for it", async () => {
+    const page = await loaded({ flows: [], from: "api" });
+    const started = startOn(page);
+    expect(await started.player).toBeUndefined();
+
+    tells(page, { flows: [invoice], from: "api" });
+
+    expect((await started.player)?.at).toEqual({ flow: "first-invoice", step: "welcome" });
+    expect(drawn(started.host.root)).toEqual(["modal"]);
+  });
+
+  it("starts that guide for the user the app named before it was published", async () => {
+    const page = await loaded({ flows: [], from: "api" });
+    const started = startOn(page);
+    says(page, ["identify", { plan: "pro" }]);
+    await started.player;
+
+    tells(page, { flows: [pro], from: "api" });
+
+    expect((await started.player)?.at).toEqual({ flow: "pro-tour", step: "welcome" });
+  });
+
+  it("is played after the first, though the loader says it before the first is in", async () => {
+    const page = await openApp();
+    let answer: (first: Answer) => void = () => undefined;
+    leaveHandoff(page.window, {
+      key: "pk_live_4f2a",
+      api: "https://flows.example",
+      flows: new Promise((resolve) => {
+        answer = resolve;
+      }),
+    });
+    const started = startOn(page);
+
+    tells(page, { flows: [], from: "api" });
+    answer({ flows: [invoice], from: "api" });
+
+    expect(await started.flows).toEqual({ flows: [], from: "api" });
+    expect((await started.player)?.at).toBeUndefined();
+    expect(drawn(started.host.root)).toEqual([]);
+  });
+
+  it("with the flows the page has changes nothing: the guide is the element it was", async () => {
+    const page = await loaded({ flows: [invoice], from: "api" });
+    const started = startOn(page);
+    await started.player;
+    const modal = started.host.root.querySelector("dialog");
+
+    tells(page, { flows: [{ ...invoice }], from: "api" });
+    tells(page, { flows: [invoice], from: "kept" });
+
+    expect(await started.flows).toEqual({ flows: [invoice], from: "kept" });
+    expect(started.host.root.querySelector("dialog")).toBe(modal);
+  });
+
+  it("leaves out a flow this runtime can't play, as the first does", async () => {
+    const page = await loaded({ flows: [], from: "api" });
+    const started = startOn(page);
+    await started.player;
+
+    tells(page, {
+      flows: [{ ...invoice, id: "from-a-newer-odux", schemaVersion: 99 }, invoice],
+      from: "api",
+    });
+
+    expect(await started.flows).toEqual({ flows: [invoice], from: "api" });
+  });
+
+  describe("with the API's time", () => {
+    const hour = 3_600_000;
+    /** A guide that goes live this long from now, by the device's clock. */
+    const launch = (fromNow: number) =>
+      flowOf(
+        "launch",
+        [welcome],
+        [{ type: "schedule", from: new Date(Date.now() + fromNow).toISOString() }],
+      );
+    /** An answer from an API whose clock is this far ahead of the device's. */
+    const answer = (ahead: number, flows: readonly unknown[]): Answer => {
+      const at = Date.now();
+      return { flows, from: "api", now: at + ahead, at };
+    };
+
+    it("holds a flow's dates to the API's clock as that answer gave it", async () => {
+      // By the device's clock the guide went live an hour ago, and by the API's it does in an hour.
+      const flow = launch(-hour);
+      const page = await loaded(answer(-2 * hour, [flow]));
+      const started = startOn(page);
+      expect((await started.player)?.at).toBeUndefined();
+
+      // The device's clock has been put right since, or the API's has.
+      tells(page, answer(0, [flow]));
+
+      expect(await started.flows).toEqual({ flows: [flow], from: "api", ahead: 0 });
+      expect((await started.player)?.at).toEqual({ flow: "launch", step: "welcome" });
+    });
+
+    it("goes on by the API's clock as it last gave it, where an answer gives no time", async () => {
+      const page = await loaded(answer(2 * hour, []));
+      const started = startOn(page);
+      await started.player;
+
+      // An hour to go by the device's clock, and an hour gone by the API's.
+      tells(page, { flows: [launch(hour)], from: "api" });
+
+      expect((await started.player)?.at).toEqual({ flow: "launch", step: "welcome" });
+    });
+  });
+});
+
 describe("started twice on one page", () => {
   it("hands back what the first start left, and plays one guide", async () => {
     const page = await loaded({ flows: [invoice], from: "api" });

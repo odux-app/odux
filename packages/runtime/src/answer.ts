@@ -1,8 +1,8 @@
 // The API's answer for a page's flows, or the last one it gave where it can't
 // be asked now. This is all of asking and keeping, and none of the engine,
 // the renderer or the check of what a runtime can play (refuse.ts): the
-// loader asks with it in about a kilobyte, and loads the rest only where the
-// answer holds a flow.
+// loader asks with it, and loads the rest only where the answer holds a
+// flow.
 import { schemaVersion } from "@odux/flow-schema/values";
 import { browserStoreOf } from "./ended.ts";
 
@@ -63,12 +63,38 @@ export interface Answer {
    * flows.ts).
    */
   readonly at?: unknown;
+  /**
+   * What the API calls this list of flows, as it said it. It is kept with
+   * the flows, and the next request says it (`have`).
+   */
+  readonly version?: unknown;
+  /**
+   * How long the API asks to be left before it is asked again, in
+   * milliseconds, as it said it. Left out where it named no wait, and the
+   * loader's own is then the wait (loader.ts).
+   */
+  readonly again?: unknown;
 }
 
 /** The API's answer, as far as it was read: a list of flows, and whatever came with it. */
 interface Given {
   readonly flows: readonly unknown[];
+  readonly version?: unknown;
 }
+
+/**
+ * How long a request is given to answer, in milliseconds. The API answers
+ * in a fraction of a second, and a connection that takes longer than this
+ * for a few hundred bytes is as good as none.
+ */
+const limit = 5000;
+
+/**
+ * What gives a request up after this long, or null in a browser that has no
+ * such timer: Chrome and Edge got theirs in mid-2022, with version 103.
+ */
+const givenUpAfter = (ms: number): AbortSignal | null =>
+  (AbortSignal as { timeout?: (ms: number) => AbortSignal }).timeout?.(ms) ?? null;
 
 /**
  * The flows for this page: the API's answer, or the last one it gave where
@@ -88,6 +114,20 @@ interface Given {
  *   a user keeps a flow its author has since taken down, until a request
  *   gets through. When each answer was given is kept with it, for a rule on
  *   its age.
+ * - **The API is told which flows the page has, and sends none where they
+ *   are still the ones.** It calls each list it sends by a name
+ *   (`version`), which is kept with the flows. A request says the name of
+ *   the list kept under its key (`have`), and where the API would send that
+ *   list again it sends the name alone. The kept flows are then its answer,
+ *   and nothing is written again. So asking costs about a hundred bytes
+ *   however many flows an app has, on every page load and each time an open
+ *   page asks again (loader.ts).
+ * - **A request is given five seconds.** One that hasn't answered by then
+ *   counts as one that failed, and the kept flows play. A network that
+ *   swallows a request, as a firewall does that drops what it doesn't know,
+ *   would otherwise hold the guide back for as long as the browser waits,
+ *   which is minutes. A browser with no timer for a request waits as it
+ *   did.
  *
  * "Can't be asked" is any request that doesn't end in the API's list: one
  * that fails, as it does offline and when an extension blocks it, which a
@@ -133,27 +173,34 @@ export async function answerFor(
   const given = options?.store;
   const store = given === undefined ? browserStoreOf(view) : (given ?? undefined);
 
-  const answered = await ask(view, install, options?.engine);
-  if (answered) {
-    // Ours last: nothing the answer holds stands in for the key it is kept under.
-    const kept = { ...answered, key: install.key, at: Date.now() };
-    keep(store, kept);
-    return { ...kept, from: "api" };
-  }
-  return { ...keptFor(store, install.key), from: "kept" };
+  const had = keptFor(store, install.key);
+  const answered = await ask(view, install, options?.engine, had);
+  if (!answered) return { ...had, from: "kept" };
+  // Ours last: nothing the answer holds stands in for the key it is kept under.
+  const kept = { ...answered, key: install.key, at: Date.now() };
+  // The flows it has already are the ones kept: they aren't written again.
+  if (answered.flows !== had.flows) keep(store, kept);
+  return { ...kept, from: "api" };
 }
 
-/** The API's answer, or undefined where the request didn't end in a list of flows. */
+/**
+ * The API's answer, or undefined where the request didn't end in a list of
+ * flows: the one it sent, or the one the page has, where it said that one is
+ * still the list.
+ */
 async function ask(
   view: Window,
   { api, key }: Install,
   engine: string | undefined,
+  had: Given,
 ): Promise<Given | undefined> {
   try {
     const response = await view.fetch(
       `${api}/v1/flows?key=${encodeURIComponent(key)}&schema=${String(schemaVersion)}` +
-        (engine === undefined ? "" : `&engine=${encodeURIComponent(engine)}`),
-      { credentials: "omit", cache: "no-store" },
+        (engine === undefined ? "" : `&engine=${encodeURIComponent(engine)}`) +
+        // Whatever is kept as the name is sent as text, and only the API's own name comes back as it.
+        (had.version ? `&have=${encodeURIComponent(had.version as string)}` : ""),
+      { credentials: "omit", cache: "no-store", signal: givenUpAfter(limit) },
     );
     if (!response.ok) {
       // An answer nobody reads keeps its request open, and the page's
@@ -162,8 +209,12 @@ async function ask(
       return undefined;
     }
     // Reading this off a body that is null throws, as a body that isn't JSON does.
-    const answer = (await response.json()) as { flows?: unknown };
-    return Array.isArray(answer.flows) ? (answer as Given) : undefined;
+    const answer = (await response.json()) as { flows?: unknown; version?: unknown };
+    if (Array.isArray(answer.flows)) return answer as Given;
+    // No flows, under the name the page said it has: those are still the list.
+    return had.version && answer.version === had.version
+      ? { ...answer, flows: had.flows }
+      : undefined;
   } catch {
     return undefined;
   }

@@ -58,12 +58,17 @@ export default [
     path: "packages/runtime/snippet/loader.ts",
     // What a customer's script tag loads on every page view, and most page
     // views have no guide to show: it asks the API for the page's flows and
-    // loads the rest only where one could play. Set on 27 Dec 2026, when it
-    // measured 971 B. The rest is for the one thing planned for it that it
-    // doesn't do yet: checking the browser once, and loading nothing below
-    // the floor (ODUX-256). Its share is part of the runtime's 45 kB below,
-    // not on top of it.
-    limit: "1.2 kB",
+    // loads the rest only where one could play. Set at 1.2 kB on 27 Dec
+    // 2026, when it measured 971 B, and raised to 1.4 kB the same day, when
+    // it began to ask again while a page stays open and measured 1.27 kB
+    // (ODUX-205): a flow published or taken down has to reach a page that
+    // loaded no runtime, so the asking is the loader's, with its wait, its
+    // rule for a page in the background, the limit on a request's time and
+    // the name of the flows the page has. The rest is for the one thing
+    // planned for it that it doesn't do yet: checking the browser once, and
+    // loading nothing below the floor (ODUX-256). Its share is part of the
+    // runtime's 45 kB below, not on top of it.
+    limit: "1.4 kB",
     gzip: true,
     modifyEsbuildConfig: (config: BuildOptions) => ({
       ...config,

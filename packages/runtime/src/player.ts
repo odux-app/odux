@@ -138,6 +138,14 @@ export interface Player {
    */
   identify(user: User | undefined): void;
   /**
+   * Takes the page's flows again, as the API now gives them: a flow
+   * published, changed or taken down while the page was open. What is on
+   * screen of a flow that is the same as it was stays as it is drawn. A flow
+   * that changed is drawn again at the step it was at, and one that is gone
+   * is taken off the page, as a page load would have it.
+   */
+  update(flows: readonly unknown[]): void;
+  /**
    * Takes the guide off the page and leaves nothing running. The user's
    * place is kept, so the next page carries on from it. Safe to call more
    * than once.
@@ -329,6 +337,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       beside: [],
       heldBack: [],
       identify: () => undefined,
+      update: () => undefined,
       stop: () => undefined,
     };
   }
@@ -349,26 +358,49 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   const labels = { ...defaultLabels, ...words };
   const store = given === undefined ? storeOf(view) : (given ?? undefined);
   const browser = givenEnded === undefined ? browserStoreOf(view) : (givenEnded ?? undefined);
-  const playable = flows
-    .filter((flow): flow is Flow => refusalOf(flow) === undefined)
-    // Each as the web plays it: its steps on other platforms' elements left out (platform.ts).
-    .flatMap((flow) => onThisPlatform(flow) ?? []);
+  /** Every flow this runtime plays, in the order of their priority. */
+  let playable: readonly Flow[] = [];
   /**
    * The flows that play beside the others. One with a checklist does,
    * whatever it says: it lists guides, and taking the turn it would hold
    * every one of them back.
    */
-  const alongside = playable.filter(
-    (flow) => flow.plays === "alongside" || flow.steps.some((step) => step.type === "checklist"),
-  );
+  let alongside: readonly Flow[] = [];
   /** The flows that start only when their user asks for one, by picking it in a checklist. */
-  const onRequest = playable.filter(
-    (flow) => flow.plays === "on_request" && !alongside.includes(flow),
-  );
+  let onRequest: readonly Flow[] = [];
   /** The flows that take their turn by themselves, in the order of their priority. */
-  const inTurn = playable.filter((flow) => !alongside.includes(flow) && !onRequest.includes(flow));
+  let inTurn: readonly Flow[] = [];
   /** Every flow that plays in the guide's turn, however it starts. */
-  const guides = [...inTurn, ...onRequest];
+  let guides: readonly Flow[] = [];
+  /** Each flow as it was last given, as text, with the flow that is played for it. */
+  let taken = new Map<string, { readonly text: string; readonly flow: Flow }>();
+  /**
+   * Takes the flows as they are now given. One that is the same, letter for
+   * letter, as the one given before under its id is the flow it already
+   * was: whatever plays of it knows it by that.
+   */
+  const take = (next: readonly unknown[]): void => {
+    const before = taken;
+    taken = new Map();
+    playable = next
+      .filter((flow): flow is Flow => refusalOf(flow) === undefined)
+      .flatMap((raw) => {
+        const text = JSON.stringify(raw);
+        const had = before.get(raw.id);
+        // Each as the web plays it: its steps on other platforms' elements left out (platform.ts).
+        const flow = had?.text === text ? had.flow : onThisPlatform(raw);
+        if (!flow) return [];
+        taken.set(raw.id, { text, flow });
+        return [flow];
+      });
+    alongside = playable.filter(
+      (flow) => flow.plays === "alongside" || flow.steps.some((step) => step.type === "checklist"),
+    );
+    onRequest = playable.filter((flow) => flow.plays === "on_request" && !alongside.includes(flow));
+    inTurn = playable.filter((flow) => !alongside.includes(flow) && !onRequest.includes(flow));
+    guides = [...inTurn, ...onRequest];
+  };
+  take(flows);
 
   let kept = readKept(store);
   const keep = (next: Kept): void => {
@@ -499,7 +531,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
    * beside the guide. `asked` where its user asked for it, with a button of
    * odux's, which keyboard focus then follows to its first step.
    */
-  const run = (flow: Flow, from: number, lane: Lane, asked = false): void => {
+  const run = (flow: Flow, from: number, lane: Lane, asked = false, focus = false): void => {
     const looking = lookingBy(flow);
     const end = (completed: boolean): void => {
       lane.playing?.shown.remove();
@@ -590,7 +622,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       if (lane === turn) onChange?.(place);
     };
 
-    show(from, asked && focusInGuide());
+    show(from, focus || (asked && focusInGuide()));
   };
 
   /**
@@ -630,9 +662,10 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
    * rules all hold. Beside it: each one whose rules hold, from the step kept
    * for it, and one whose rules have stopped holding is taken off the page.
    * The page's address is watched for as long as it could change which flows
-   * are due.
+   * are due. `focused` is the flow whose step had keyboard focus when it was
+   * taken off the page to be drawn again, which its step takes back.
    */
-  function start(): void {
+  function start(focused?: string): void {
     if (stopped) return;
     const ended = everEnded();
     // Before any rule is held: a flow that has ended reads nothing more.
@@ -647,7 +680,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       // One the user ended in another tab since isn't carried on with,
       // unless they asked for it: that one they may have ended long before.
       if (resumed && (asked || !over(resumed.id, ended))) {
-        run(resumed, stepAt(resumed, place), turn, asked);
+        run(resumed, stepAt(resumed, place), turn, asked, focused === resumed.id);
       } else {
         const due = endedHere ? undefined : inTurn.find(holds);
         if (due) run(due, 0, turn);
@@ -669,7 +702,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       const place = kept.beside.find((at) => at.flow === flow.id);
       const lane: Lane = { at: undefined, playing: undefined };
       beside.set(flow.id, lane);
-      run(flow, place ? stepAt(flow, place) : 0, lane);
+      run(flow, place ? stepAt(flow, place) : 0, lane, false, focused === flow.id);
     }
 
     // A flow in turn can start once the guide has ended, and then on another
@@ -701,7 +734,12 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
     const moments = waiting(ended).flatMap((flow) => nextMoment(flow.targeting, now) ?? []);
     atNextDate =
       moments.length > 0
-        ? setTimeout(start, Math.min(Math.min(...moments) - now, longestTimer))
+        ? setTimeout(
+            () => {
+              start();
+            },
+            Math.min(Math.min(...moments) - now, longestTimer),
+          )
         : undefined;
   }
 
@@ -731,6 +769,27 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
       // A flow that starts now is drawn with what the app has just said.
       start();
       lookAgain();
+    },
+    update(next) {
+      // A player that was stopped starts nothing below.
+      take(next);
+      const guide = turn.playing;
+      let focused: string | undefined;
+      for (const lane of lanes()) {
+        const flow = lane.playing?.flow;
+        if (!flow || playable.includes(flow)) continue;
+        // Changed or gone: off the page, and not ended. Its place stays kept,
+        // and the flow given in its place carries on from it below.
+        const hadFocus = focusInGuide();
+        lane.playing?.shown.remove();
+        if (hadFocus && !focusInGuide()) focused = flow.id;
+        lane.playing = undefined;
+        lane.at = undefined;
+        beside.delete(flow.id);
+      }
+      start(focused);
+      // The guide was taken down, and nothing has started in its turn.
+      if (guide && !turn.playing) onChange?.(undefined);
     },
     stop() {
       stopped = true;

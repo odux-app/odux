@@ -931,7 +931,9 @@ describe("under a policy that allows scripts and styles from the page's own orig
     given.state.done = [0];
     checklist.refresh();
 
-    expect(viewportOf(page).width - boxOf(the(root, "launcher")).right).toBe(16);
+    // To a hundredth of a pixel: on Linux, Firefox gives a served frame's
+    // width with a remainder in its fifth decimal.
+    expect(viewportOf(page).width - boxOf(the(root, "launcher")).right).toBeCloseTo(16, 2);
     expect(page.window.getComputedStyle(the(root, "count")).backgroundColor).toBe(
       "rgb(239, 234, 255)",
     );

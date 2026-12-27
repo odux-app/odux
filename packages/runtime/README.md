@@ -12,6 +12,18 @@ So far it holds the host, the player that starts the flow that is for this page 
 - **odux's CSS doesn't reach the page.** Its styles belong to the root alone, and the host is out of the page's flow, so nothing of the page moves when it arrives.
 - **It runs under a strict Content Security Policy.** No `eval`, no inline script, and no `<style>` element or `style` attribute: the styles are a stylesheet made in script and adopted by the root, which a policy without `unsafe-inline` allows.
 
+## Getting the page's flows
+
+`loadFlows(window, { key, api })` asks odux's API for the flows of the page's install key, and resolves to `{ flows, from }`: the ones this runtime can play, and whether the API gave them to this page (`api`) or an earlier answer left them in the browser (`kept`).
+
+- **The API is asked every time, and what it answers plays.** A flow taken down or changed is gone or changed on the user's next page load. The request is a plain GET, `/v1/flows?key=…&schema=…`, with the highest `schemaVersion` this runtime understands, and no cookie goes with it.
+- **While the API can't be asked, the last answer plays.** Offline, behind an extension that blocks the request, or when what comes back isn't the API's list, the flows its last answer left in the site's storage play, however old. With none kept there are none to play.
+- **Nothing is thrown into the page,** whatever the request or the storage does. Where the browser refuses storage, or has no room, the flows play from the API's answer and nothing is kept.
+- **The flows are kept under the install key,** one answer at a time. A page whose key changes, as a developer's localhost does between staging's and production's, never plays the other's.
+- **A flow this runtime can't play is left out whole,** fetched or kept.
+
+`api` is the API's address up to its paths, with no slash at the end: odux's, or the customer's own where they serve the API under their domain. `store` takes another place to keep the flows, and `null` keeps them nowhere.
+
 ## Playing a flow
 
 `play(host, flows)` plays the user's guide on the page: one flow, one step at a time, in the flow's order.

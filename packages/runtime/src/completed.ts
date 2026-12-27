@@ -19,7 +19,7 @@ export const completedKey = "odux:completed";
  * page has sandboxed, or with site data blocked. A completed flow is then
  * known until the page is left.
  */
-export function browserStoreOf(view: Window): Store | undefined {
+export function browserStoreOf(view: Window): Storage | undefined {
   try {
     return view.localStorage;
   } catch {

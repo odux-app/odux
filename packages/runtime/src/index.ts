@@ -1,6 +1,7 @@
 export { showBeacon, type Beacon, type BeaconOptions } from "./beacon.ts";
 export { takeCalls, type Calls } from "./calls.ts";
 export type { Control, Controls } from "./controls.ts";
+export { loadFlows, type FlowStore, type Install, type Loaded, type LoadOptions } from "./flows.ts";
 export type { StepOptions } from "./follow.ts";
 export type { Hidden } from "./hidden.ts";
 export { hostTag, mountHost, type Host } from "./host.ts";

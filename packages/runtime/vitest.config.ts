@@ -1,5 +1,6 @@
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig, type TestProjectConfiguration } from "vitest/config";
+import { testApi } from "./test/api.ts";
 import { reduceMotion } from "./test/commands.ts";
 import { testPages } from "./test/pages.ts";
 
@@ -21,8 +22,9 @@ function inBrowser(
   order: number,
 ): TestProjectConfiguration {
   return {
-    // The pages under a Content Security Policy, served beside the tests.
-    plugins: [testPages()],
+    // The pages under a Content Security Policy, and a stand-in for odux's
+    // API, served beside the tests.
+    plugins: [testPages(), testApi()],
     test: {
       name: browser,
       include: ["src/**/*.test.ts"],

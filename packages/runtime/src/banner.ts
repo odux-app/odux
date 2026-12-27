@@ -4,6 +4,7 @@ import type { BannerStep } from "@odux/flow-schema";
 import { closeButton, nextButton, type Controls } from "./controls.ts";
 import type { Host } from "./host.ts";
 import { adopt } from "./sheet.ts";
+import { dress, lookOf, type Themed } from "./theme.ts";
 import { tokens } from "./tokens.ts";
 
 /** A banner on the page. */
@@ -12,7 +13,7 @@ export interface Banner {
   remove(): void;
 }
 
-export interface BannerOptions {
+export interface BannerOptions extends Themed {
   /** The buttons it holds for the user to move the guide with. None when left out. */
   readonly controls?: Controls;
   /**
@@ -126,6 +127,7 @@ export function showBanner(host: Host, step: BannerStep, options: BannerOptions 
 
   const element = page.createElement("div");
   element.className = "banner";
+  dress(element, lookOf(options.theme));
   element.setAttribute("role", "region");
   // Focusable from script, and no stop of its own for the Tab key.
   element.tabIndex = -1;

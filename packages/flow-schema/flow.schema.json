@@ -34,6 +34,10 @@
           "description": "Omit for the client's own weights and thresholds.",
           "$ref": "#/$defs/EngineTuning"
         },
+        "theme": {
+          "description": "Omit for the client's own look.",
+          "$ref": "#/$defs/Theme"
+        },
         "steps": {
           "minItems": 1,
           "type": "array",
@@ -228,6 +232,109 @@
         }
       },
       "description": "When a client trusts its best candidate enough to point at it. A threshold left out keeps the client's own."
+    },
+    "Theme": {
+      "type": "object",
+      "properties": {
+        "colors": {
+          "$ref": "#/$defs/ThemeColors"
+        },
+        "font": {
+          "description": "The name of the font family a guide's words are set in, as the app names it: `Inter`. One name of letters, digits, spaces, dots, hyphens and underscores, never a list. A client loads no font: the name shows where the app has that font, and the client's own font shows everywhere else.",
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]*$"
+        },
+        "corners": {
+          "$ref": "#/$defs/ThemeCorners"
+        }
+      },
+      "description": "The look a flow's steps are drawn with, in place of the client's own: colours, a font and how round the corners are. A client takes each value only where it is usable, and draws the rest as its own. A client that doesn't know themes draws the flow in its own look, so a theme needs no newer `schemaVersion`."
+    },
+    "ThemeColors": {
+      "type": "object",
+      "properties": {
+        "background": {
+          "description": "What a guide's box is filled with, such as a tooltip's or a modal step's.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "surface": {
+          "description": "What a control with no fill of its own is filled with under the pointer, such as the cross that closes a guide.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "border": {
+          "description": "The outline of a guide's box.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "ink": {
+          "description": "A guide's words.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "inkMuted": {
+          "description": "A guide's secondary words, such as its body under a title, and its controls that carry no words.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "accent": {
+          "description": "Whatever is filled in the brand's colour, such as the button that moves a guide on, and a beacon.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "accentHover": {
+          "description": "The fill of `accent` under the pointer and while pressed.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "accentSoft": {
+          "description": "A tinted ground, such as a banner's.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "onAccent": {
+          "description": "Words drawn on `accent` and `accentHover`.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "focus": {
+          "description": "The ring around whatever has keyboard focus.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        },
+        "scrim": {
+          "description": "What a modal step dims the app with. The one colour usually given with its last two digits, so that the app shows through.",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$"
+        }
+      },
+      "description": "A guide's colours, each as `#rrggbb` or `#rrggbbaa`. One left out keeps the client's own. Nothing here is worked out from another: a theme that changes `accent` and wants its button's words readable gives `onAccent` too."
+    },
+    "ThemeCorners": {
+      "type": "object",
+      "properties": {
+        "small": {
+          "description": "A tooltip's corners, and those of the cross that closes a guide.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "medium": {
+          "description": "The corners of the button that moves a guide on.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "large": {
+          "description": "A modal step's corners.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32
+        }
+      },
+      "description": "How round a guide's corners are, each from 0, which is square, to 32. One left out keeps the client's own. A beacon stays round whatever is given."
     },
     "Step": {
       "oneOf": [

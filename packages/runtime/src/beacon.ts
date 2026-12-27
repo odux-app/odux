@@ -7,6 +7,7 @@ import { followStep, type StepOptions } from "./follow.ts";
 import type { Host } from "./host.ts";
 import { mark, type Box } from "./place.ts";
 import { adopt } from "./sheet.ts";
+import { dress, lookOf, type Themed } from "./theme.ts";
 import { tokens } from "./tokens.ts";
 
 /** A beacon on the page. */
@@ -19,7 +20,7 @@ export interface Beacon {
 }
 
 /** What a beacon takes on top of what following its element takes (follow.ts). */
-export interface BeaconOptions extends StepOptions {
+export interface BeaconOptions extends StepOptions, Themed {
   /** The buttons its hint holds for the user to move the guide with. None when left out. */
   readonly controls?: Controls;
   /**
@@ -149,13 +150,16 @@ export function showBeacon(host: Host, step: BeaconStep, options: BeaconOptions 
   adopt(host.root, styles);
   made += 1;
 
-  const hint = bubble(host, "hint", step, "top", options.controls);
+  // The marker and its hint are two elements of the host, each in the flow's look.
+  const look = lookOf(options.theme);
+  const hint = bubble(host, "hint", step, "top", options.controls, look);
   hint.element.id = `odux-hint-${String(made)}`;
   hint.element.setAttribute("role", "note");
 
   const marker = page.createElement("button");
   marker.type = "button";
   marker.className = "beacon";
+  dress(marker, look);
   marker.setAttribute("aria-label", step.title ?? step.body);
   marker.setAttribute("aria-expanded", "false");
   marker.setAttribute("aria-controls", hint.element.id);

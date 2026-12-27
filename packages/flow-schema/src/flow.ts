@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Step } from "./step.ts";
 import { TargetingRule } from "./targeting.ts";
+import { Theme } from "./theme.ts";
 import { EngineTuning } from "./tuning.ts";
 import { playModes, schemaVersion } from "./values.ts";
 
@@ -30,6 +31,7 @@ export const Flow = z
       ),
     plays: Plays.optional().describe("Omit for `in_turn`."),
     engine: EngineTuning.optional().describe("Omit for the client's own weights and thresholds."),
+    theme: Theme.optional().describe("Omit for the client's own look."),
     steps: z.array(Step).min(1),
   })
   .describe(

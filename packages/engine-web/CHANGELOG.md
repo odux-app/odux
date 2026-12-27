@@ -1,5 +1,22 @@
 # @odux/engine-web
 
+## 0.10.0
+
+### Minor Changes
+
+- A flow can carry its own look, so a guide matches the app it is on:
+  
+  - **`theme` on a flow** (`Theme`, `ThemeColors`, `ThemeCorners`) holds its colours, each as `#rrggbb` or `#rrggbbaa`, one font name, and how round its corners are, from 0 to 32. Never CSS.
+  - **A client draws what a theme leaves out as its own,** and every value it can't use. A client that doesn't know the field draws the whole guide in its own look.
+  
+  Nothing changes for a flow with no theme, and the field needs no newer `schemaVersion`.
+
+### Patch Changes
+
+- Updated dependencies
+  - @odux/flow-schema@0.10.0
+  - @odux/engine-core@0.10.0
+
 ## 0.9.0
 
 ### Minor Changes

@@ -126,6 +126,17 @@ Placing it and following its element take 0.8 kB gzipped and no dependency.
 - **A screen reader hears a region,** named by the step's title.
 - **Its words are text,** never HTML, and wrap where the window is narrow.
 
+## A flow's own look
+
+A flow can carry a `theme`, and everything the player draws for it is drawn in that look: `{ colors: { background: "#0f172a", ink: "#f8fafc", accent: "#16a34a" }, font: "Inter", corners: { small: 2 } }`. The page's stylesheets can't reach into the host's shadow root, so this is how a guide is made to match the app it is on. `showTooltip`, `showModal`, `showBeacon` and `showBanner` each take one as `theme`.
+
+- **A theme gives other values to the custom properties** every part is drawn from (`src/tokens.ts`): each colour, the font and three corners. What it leaves out stays odux's own. Nothing is worked out from anything else: a theme that changes `accent` gives `onAccent` too, where the button's words need it.
+- **No value is read as CSS.** A colour is taken only as `#rrggbb` or `#rrggbbaa`, a corner only as a number from 0 to 32, and a font only as one name. So a flow can't load a file onto the page or write a rule of its own, and it sets nothing but a guide's look.
+- **A value that isn't usable is drawn as odux's own,** and the flow plays: a guide in odux's colours is better than no guide.
+- **Each flow keeps its own.** The look is set on what the flow draws, not on the host, so a guide and a banner beside it can differ, and a flow with no theme is drawn in odux's.
+- **The font is a name, and odux loads none.** It shows where the page has that font, in front of odux's own stack.
+- **It needs no more of a Content Security Policy** than the rest: the values are set through each element's `style` object, which a policy without `unsafe-inline` doesn't refuse.
+
 ## Refusing a flow
 
 `refusalOf(flow)` says what stops this runtime playing a flow, or `undefined` where nothing does.
@@ -136,6 +147,7 @@ A runtime stays installed for years, bundled into a customer's app or pinned to 
 - **It says what it didn't know and where:** `{ at: "steps[3].type", value: "checklist" }`.
 - **It checks every place the schema allows only named values:** the flow's `schemaVersion`, whether it plays in turn, each targeting rule's type and operator, each step's type, a tooltip's placement, a banner's edge, how a tooltip or a beacon moves on, and how the rows of a step's element are counted.
 - **A field it doesn't know is ignored,** so a flow can gain optional fields without leaving old runtimes behind.
+- **A flow's look is never a reason to refuse it,** nor are the engine's values it delivers: what can't be used there is left out, and the flow plays.
 - **It is not a validation.** odux's API validates a flow against the whole schema when it is published. This reads the schema's plain values and no Zod, which is twice the runtime's size budget.
 
 The tests run in Chromium, WebKit and Firefox, on a page served under a strict policy among others. The flow check's run in Node.

@@ -4,6 +4,7 @@ import type { ModalStep } from "@odux/flow-schema";
 import { nextButton, type Control } from "./controls.ts";
 import type { Host } from "./host.ts";
 import { adopt } from "./sheet.ts";
+import { dress, lookOf, type Themed } from "./theme.ts";
 import { tokens } from "./tokens.ts";
 
 /** A modal on the page. */
@@ -15,7 +16,7 @@ export interface Modal {
   remove(): void;
 }
 
-export interface ModalOptions {
+export interface ModalOptions extends Themed {
   /**
    * Called once when the user closes the modal, with its close button or the
    * Escape key, after it is gone. Not called when `remove` takes it away.
@@ -195,6 +196,8 @@ export function showModal(host: Host, step: ModalStep, options: ModalOptions = {
 
   const dialog = page.createElement("dialog");
   dialog.className = "modal";
+  // The dialog is the scrim too, so its look is the sheet's and the scrim's.
+  dress(dialog, lookOf(options.theme));
   // Focusable from script and not a stop of its own on the way round.
   dialog.tabIndex = -1;
   const sheet = page.createElement("div");

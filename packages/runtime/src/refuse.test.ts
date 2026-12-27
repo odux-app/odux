@@ -10,9 +10,10 @@ import { refusalOf } from "./refuse.ts";
 // schema can't come to disagree: a flow the check refuses is one today's
 // schema rejects, and a flow it plays is one the schema accepts, but for the
 // engine's delivered weights and thresholds, which are the engine's to take
-// or leave, and a fingerprint made on a platform this runtime has never
-// heard of, which it leaves alone. These run in Node, as the check needs no
-// page and the fixtures are files.
+// or leave, a flow's own look, drawn as odux's wherever it can't be used,
+// and a fingerprint made on a platform this runtime has never heard of,
+// which it leaves alone. These run in Node, as the check needs no page and
+// the fixtures are files.
 
 const fixtures = new URL("../../flow-schema/fixtures/", import.meta.url);
 const read = (path: string | URL): unknown => JSON.parse(readFileSync(path, "utf8"));
@@ -431,6 +432,36 @@ describe("the fixtures of flows and fingerprints already stored", () => {
   });
 });
 
+describe("a flow's own look", () => {
+  it("plays a flow that carries one, as the schema accepts it", () => {
+    const theme = {
+      colors: { background: "#0f172a", ink: "#f8fafc", accent: "#16a34a" },
+      font: "Inter",
+      corners: { small: 2, medium: 4, large: 8 },
+    };
+    expect(schemaAccepts({ ...flow, theme })).toBe(true);
+    expect(refusalOf({ ...flow, theme })).toBeUndefined();
+  });
+
+  // Where the check and the schema part ways, as they do on what a flow
+  // delivers for the engine. A value that can't be used is drawn as odux's
+  // own (lookOf in theme.ts): a colour sent by its name must not take a
+  // customer's guides down, where an unknown kind of step has to.
+  it.each([
+    { case: "a colour by its name", theme: { colors: { accent: "green" } } },
+    { case: "a corner rounder than 32", theme: { corners: { large: 64 } } },
+    { case: "a corner as text", theme: { corners: { small: "2px" } } },
+    { case: "a list of fonts", theme: { font: "Inter, sans-serif" } },
+    { case: "a name in its place", theme: "dark" },
+  ])(
+    "plays a flow whose look has $case, which the schema rejects and the runtime draws as its own",
+    ({ theme }) => {
+      expect(schemaAccepts({ ...flow, theme })).toBe(false);
+      expect(refusalOf({ ...flow, theme })).toBeUndefined();
+    },
+  );
+});
+
 describe("every place the schema allows only named values", () => {
   // Where flow.schema.json holds an enum, a literal or a number with a top of
   // its own, as a flow's schemaVersion has, and every reference that leads to
@@ -482,15 +513,27 @@ describe("every place the schema allows only named values", () => {
    *   or on one this runtime has never heard of, is left alone, and a step
    *   that has no other isn't shown (platform.ts): a new platform must not
    *   take down the guides of the ones before it.
+   * - How round a theme's corners are, from 0 to 32. A top there names
+   *   nothing, and a corner past it is drawn as odux's own (theme.ts). A
+   *   client that doesn't know the field ignores all of it.
    */
-  const unread = ["EngineThresholds.margin", "EngineThresholds.minimumNameSimilarity", "Platform"];
+  const unread = [
+    "EngineThresholds.margin",
+    "EngineThresholds.minimumNameSimilarity",
+    "Platform",
+    "ThemeCorners.large",
+    "ThemeCorners.medium",
+    "ThemeCorners.small",
+  ];
   const unfollowed = [
     "EngineTuning.thresholds -> EngineThresholds",
     "Fingerprint.platform -> Platform",
     "Flow.engine -> EngineTuning",
+    "Flow.theme -> Theme",
+    "Theme.corners -> ThemeCorners",
   ];
 
-  it("is one refusalOf leaves alone, where it is a delivered threshold's range or a fingerprint's platform", () => {
+  it("is one refusalOf leaves alone, where it is a delivered threshold's range, a fingerprint's platform or a corner's roundness", () => {
     expect(places.filter((place) => unread.includes(place)).sort()).toEqual(unread);
     expect(ways.filter((way) => unfollowed.includes(way)).sort()).toEqual(unfollowed);
   });

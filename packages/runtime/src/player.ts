@@ -3,7 +3,7 @@
 // ends when the user says so, and carries on from the same step on the next
 // page.
 import { pageOnRoute, tuningOf, type AnchorOptions, type Anchoring } from "@odux/engine-web";
-import type { Flow, Step } from "@odux/flow-schema";
+import type { Flow, Step, Theme } from "@odux/flow-schema";
 import { watchAddress } from "./address.ts";
 import { showBanner } from "./banner.ts";
 import { showBeacon } from "./beacon.ts";
@@ -389,6 +389,7 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
         const names = namesOf(user);
         return showStep(host, step, {
           anchoring: names ? { ...lookingBy, user: names } : lookingBy,
+          theme: flow.theme,
           next,
           close,
           focus: withFocus,
@@ -554,6 +555,8 @@ function sameNames(
 interface Showing {
   /** `anchor`'s own options: the caller's, with the weights and thresholds the step's flow delivers. */
   readonly anchoring: AnchorOptions;
+  /** The flow's own look, where it has one. */
+  readonly theme: Theme | undefined;
   readonly next: Control;
   readonly close: Control;
   readonly focus: boolean;
@@ -564,15 +567,18 @@ interface Showing {
 function showStep(
   host: Host,
   step: Step,
-  { anchoring, next, close, focus, heard, hidden }: Showing,
+  { anchoring, theme, next, close, focus, heard, hidden }: Showing,
 ): Shown {
   if (step.type === "modal") {
-    return showModal(host, step, { next, closeLabel: close.label, onClose: close.press });
+    return showModal(host, step, { next, closeLabel: close.label, onClose: close.press, theme });
   }
-  if (step.type === "banner") return showBanner(host, step, { controls: { next, close }, focus });
+  if (step.type === "banner") {
+    return showBanner(host, step, { controls: { next, close }, focus, theme });
+  }
   const byClick = step.advance === "target_click";
   const options = {
     ...anchoring,
+    theme,
     controls: byClick ? { close } : { next, close },
     focus,
     onOutcome: heard,

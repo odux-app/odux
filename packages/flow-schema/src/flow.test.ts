@@ -111,6 +111,71 @@ describe("the engine's weights and thresholds, delivered with a flow", () => {
   });
 });
 
+// A customer's app is dark, set in Inter, with corners that are nearly square.
+// odux's own look, white with a violet button and round corners, reads there
+// as somebody else's pop-up, so the flow carries the app's.
+describe("a flow's own look", () => {
+  const theme = {
+    colors: { background: "#0f172a", ink: "#f8fafc", accent: "#16a34a", scrim: "#0f172a99" },
+    font: "Inter",
+    corners: { small: 2, medium: 4, large: 8 },
+  };
+
+  it("is kept as given", () => {
+    expect(Flow.parse({ ...minimalFlow, theme })).toEqual({ ...minimalFlow, theme });
+  });
+
+  it.each([
+    { case: "nothing", theme: {} },
+    { case: "one colour", theme: { colors: { accent: "#16A34A" } } },
+    { case: "a font alone", theme: { font: "IBM Plex Sans" } },
+    {
+      case: "a font whose name has a digit, a dot, a hyphen and an underscore",
+      theme: { font: "Source Sans 3.0-Web_v2" },
+    },
+    { case: "square corners", theme: { corners: { small: 0, medium: 0, large: 0 } } },
+    { case: "the roundest corners", theme: { corners: { large: 32 } } },
+    { case: "a corner between two whole pixels", theme: { corners: { small: 2.5 } } },
+  ])("accepts a theme that gives $case", ({ theme: part }) => {
+    expect(Flow.parse({ ...minimalFlow, theme: part })).toEqual({ ...minimalFlow, theme: part });
+  });
+
+  it.each([
+    { case: "a colour by its name", theme: { colors: { accent: "green" } } },
+    { case: "a colour of three digits", theme: { colors: { accent: "#0a0" } } },
+    { case: "a colour as a function", theme: { colors: { accent: "rgb(22, 163, 74)" } } },
+    { case: "a colour that is a custom property", theme: { colors: { accent: "var(--brand)" } } },
+    {
+      case: "a colour with a file in it",
+      theme: { colors: { background: "url(https://example.com/a.png)" } },
+    },
+    { case: "a colour with more after it", theme: { colors: { accent: "#16a34a; color: red" } } },
+    { case: "a colour that is a number", theme: { colors: { accent: 0x16a34a } } },
+    { case: "a list of fonts", theme: { font: "Inter, sans-serif" } },
+    { case: "a font in quotes", theme: { font: '"Inter"' } },
+    { case: "a font with a rule after it", theme: { font: "Inter; } * { display: none" } },
+    { case: "a font with no name", theme: { font: "" } },
+    { case: "a font name of 65 characters", theme: { font: "a".repeat(65) } },
+    { case: "a corner below zero", theme: { corners: { small: -1 } } },
+    { case: "a corner rounder than 32", theme: { corners: { large: 33 } } },
+    { case: "a corner with its unit", theme: { corners: { medium: "4px" } } },
+    { case: "colours that are a list", theme: { colors: ["#16a34a"] } },
+    { case: "a theme that is a name", theme: "dark" },
+  ])("rejects $case", ({ theme: bad }) => {
+    expect(Flow.safeParse({ ...minimalFlow, theme: bad }).success).toBe(false);
+  });
+
+  it("drops a colour, a corner and a setting it doesn't know", () => {
+    const more = {
+      colors: { ...theme.colors, link: "#16a34a" },
+      font: theme.font,
+      corners: { ...theme.corners, full: 0 },
+      shadow: "none",
+    };
+    expect(Flow.parse({ ...minimalFlow, theme: more })).toEqual({ ...minimalFlow, theme });
+  });
+});
+
 describe("Step", () => {
   const target = { signals: { role: "button", accessibleName: "Pay now" } };
 

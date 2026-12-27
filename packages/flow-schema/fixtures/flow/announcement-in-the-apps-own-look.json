@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "flow_csv_export_announcement_themed",
+  "name": "Announcement: export to CSV, in the app's own look",
+  "targeting": [],
+  "theme": {
+    "colors": {
+      "background": "#0f172a",
+      "surface": "#1e293b",
+      "border": "#334155",
+      "ink": "#f8fafc",
+      "inkMuted": "#cbd5e1",
+      "accent": "#16a34a",
+      "accentHover": "#15803d",
+      "accentSoft": "#052e16",
+      "onAccent": "#ffffff",
+      "focus": "#4ade80",
+      "scrim": "#0f172a99"
+    },
+    "font": "Inter",
+    "corners": {
+      "small": 2,
+      "medium": 4,
+      "large": 8
+    }
+  },
+  "steps": [
+    {
+      "type": "modal",
+      "id": "announcement",
+      "title": "Export your invoices",
+      "body": "You can now download any list of invoices as a CSV file, from the Export button above it."
+    }
+  ]
+}

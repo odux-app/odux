@@ -11,4 +11,5 @@ export { play, type HeldBack, type Labels, type PlayOptions, type Player } from 
 export type { Place, Store } from "./progress.ts";
 export { refusalOf, type Refusal } from "./refuse.ts";
 export type { FailedRule, User } from "./targeting.ts";
+export type { Themed } from "./theme.ts";
 export { showTooltip, type Tooltip, type TooltipOptions } from "./tooltip.ts";

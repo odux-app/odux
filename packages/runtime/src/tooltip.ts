@@ -5,6 +5,7 @@ import { bubble } from "./bubble.ts";
 import type { Controls } from "./controls.ts";
 import { boxOf, followStep, type StepOptions } from "./follow.ts";
 import type { Host } from "./host.ts";
+import { lookOf, type Themed } from "./theme.ts";
 
 /** A tooltip on the page. */
 export interface Tooltip {
@@ -16,7 +17,7 @@ export interface Tooltip {
 }
 
 /** What a tooltip takes on top of what following its element takes (follow.ts). */
-export interface TooltipOptions extends StepOptions {
+export interface TooltipOptions extends StepOptions, Themed {
   /** The buttons it holds for the user to move the guide with. None when left out. */
   readonly controls?: Controls;
   /**
@@ -54,7 +55,7 @@ export function showTooltip(host: Host, step: TooltipStep, options: TooltipOptio
   if (!view) return { remove: () => undefined };
 
   const { controls } = options;
-  const drawn = bubble(host, "tooltip", step, step.placement, controls);
+  const drawn = bubble(host, "tooltip", step, step.placement, controls, lookOf(options.theme));
   if (controls) {
     const { title, body } = drawn.ids;
     drawn.element.setAttribute("role", "dialog");

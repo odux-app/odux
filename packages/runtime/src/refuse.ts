@@ -58,7 +58,9 @@ const known = (values: readonly unknown[], value: unknown): boolean => values.in
  * (`engine`), are not read here. They hold no named value, and one the
  * engine can't use is the engine's to leave out, keeping its own (`tuningOf`
  * in engine-core): a margin sent as text is no reason to take a customer's
- * guides down.
+ * guides down. A flow's own look (`theme`) is not read here either, for the
+ * same reason: a colour that isn't one is drawn as odux's own (`lookOf` in
+ * theme.ts).
  *
  * This is no check that the flow is well formed. odux's API validates a flow
  * against the whole schema when it is published. Doing that here would take

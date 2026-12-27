@@ -76,6 +76,32 @@ export const bundling = {
   logLevel: "silent",
 } satisfies BuildOptions;
 
+/**
+ * The syntax the loader's file is written in, whatever its source uses: that
+ * of 2020, which every browser since Chrome 80, Firefox 74 and Safari 13.1
+ * reads, all of February and March 2020.
+ *
+ * The loader checks the browser before it does anything else
+ * (src/floor.ts), and a browser gets as far as that check only in a file it
+ * can read. So this is older than the floor: a browser between the two
+ * reads the file, fails the check and loads nothing, with nothing in its
+ * console. One older than this can't read the file, and says so in its
+ * console once, as it does of any script of the last years.
+ *
+ * Going lower costs every page view: written in the syntax of 2019, which
+ * Chrome 66, Firefox 58 and Safari 11.1 read, the file is 0.1 kB larger
+ * gzipped, a thirteenth of it.
+ */
+export const loaderSyntax = "es2020";
+
+/**
+ * The browsers the runtime's file is written for: the floor (src/floor.ts),
+ * since the loader loads it nowhere else. Syntax one of them can't read is
+ * written out in what they all can, so a newer way to write something never
+ * reaches a browser at the floor as a file it can't run.
+ */
+export const runtimeBrowsers = ["chrome92", "edge92", "firefox101", "safari16.4"];
+
 /** What stands for the build's values in the loader's source (loader.ts). */
 export const builtName = "ODUX_BUILT";
 
@@ -94,7 +120,10 @@ export async function buildSnippet(options: SnippetOptions = {}): Promise<Snippe
   const minify = options.minify ?? true;
   const engine = engineVersion();
 
-  const runtimeText = await bundle(options.runtime ?? join(here, "runtime.ts"), { minify });
+  const runtimeText = await bundle(options.runtime ?? join(here, "runtime.ts"), {
+    minify,
+    target: runtimeBrowsers,
+  });
   const runtime: SnippetFile = {
     name: `runtime.${digest(runtimeText, "hex").slice(0, 16)}.js`,
     text: runtimeText,
@@ -104,6 +133,7 @@ export async function buildSnippet(options: SnippetOptions = {}): Promise<Snippe
   const built: Built = { file: runtime.name, integrity: runtime.integrity, engine };
   const loaderText = await bundle(join(here, "loader.ts"), {
     minify,
+    target: loaderSyntax,
     define: { [builtName]: JSON.stringify(built) },
   });
   return {

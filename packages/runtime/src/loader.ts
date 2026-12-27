@@ -5,6 +5,7 @@
 import { answerFor, type Answer } from "./answer.ts";
 import type { Built } from "./built.ts";
 import { browserStoreOf, readEnded } from "./ended.ts";
+import { atTheFloor } from "./floor.ts";
 import { handoffOn, leaveHandoff, type Handoff } from "./handoff.ts";
 
 /**
@@ -22,6 +23,13 @@ const longestWait = 3_600_000;
  * Asks odux's API for the page's flows, and loads the runtime, which is the
  * engine and everything that draws, only where one of them could play.
  *
+ * - **A browser below the floor gets nothing.** The first thing asked is
+ *   whether the browser is one the runtime runs in (floor.ts). Where it
+ *   isn't, the API is asked nothing, nothing is loaded and nothing is left
+ *   on the page: its user has no guide, and the customer's page no error.
+ *   This file is written in an older syntax than the floor's for that
+ *   (snippet/build.ts): a browser has to read it to get as far as the
+ *   check.
  * - **Most page views have no guide to show,** so they cost the loader and
  *   one request, and nothing else is fetched, parsed or run. That is a page
  *   whose answer holds no flow, and a page whose user has ended every flow
@@ -82,6 +90,8 @@ export async function load(
   built: Built,
 ): Promise<void> {
   try {
+    // Before anything is read or asked: below the floor this is all that runs.
+    if (!atTheFloor(view)) return;
     const key = tag?.dataset.oduxKey;
     if (!tag || !key || handoffOn(view)) return;
     // Read off the tag first: one with no address of its own, as an inline

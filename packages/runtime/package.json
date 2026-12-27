@@ -23,6 +23,7 @@
     "@odux/config": "workspace:*",
     "@types/node": "catalog:",
     "@vitest/browser-playwright": "catalog:",
+    "acorn": "catalog:",
     "esbuild": "catalog:",
     "eslint": "catalog:",
     "playwright": "catalog:",

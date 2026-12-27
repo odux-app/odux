@@ -3,8 +3,7 @@ import { defineConfig, type TestProjectConfiguration } from "vitest/config";
 
 // The extractors read computed styles, Shadow DOM and label associations,
 // which simulated DOMs like jsdom get wrong, so their tests run in real
-// browsers: Chromium, WebKit and Firefox, since the snippet runs in all three
-// (Safari 16.4 and later, Chrome, Edge and Firefox from mid-2021).
+// browsers: Chromium, WebKit and Firefox, since the snippet runs in all three.
 // test/browsers.ts lists the few checks that run in Chromium only, and why.
 // boundary.test.ts reads source files and runs the TypeScript compiler, so it
 // runs in Node.

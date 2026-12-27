@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { parse } from "acorn";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { buildSnippet, loaderName } from "./build.ts";
 
@@ -60,6 +61,20 @@ describe("the runtime's file", () => {
   });
 });
 
+describe("the runtime's file, written for the oldest browsers it runs in", () => {
+  it("has a class's static block written out, which Chrome 92 can't read", async () => {
+    const source = entry(
+      `class Guide { static { (globalThis as { oduxShown?: number }).oduxShown = 1; } }\nnew Guide();\n`,
+    );
+    const { runtime } = await buildSnippet({ runtime: source });
+
+    expect(runtime.text).toContain("oduxShown=1");
+    expect(runtime.text).not.toMatch(/static\s*\{/);
+    // Static blocks came with the syntax of 2022: a parser held to the year before reads the file.
+    expect(() => parse(runtime.text, { ecmaVersion: 2021, sourceType: "script" })).not.toThrow();
+  });
+});
+
 describe("the loader's file", () => {
   it("is loader.js, and names the runtime's file, its hash and the engine's version", async () => {
     const { loader, runtime, engine } = await buildSnippet();
@@ -70,6 +85,23 @@ describe("the loader's file", () => {
     expect(loader.text).toContain(`"${runtime.integrity}"`);
     expect(loader.text).toContain(`engine:"${engine}"`);
     expect(loader.integrity).toBe(integrityOf(loader.text));
+  });
+
+  // A browser below the floor has to read the file to get as far as its
+  // check (src/floor.ts). The parser stands for such a browser: it refuses
+  // whatever was added to the language after the year it is held to.
+  it("is written in the syntax of 2020, which browsers since Chrome 80, Firefox 74 and Safari 13.1 read", async () => {
+    const { loader } = await buildSnippet();
+
+    expect(() => parse(loader.text, { ecmaVersion: 2020, sourceType: "script" })).not.toThrow();
+  });
+
+  it("isn't written in an older one: a browser from before 2020 can't read it, and says so", async () => {
+    const { loader } = await buildSnippet();
+
+    expect(() => parse(loader.text, { ecmaVersion: 2019, sourceType: "script" })).toThrow(
+      SyntaxError,
+    );
   });
 
   it("tells the API the version of the engine the runtime is built from", async () => {

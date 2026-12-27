@@ -37,6 +37,12 @@ beforeEach(() => {
   onTestFinished(forget);
 });
 
+/** Every file the page has asked for since it loaded, by its folder and name. */
+const fetched = (page: Page): string[] =>
+  page.window.performance
+    .getEntriesByType("resource")
+    .map(({ name }) => new URL(name).pathname.split("/").slice(-2).join("/"));
+
 describe("a page whose user has no flow", () => {
   it("loads the loader, makes one request and loads nothing else", async () => {
     const api = await apiThatAnswers(list());
@@ -47,12 +53,7 @@ describe("a page whose user has no flow", () => {
 
     expect(await api.asked()).toHaveLength(1);
     expect(scripts(page)).toEqual(["loader.js"]);
-    // Every file the page has asked for since it loaded.
-    expect(
-      page.window.performance
-        .getEntriesByType("resource")
-        .map(({ name }) => new URL(name).pathname.split("/").slice(-2).join("/")),
-    ).toEqual(["snippet/loader.js", "v1/flows"]);
+    expect(fetched(page)).toEqual(["snippet/loader.js", "v1/flows"]);
     expect(hosts(page)).toBe(0);
     expect(handoffOn(page.window)?.started).toBeUndefined();
     expect(thrown).toEqual([]);
@@ -519,6 +520,57 @@ describe("a page whose own elements have odux's names", () => {
     expect(await api.asked()).toHaveLength(1);
     expect(thrown).toEqual([]);
   });
+});
+
+// A browser below the floor (floor.ts), made of the one the test runs in.
+// The browsers the tests have are all current, so the page's window has what
+// the check reads taken away before the tag goes in, and is then a window
+// that lacks it as an older browser's does. The loader is the file the build
+// makes, run in that window by the page's own tag.
+describe("a browser below the floor", () => {
+  /** What the page's console is told as an error or a warning, from here on. */
+  function toldTo(page: Page): unknown[][] {
+    const told: unknown[][] = [];
+    for (const level of ["error", "warn"] as const) {
+      page.window.console[level] = (...words: unknown[]) => {
+        told.push(words);
+      };
+    }
+    return told;
+  }
+
+  it.for([
+    {
+      lacks: "stylesheets a document adopts, as Safari before 16.4 and Firefox before 101",
+      takeAway: (page: Page) =>
+        delete (page.window.Document.prototype as { adoptedStyleSheets?: unknown })
+          .adoptedStyleSheets,
+    },
+    {
+      lacks: "Array.prototype.at, as Chrome and Edge before 92",
+      takeAway: (page: Page) => delete (page.window.Array.prototype as { at?: unknown }).at,
+    },
+  ])(
+    "with no $lacks: asks the API nothing, loads nothing and says nothing",
+    async ({ takeAway }) => {
+      // A flow this user would see: the same page with nothing taken away plays it (above).
+      const api = await apiThatAnswers(list(invoice));
+      const { page, thrown } = await appPage();
+      const told = toldTo(page);
+      expect(takeAway(page)).toBe(true);
+
+      await install(page, { api: api.api });
+      await settle();
+
+      expect(await api.asked()).toEqual([]);
+      expect(scripts(page)).toEqual(["loader.js"]);
+      expect(fetched(page)).toEqual(["snippet/loader.js"]);
+      expect(hosts(page)).toBe(0);
+      expect(handoffOn(page.window)).toBeUndefined();
+      expect(thrown).toEqual([]);
+      expect(told).toEqual([]);
+    },
+  );
 });
 
 describe("under a Content Security Policy", () => {

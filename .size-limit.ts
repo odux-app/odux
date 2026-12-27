@@ -7,11 +7,18 @@
 // 2026.
 import type { BuildOptions, Metafile, Plugin } from "esbuild";
 import type { SizeLimitConfig } from "size-limit";
-import { buildSnippet, builtName } from "./packages/runtime/snippet/build.ts";
+import {
+  buildSnippet,
+  builtName,
+  loaderSyntax,
+  runtimeBrowsers,
+} from "./packages/runtime/snippet/build.ts";
 
 // What the build writes into the loader: the name and the hash of the
 // runtime's file as it is built now, and the engine's version. So the loader
-// measured here is the one a customer's page loads, byte for byte.
+// bundled here is the file a customer's page loads, byte for byte, in the
+// syntax the build writes it in (loaderSyntax). What is printed for an entry
+// is 32 B under its file: size-limit takes off what an empty bundle gzips to.
 const { runtime, engine } = await buildSnippet();
 const built = JSON.stringify({ file: runtime.name, integrity: runtime.integrity, engine });
 
@@ -64,14 +71,17 @@ export default [
     // (ODUX-205): a flow published or taken down has to reach a page that
     // loaded no runtime, so the asking is the loader's, with its wait, its
     // rule for a page in the background, the limit on a request's time and
-    // the name of the flows the page has. The rest is for the one thing
-    // planned for it that it doesn't do yet: checking the browser once, and
-    // loading nothing below the floor (ODUX-256). Its share is part of the
-    // runtime's 45 kB below, not on top of it.
+    // the name of the flows the page has. Since that day it also checks the
+    // browser first and loads nothing below the floor
+    // (packages/runtime/src/floor.ts), at 1.31 kB. Written in the syntax of
+    // 2019, for browsers two years older, it is 94 B more, which is 5 B over
+    // this limit. Its share is part of the runtime's 45 kB below, not on top
+    // of it.
     limit: "1.4 kB",
     gzip: true,
     modifyEsbuildConfig: (config: BuildOptions) => ({
       ...config,
+      target: loaderSyntax,
       define: { [builtName]: built },
       plugins: [refuseZod("the loader")],
     }),
@@ -88,8 +98,14 @@ export default [
     // seen in its own PR and not at the end.
     limit: "45 kB",
     gzip: true,
+    // One build makes both files here, so both are written in the runtime's
+    // syntax. The loader's own is older, and its file is the same bytes in
+    // either while its source uses nothing newer than its own, as now. The
+    // runtime's file comes out 9 B larger here than from the build: the
+    // minifier names things differently beside the loader's values.
     modifyEsbuildConfig: (config: BuildOptions) => ({
       ...config,
+      target: runtimeBrowsers,
       define: { [builtName]: built },
       plugins: [refuseZod("the runtime")],
     }),

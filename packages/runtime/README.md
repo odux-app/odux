@@ -19,6 +19,7 @@ The tag loads the loader, which is all a page pays where its user has no guide t
 - **It asks again while the page stays open,** fifty seconds after each answer. So a flow published, changed or taken down is on a page that was already open within a minute, with no page load, and a page that loaded no runtime loads it for the first flow that could play. A page in the background asks when it is next looked at. Each request that fails doubles the wait, up to an hour, and the API can name another wait with its answer (`again`, from ten seconds to an hour).
 - **A snippet pasted twice starts once:** one request at a time, one runtime, one host.
 - **Nothing inline, nothing evaluated.** Where a policy allows scripts by nonce, the runtime's tag carries the loader's.
+- **An older browser gets nothing, and the page no error.** The loader first checks that the browser is one the runtime runs in, and where it isn't it asks nothing and loads nothing ([Browsers](#browsers)).
 - **Nothing is thrown into the page,** and nothing waits on it: the tag is `async`, and so is the runtime's.
 
 `load` in `src/loader.ts` is the loader, and `start` in `src/start.ts` is what the runtime's file runs: it plays the flows the loader was given, then each list the loader is given after that, and asks nothing itself. `buildSnippet()` in `snippet/build.ts` builds the two files, `loader.js` and `runtime.<hash>.js`, and gives each one's integrity hash. Whoever serves them serves both with `Access-Control-Allow-Origin`: a browser checks a file from another origin against its hash only then. Nothing serves them to customers yet.
@@ -233,7 +234,13 @@ It isn't on npm yet.
 
 ## Browsers
 
-Safari 16.4 and later, Chrome and Edge 87, and Firefox 101. That Safari and that Firefox are the first with stylesheets a root can adopt, and that Chrome and Edge the first to lay the modal out. A request for the flows is given up after five seconds from Chrome and Edge 103, the first with a timer for a request: before that it waits as long as the browser lets it.
+Safari 16.4, Firefox 101, Chrome 92 and Edge 92, and later. That Safari and that Firefox are the first with stylesheets a root can adopt, which is how the host gets its styles past a strict policy, and that Chrome and Edge the first with `Array.prototype.at`, which the engine calls.
+
+**In an older browser the loader loads nothing.** Before it reads its tag it checks for those two things (`atTheFloor` in `src/floor.ts`), by what the browser has and never by its name. Where one is missing it asks the API nothing, loads nothing and leaves nothing on the page: that user has no guide, and the page no error.
+
+The loader's file is written in the syntax of 2020 for that check's sake, so every browser since Chrome 80, Firefox 74 and Safari 13.1 reads it and gets as far as the check. A browser older than those can't read the file, and says so in its console once.
+
+A request for the flows is given up after five seconds from Chrome and Edge 103, the first with a timer for a request: before that it waits as long as the browser lets it.
 
 ## Licence
 

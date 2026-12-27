@@ -1,3 +1,4 @@
+export { showBanner, type Banner, type BannerOptions } from "./banner.ts";
 export { showBeacon, type Beacon, type BeaconOptions } from "./beacon.ts";
 export { takeCalls, type Calls } from "./calls.ts";
 export type { Control, Controls } from "./controls.ts";

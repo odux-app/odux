@@ -2,7 +2,7 @@
 
 The snippet a customer installs: it draws odux's guides on their page.
 
-So far it holds the host, the player that starts the flow that is for this page and this user and plays its steps in order, the three kinds of step a flow has (the tooltip, the modal and the beacon) and the check that refuses a flow it can't play. Nothing yet says how often a flow shows, or fetches one: `play` is given the flows.
+So far it holds the host, the player that starts the flows that are for this page and this user and plays their steps in order, the four kinds of step a flow has (the tooltip, the modal, the beacon and the banner) and the check that refuses a flow it can't play. Nothing yet says how often a flow shows.
 
 ## The host
 
@@ -35,11 +35,26 @@ So far it holds the host, the player that starts the flow that is for this page 
 - **It carries on across pages.** The user's place is kept in the tab's session storage, written before the click that moved the guide on reaches the page, so the page a link loads carries on at the same step. Where a router changes the page without a load, the next step shows as soon as its element is there.
 - **A step whose element isn't on the page waits for it** and shows nothing meanwhile, for as long as it takes: the guide never skips the step, never ends over it, and never scrolls the page to find it. `onTimedOut` hears when a step has waited its whole `wait` out, once for each wait that ran out.
 - **A step whose element the user can't see waits the same way.** Nothing is drawn while a dialog is over the element, its section is collapsed or its list has scrolled it away, and the step is back in the frame it can be seen again. Covered in part, it shows. `onHidden` hears, with `covered` or `clipped`, when the element has been hidden its whole `wait`, and never of one the user scrolled away from. `src/hidden.ts` says what counts.
-- **One guide plays at a time.** The one the user is in the middle of carries on. Otherwise the first of `flows` starts that the user hasn't ended and whose rules all hold, and the rest wait for another page. A flow that holds anything this runtime doesn't know is left out whole.
+- **One guide plays at a time.** The one the user is in the middle of carries on. Otherwise the first of `flows` starts that the user hasn't ended and whose rules all hold, and the rest wait for another page. A flow that holds anything this runtime doesn't know is left out whole. A flow that plays alongside the others takes no turn: see below.
 - **Keyboard focus follows the guide** from a step to the next when the user pressed a button of the guide, and stays where it is when they clicked the page.
 - **The buttons' words are the caller's:** `labels: { next, done, close }`, in English where left out.
 
 The place is kept for the tab only: a link that opens a new tab starts there from what that tab has kept, which is nothing. `store` takes another place to keep it, and `null` keeps it nowhere.
+
+## Beside the guide: hotspots, banners and announcements
+
+Three things tell a user something without walking them through steps. Each is a flow, played by `play` with the rest:
+
+- **A hotspot** is a flow of one beacon step that says `plays: "alongside"`: a marker that stays on its element until its user has read its hint and closed it.
+- **A banner** is a flow of one banner step, usually alongside too: a bar along an edge of the window.
+- **An announcement pop-up** is a flow of one modal step. It takes its turn with the guides, so it never opens over a tour.
+
+A flow that plays alongside takes no turn:
+
+- **It is on the page whenever its rules hold,** whatever else is playing: beside a guide, beside another of its kind, and on the page where a guide has just ended. Nothing waits for it.
+- **It goes when its rules stop holding, and is back when they hold again,** at the step it was at. A banner for the billing page doesn't follow its user to the others. A guide's rules say only where it starts.
+- **It is ended as a guide is,** by its cross, by Escape, or by moving on from its last step, and then never shows to that user again.
+- **`player.beside`** says which are playing and at which step. `player.at` and `onChange` are the guide's.
 
 ## Who a flow is for
 
@@ -50,7 +65,7 @@ A flow's `targeting` rules say where it starts and for whom. All of them must ho
 - **A flow completion rule** holds once the user has completed another flow, or until they have. Moving on from a flow's last step completes it. Ending it with its cross does not.
 - **A flow dismissal rule** holds once the user has dismissed another flow, with its cross or Escape, or until they have: a reminder for those who closed the tour. A completed flow was not dismissed.
 - **The rules are held again when what they read changes:** the page's address, with or without a page load, and what the app says of its user. A flow for the settings starts when the user gets there.
-- **They decide whether a guide starts.** One that has started plays to its end, wherever its steps are.
+- **They decide whether a guide starts.** One that has started plays to its end, wherever its steps are. A flow that plays alongside the others is on the page only while they hold.
 - **`player.heldBack` says why a flow isn't showing:** each flow a rule keeps from starting, with the first of its rules that fails, and whether the app never passed its attribute.
 
 **The app says who its user is** with one line of its own code, wherever it knows:
@@ -98,6 +113,17 @@ Placing it and following its element take 0.8 kB gzipped and no dependency.
 - **It doesn't pulse for a user who asked their system for less motion,** and stops for everyone once it has been opened.
 - **A screen reader hears a button,** named by the step's title, and whether it is open.
 
+## The banner
+
+`showBanner(host, step)` shows a banner step: a bar along the top or the bottom of the window, from one side to the other, with the step's title and body, until `remove()` is called.
+
+- **It lies over the page and moves none of it.** Nothing of the page is pushed down, resized or scrolled when it shows or goes. It covers what the page has at that edge, so the step says which edge (`edge`): the top where it doesn't say.
+- **The page stays the user's.** Everything outside the bar takes clicks and keys as before, and keyboard focus stays where the user has it.
+- **Its buttons are reached with the keyboard** after the page's own last control: the one that moves on, then its cross. Escape closes it while focus is in it, and is the page's own while it isn't.
+- **Two along one edge lie one after the other,** the first at the window's edge.
+- **A screen reader hears a region,** named by the step's title.
+- **Its words are text,** never HTML, and wrap where the window is narrow.
+
 ## Refusing a flow
 
 `refusalOf(flow)` says what stops this runtime playing a flow, or `undefined` where nothing does.
@@ -106,7 +132,7 @@ A runtime stays installed for years, bundled into a customer's app or pinned to 
 
 - **It refuses the whole flow.** Playing the rest would show a guide with a step missing, and skipping a rule would show it to users it wasn't meant for.
 - **It says what it didn't know and where:** `{ at: "steps[3].type", value: "checklist" }`.
-- **It checks every place the schema allows only named values:** the flow's `schemaVersion`, each targeting rule's type and operator, each step's type, a tooltip's placement, how a tooltip or a beacon moves on, and how the rows of a step's element are counted.
+- **It checks every place the schema allows only named values:** the flow's `schemaVersion`, whether it plays in turn, each targeting rule's type and operator, each step's type, a tooltip's placement, a banner's edge, how a tooltip or a beacon moves on, and how the rows of a step's element are counted.
 - **A field it doesn't know is ignored,** so a flow can gain optional fields without leaving old runtimes behind.
 - **It is not a validation.** odux's API validates a flow against the whole schema when it is published. This reads the schema's plain values and no Zod, which is twice the runtime's size budget.
 

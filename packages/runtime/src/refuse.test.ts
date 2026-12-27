@@ -38,6 +38,7 @@ const flow = {
     { type: "modal", id: "welcome", title: "Welcome", body: "Let's send your first invoice." },
     { type: "tooltip", id: "open", body: "Open it from here.", placement: "bottom", target },
     { type: "beacon", id: "invite", body: "Invite a teammate.", target },
+    { type: "banner", id: "sent", body: "Your first invoice is on its way.", edge: "bottom" },
   ],
 };
 
@@ -86,6 +87,20 @@ it("plays a flow with every kind of step and targeting rule it knows", () => {
   expect(refusalOf(flow)).toBeUndefined();
 });
 
+it.each(["in_turn", "alongside"])("plays a flow that plays %s", (plays) => {
+  expect(schemaAccepts({ ...flow, plays })).toBe(true);
+  expect(refusalOf({ ...flow, plays })).toBeUndefined();
+});
+
+it("plays a banner that names no edge, which is the top", () => {
+  const { edge, ...banner } = flow.steps[3] ?? {};
+  const unplaced = { ...flow, steps: [...flow.steps.slice(0, 3), banner] };
+
+  expect(edge).toBe("bottom");
+  expect(schemaAccepts(unplaced)).toBe(true);
+  expect(refusalOf(unplaced)).toBeUndefined();
+});
+
 it("plays a tooltip that names no side, which the renderer then chooses", () => {
   const { placement, ...tooltip } = flow.steps[1] ?? {};
   const unplaced = { ...flow, steps: [flow.steps[0], tooltip, flow.steps[2]] };
@@ -109,7 +124,7 @@ describe("a flow that holds something this runtime doesn't know is refused whole
         ...flow,
         steps: [...flow.steps, { type: "checklist", id: "todo", body: "Three things." }],
       },
-      refusal: { at: "steps[3].type", value: "checklist" },
+      refusal: { at: "steps[4].type", value: "checklist" },
     },
     {
       // A rule it can't judge: skipping it would show the flow to everyone.
@@ -119,6 +134,17 @@ describe("a flow that holds something this runtime doesn't know is refused whole
         targeting: [...flow.targeting, { type: "segment", segmentId: "power-users" }],
       },
       refusal: { at: "targeting[4].type", value: "segment" },
+    },
+    {
+      // Played in its turn instead, it would hold the guides back for as long as it stays.
+      case: "an unknown way of sharing the screen",
+      later: { ...flow, plays: "on_demand" },
+      refusal: { at: "plays", value: "on_demand" },
+    },
+    {
+      case: "an unknown edge for a banner",
+      later: withStep(3, { edge: "left" }),
+      refusal: { at: "steps[3].edge", value: "left" },
     },
     {
       case: "an unknown placement",
@@ -211,6 +237,9 @@ describe("a field this runtime doesn't know is ignored, and the flow plays", () 
     // Only a tooltip has a placement, and only a user attribute rule an operator.
     { case: "a placement on a modal", later: withStep(0, { placement: "centre" }) },
     { case: "a placement on a beacon", later: withStep(2, { placement: "top-start" }) },
+    // And only a banner an edge.
+    { case: "an edge on a tooltip", later: withStep(1, { edge: "left" }) },
+    { case: "an edge on a modal", later: withStep(0, { edge: "left" }) },
     // A modal has no element to click, and always moves on by its button.
     { case: "a way of moving on from a modal", later: withStep(0, { advance: "target_hover" }) },
     { case: "an operator on a route rule", later: withRule(0, { operator: "matches" }) },
@@ -340,12 +369,15 @@ describe("every place the schema allows only named values", () => {
   it("is one refusalOf reads", () => {
     expect(places.sort()).toEqual([
       "Advance",
+      "BannerEdge",
+      "BannerStep.type",
       "BeaconStep.type",
       "Flow.schemaVersion",
       "FlowCompletionRule.type",
       "FlowDismissalRule.type",
       "ModalStep.type",
       "Placement",
+      "Plays",
       "RouteRule.type",
       "RowIndex.kind",
       "TooltipStep.type",
@@ -356,13 +388,16 @@ describe("every place the schema allows only named values", () => {
 
   it("is reached only the ways refusalOf follows", () => {
     expect(ways.sort()).toEqual([
+      "BannerStep.edge -> BannerEdge",
       "BeaconStep.advance -> Advance",
       "BeaconStep.target -> Fingerprint",
       "Fingerprint.signals -> Signals",
+      "Flow.plays -> Plays",
       "Flow.steps -> Step",
       "Flow.targeting -> TargetingRule",
       "Row.index -> RowIndex",
       "Signals.row -> Row",
+      "Step -> BannerStep",
       "Step -> BeaconStep",
       "Step -> ModalStep",
       "Step -> TooltipStep",

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 3,
+  "id": "flow_setup_tour",
+  "name": "Set up your company",
+  "targeting": [
+    {
+      "type": "route",
+      "pattern": "/settings/*"
+    }
+  ],
+  "steps": [
+    {
+      "type": "modal",
+      "id": "welcome",
+      "title": "Two things to set up",
+      "body": "Your company's details go on every invoice."
+    },
+    {
+      "type": "banner",
+      "id": "all-set",
+      "body": "That is all it takes. You can change these details at any time."
+    }
+  ]
+}

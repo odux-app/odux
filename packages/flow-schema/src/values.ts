@@ -14,10 +14,24 @@
  * that needs a newer one. What each version added that an older client
  * can't ignore:
  * - 2: the `flow_dismissal` targeting rule.
+ * - 3: the `banner` step, and a flow that plays alongside the others
+ *   (`plays`).
  */
-export const schemaVersion = 2;
+export const schemaVersion = 3;
 
-export const stepTypes = ["tooltip", "modal", "beacon"] as const;
+export const stepTypes = ["tooltip", "modal", "beacon", "banner"] as const;
+
+/**
+ * How a flow shares the screen with the others (a flow's `plays`):
+ * - `in_turn`: one such flow plays at a time, and the next waits for it to
+ *   end.
+ * - `alongside`: the flow plays beside whatever else is playing. It waits
+ *   for no other flow, and none waits for it.
+ */
+export const playModes = ["in_turn", "alongside"] as const;
+
+/** The edge of the window a banner step lies along (a banner's `edge`). */
+export const bannerEdges = ["top", "bottom"] as const;
 
 export const placements = ["top", "right", "bottom", "left"] as const;
 

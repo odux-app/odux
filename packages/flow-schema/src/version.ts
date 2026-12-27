@@ -9,7 +9,9 @@ import type { Flow } from "./flow.ts";
  * What each version after the first added is listed at `schemaVersion` in
  * values.ts. A change that raises it adds what it added here.
  */
-export function versionNeededBy(flow: Pick<Flow, "targeting">): number {
+export function versionNeededBy(flow: Pick<Flow, "targeting" | "steps" | "plays">): number {
+  // Asking for its turn is what every client does with a flow that doesn't say.
+  if (flow.plays === "alongside" || flow.steps.some((step) => step.type === "banner")) return 3;
   if (flow.targeting.some((rule) => rule.type === "flow_dismissal")) return 2;
   return 1;
 }

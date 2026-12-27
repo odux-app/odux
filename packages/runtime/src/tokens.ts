@@ -29,6 +29,7 @@ export const tokens = `:host {
   --odux-ink-muted: #4b5563 !important;
   --odux-accent: #7c4dff !important;
   --odux-accent-hover: #6a3df0 !important;
+  --odux-accent-soft: #efeaff !important;
   --odux-on-accent: #ffffff !important;
   --odux-focus: #7c4dff !important;
   --odux-scrim: rgba(11, 15, 26, 0.5) !important;

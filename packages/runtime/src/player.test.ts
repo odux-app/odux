@@ -929,18 +929,27 @@ describe("across pages", () => {
   });
 
   it.each([
-    { held: "not JSON at all", kept: { ended: [] } },
-    { held: "null", kept: { ended: [] } },
-    { held: JSON.stringify("a string"), kept: { ended: [] } },
-    { held: JSON.stringify([1, 2]), kept: { ended: [] } },
+    { held: "not JSON at all", kept: { beside: [], ended: [] } },
+    { held: "null", kept: { beside: [], ended: [] } },
+    { held: JSON.stringify("a string"), kept: { beside: [], ended: [] } },
+    { held: JSON.stringify([1, 2]), kept: { beside: [], ended: [] } },
     {
       held: JSON.stringify({ at: { flow: "tour", step: 7 }, ended: [3, "first", null, "second"] }),
-      kept: { ended: ["first", "second"] },
+      kept: { beside: [], ended: ["first", "second"] },
     },
     {
       held: JSON.stringify({ at: { flow: "tour", step: "new", more: 1 }, ended: "tour" }),
-      kept: { at: { flow: "tour", step: "new" }, ended: [] },
+      kept: { at: { flow: "tour", step: "new" }, beside: [], ended: [] },
     },
+    {
+      // The places of the flows beside the guide: each a flow and a step, and nothing else.
+      held: JSON.stringify({
+        beside: [{ flow: "tip", step: "export", more: 1 }, { flow: "news" }, "tip", null],
+        ended: [],
+      }),
+      kept: { beside: [{ flow: "tip", step: "export" }], ended: [] },
+    },
+    { held: JSON.stringify({ beside: "tip", ended: [] }), kept: { beside: [], ended: [] } },
   ])("reads $held from the store as $kept", ({ held, kept }) => {
     expect(readKept(memory(held))).toEqual(kept);
   });

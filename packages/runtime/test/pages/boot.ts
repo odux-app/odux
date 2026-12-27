@@ -1,13 +1,16 @@
 // What a served test page loads, as one classic script in its `<head>`: the
 // runtime, bundled as a customer's page would get it, mounted at once. It
 // leaves what the test reads on the page's window.
-import type { BeaconStep, ModalStep, TooltipStep } from "@odux/flow-schema";
+import type { BannerStep, BeaconStep, ModalStep, TooltipStep } from "@odux/flow-schema";
 import {
   mountHost,
   play,
+  showBanner,
   showBeacon,
   showModal,
   showTooltip,
+  type Banner,
+  type BannerOptions,
   type Beacon,
   type Host,
   type Modal,
@@ -38,6 +41,8 @@ export interface TestPage {
   showModal(step: ModalStep, options?: ModalOptions): Modal;
   /** Shows a beacon step with the page's own copy of the runtime. */
   showBeacon(step: BeaconStep): Beacon;
+  /** Shows a banner step with the page's own copy of the runtime. */
+  showBanner(step: BannerStep, options?: BannerOptions): Banner;
   /** Plays flows with the page's own copy of the runtime. */
   play(flows: readonly unknown[], options?: PlayOptions): Player;
   /**
@@ -68,6 +73,7 @@ window.oduxTest = {
   show: (step) => showTooltip(host, step),
   showModal: (step, options) => showModal(host, step, options),
   showBeacon: (step) => showBeacon(host, step),
+  showBanner: (step, options) => showBanner(host, step, options),
   play: (flows, options) => play(host, flows, options),
 };
 if (location.search === "?welcome") {

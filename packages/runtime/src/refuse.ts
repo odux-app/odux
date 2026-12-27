@@ -3,7 +3,9 @@
 import {
   advanceConditions,
   attributeOperators,
+  bannerEdges,
   placements,
+  playModes,
   rowIndexKinds,
   schemaVersion,
   stepTypes,
@@ -40,11 +42,11 @@ const known = (values: readonly unknown[], value: unknown): boolean => values.in
  * caller plays none of it.
  *
  * What is checked is every place the flow's schema allows only named values:
- * the flow's `schemaVersion`, each targeting rule's `type` and a user
- * attribute rule's `operator`, each step's `type`, a tooltip's `placement`,
- * what moves the guide on from a step (`advance`), and what the number on
- * its element's row counts
- * (`target.signals.row.index.kind`). Each is held against the values this
+ * the flow's `schemaVersion` and how it shares the screen (`plays`), each
+ * targeting rule's `type` and a user attribute rule's `operator`, each
+ * step's `type`, a tooltip's `placement`, a banner's `edge`, what moves the
+ * guide on from a step (`advance`), and what the number on its element's
+ * row counts (`target.signals.row.index.kind`). Each is held against the values this
  * runtime was built with (`@odux/flow-schema/values`).
  *
  * A field this runtime doesn't know is ignored, wherever it is: new optional
@@ -68,6 +70,12 @@ export function refusalOf(flow: unknown): Refusal | undefined {
     return { at: "schemaVersion", value: version };
   }
   if (version > schemaVersion) return { at: "schemaVersion", value: version };
+
+  // How it shares the screen, where it says. One this runtime doesn't know
+  // can't be played in its turn instead: the flow would hold the others back.
+  if (fields.plays !== undefined && !known(playModes, fields.plays)) {
+    return { at: "plays", value: fields.plays };
+  }
 
   const { targeting, steps } = fields;
   if (!Array.isArray(targeting)) return { at: "targeting", value: targeting };
@@ -100,6 +108,9 @@ function inStep(step: Fields, at: string): Refusal | undefined {
   if (!known(stepTypes, step.type)) return { at: `${at}.type`, value: step.type };
   if (step.type === "tooltip" && step.placement !== undefined) {
     if (!known(placements, step.placement)) return { at: `${at}.placement`, value: step.placement };
+  }
+  if (step.type === "banner" && step.edge !== undefined && !known(bannerEdges, step.edge)) {
+    return { at: `${at}.edge`, value: step.edge };
   }
   if (step.type === "tooltip" || step.type === "beacon") {
     // What moves the guide on from the step, where it says.

@@ -5,6 +5,7 @@
 import { pageOnRoute, type AnchorOptions, type Anchoring } from "@odux/engine-web";
 import type { Flow, Step } from "@odux/flow-schema";
 import { watchAddress } from "./address.ts";
+import { showBanner } from "./banner.ts";
 import { showBeacon } from "./beacon.ts";
 import type { Control } from "./controls.ts";
 import { addEnded, browserStoreOf, readEnded, type Ended, type How } from "./ended.ts";
@@ -83,12 +84,14 @@ export interface HeldBack extends FailedRule {
 
 /** The guides of a page, being played. */
 export interface Player {
-  /** The step on screen, or undefined when no guide is playing. */
+  /** The step of the guide on screen, or undefined when no guide is playing. */
   readonly at: Place | undefined;
+  /** The step each flow playing beside the guide is at: a hotspot, a banner. */
+  readonly beside: readonly Place[];
   /**
    * The flows a rule keeps from starting now, each with the first of its
-   * rules that fails: what answers "why isn't my guide showing". Not the
-   * one playing, nor one that has ended.
+   * rules that fails: what answers "why isn't my guide showing". Not one
+   * that is playing, nor one that has ended.
    */
   readonly heldBack: readonly HeldBack[];
   /**
@@ -111,7 +114,7 @@ interface Shown {
   remove(): void;
 }
 
-/** The guide on the page. */
+/** A flow on the page. */
 interface Playing {
   readonly flow: Flow;
   /** The step on screen, as it is drawn. */
@@ -121,6 +124,13 @@ interface Playing {
    * user. Nothing for a step that points at no element.
    */
   readonly again: () => void;
+}
+
+/** Where one flow is playing: the guide's turn, or a place of its own beside the guide. */
+interface Lane {
+  /** The step on screen, or undefined when the lane's flow isn't playing. */
+  at: Place | undefined;
+  playing: Playing | undefined;
 }
 
 /**
@@ -146,6 +156,21 @@ interface Playing {
  * steps on other pages, and a rule that named its first page would end it at
  * its second step. The cost: a guide half way through carries on in its tab
  * for whoever signs in there next.
+ *
+ * **Beside the guide.** A flow that says it plays alongside the others
+ * (`plays`) takes no turn: it is on the page whenever its rules hold,
+ * whatever else is playing, and nothing waits for it. That is a hotspot, a
+ * beacon that stays on its element for days, and a banner: neither may hold
+ * a guide back, and a guide in the middle of its steps is no reason to keep
+ * either from a user.
+ *
+ * Its rules say where it shows, and not only where it starts: it is taken
+ * off the page when they stop holding, and is back, at the step it was at,
+ * when they hold again. A guide walks its user from page to page, so its
+ * rules can only say where it starts. A banner for the billing page that
+ * followed its user to every other page would be a banner for the whole
+ * app. Each is otherwise played as a guide is: its steps in order, one at a
+ * time, until its user ends it, and never again after that.
  *
  * **Moving on.** A step moves on in one of two ways, as the flow says
  * (`advance`). By its button, "Next", or "Done" on the last step, which a
@@ -209,7 +234,13 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   const view = document.defaultView;
   // A document with no window draws nothing.
   if (!view) {
-    return { at: undefined, heldBack: [], identify: () => undefined, stop: () => undefined };
+    return {
+      at: undefined,
+      beside: [],
+      heldBack: [],
+      identify: () => undefined,
+      stop: () => undefined,
+    };
   }
 
   const {
@@ -227,6 +258,9 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   const store = given === undefined ? storeOf(view) : (given ?? undefined);
   const browser = givenEnded === undefined ? browserStoreOf(view) : (givenEnded ?? undefined);
   const playable = flows.filter((flow): flow is Flow => refusalOf(flow) === undefined);
+  /** The flows that take their turn, in the order of their priority, and the ones that play beside them. */
+  const alongside = playable.filter((flow) => flow.plays === "alongside");
+  const inTurn = playable.filter((flow) => flow.plays !== "alongside");
 
   let kept = readKept(store);
   const keep = (next: Kept): void => {
@@ -252,8 +286,11 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   });
 
   let stopped = false;
-  let at: Place | undefined;
-  let playing: Playing | undefined;
+  /** The guide: the one flow that has the turn. */
+  const turn: Lane = { at: undefined, playing: undefined };
+  /** The flows playing beside it, by id. */
+  const beside = new Map<string, Lane>();
+  const lanes = (): Lane[] => [turn, ...beside.values()];
   // Set where a guide has just ended, until the page's address changes.
   let endedHere = false;
   let unwatch: (() => void) | undefined;
@@ -265,24 +302,30 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
   /** The flows that could still start. */
   const waiting = (ended: Ended): Flow[] => playable.filter((flow) => !over(flow.id, ended));
 
+  /** The places kept for the flows beside the guide, without this flow's. */
+  const besideBut = (flow: string): Place[] => kept.beside.filter((place) => place.flow !== flow);
+
   /** Whether keyboard focus is on something of the guide's. */
   const focusInGuide = (): boolean => host.root.activeElement !== null;
 
-  /** Plays a flow from one of its steps. */
-  const run = (flow: Flow, from: number): void => {
-    unwatch?.();
-    unwatch = undefined;
-
+  /** Plays a flow from one of its steps: in its turn, or in a lane of its own beside the guide. */
+  const run = (flow: Flow, from: number, lane: Lane): void => {
     const end = (completed: boolean): void => {
-      playing?.shown.remove();
-      playing = undefined;
-      at = undefined;
-      keep({ ended: [...kept.ended.filter((id) => id !== flow.id), flow.id] });
+      lane.playing?.shown.remove();
+      lane.playing = undefined;
+      lane.at = undefined;
+      const ended = [...kept.ended.filter((id) => id !== flow.id), flow.id];
+      if (lane === turn) {
+        keep({ beside: kept.beside, ended });
+        endedHere = true;
+      } else {
+        beside.delete(flow.id);
+        keep({ at: kept.at, beside: besideBut(flow.id), ended });
+      }
       const how = completed ? "completed" : "dismissed";
       here[how].push(flow.id);
       addEnded(browser, flow.id, how);
-      endedHere = true;
-      onChange?.(undefined);
+      if (lane === turn) onChange?.(undefined);
       start();
     };
 
@@ -293,19 +336,23 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
         return;
       }
       const place = { flow: flow.id, step: step.id };
-      at = place;
-      keep({ at: place, ended: kept.ended });
+      lane.at = place;
+      keep(
+        lane === turn
+          ? { ...kept, at: place }
+          : { ...kept, beside: [...besideBut(flow.id), place] },
+      );
 
       const moveOn = (): void => {
         // Stale: the step was already left, by this press or another.
-        if (at !== place) return;
+        if (lane.at !== place) return;
         const focusNext = focusInGuide();
-        playing?.shown.remove();
-        playing = undefined;
+        lane.playing?.shown.remove();
+        lane.playing = undefined;
         show(index + 1, focusNext);
       };
       const endHere = (): void => {
-        if (at === place) end(false);
+        if (lane.at === place) end(false);
       };
       // Whether the step's wait has run out and its element hasn't come since.
       let late = false;
@@ -336,45 +383,81 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
         flow,
         shown: draw(focus),
         again: () => {
-          if (step.type === "modal" || playing !== drawn) return;
+          if (!("target" in step) || lane.playing !== drawn) return;
           const withFocus = focusInGuide();
           drawn.shown.remove();
           drawn.shown = draw(withFocus);
         },
       };
-      playing = drawn;
-      onChange?.(place);
+      lane.playing = drawn;
+      if (lane === turn) onChange?.(place);
     };
 
     show(from, false);
   };
 
+  /** Where a flow carries on from: the step kept for it, or its first where that step has left it. */
+  const stepAt = (flow: Flow, place: Place): number =>
+    // A step that has left the flow since, as an edit takes one out: from the top.
+    Math.max(
+      flow.steps.findIndex((step) => step.id === place.step),
+      0,
+    );
+
   /**
-   * Starts the flow that is due, where none is playing: the one the user is
-   * in the middle of, else the first they haven't ended and whose rules all
-   * hold. Where none can start yet, the page's address is watched for as long
-   * as one could.
+   * Starts every flow that is due and isn't playing. In turn: the one the
+   * user is in the middle of, else the first they haven't ended and whose
+   * rules all hold. Beside it: each one whose rules hold, from the step kept
+   * for it, and one whose rules have stopped holding is taken off the page.
+   * The page's address is watched for as long as it could change which flows
+   * are due.
    */
   function start(): void {
-    if (stopped || playing) return;
+    if (stopped) return;
     const ended = everEnded();
-    const resumed = kept.at && playable.find((flow) => flow.id === kept.at?.flow);
-    // One the user ended in another tab since isn't carried on with.
-    if (resumed && !over(resumed.id, ended)) {
-      const index = resumed.steps.findIndex((step) => step.id === kept.at?.step);
-      // A step that has left the flow since, as an edit takes one out: from the top.
-      run(resumed, Math.max(index, 0));
-      return;
-    }
     const now = audience(ended);
-    const due = endedHere
-      ? undefined
-      : waiting(ended).find((flow) => failedRule(flow.targeting, now) === undefined);
-    if (due) {
-      run(due, 0);
-      return;
+    const holds = (flow: Flow): boolean =>
+      !over(flow.id, ended) && failedRule(flow.targeting, now) === undefined;
+
+    if (!turn.playing) {
+      const place = kept.at;
+      const resumed = place && inTurn.find((flow) => flow.id === place.flow);
+      // One the user ended in another tab since isn't carried on with.
+      if (resumed && !over(resumed.id, ended)) {
+        run(resumed, stepAt(resumed, place), turn);
+      } else {
+        const due = endedHere ? undefined : inTurn.find(holds);
+        if (due) run(due, 0, turn);
+      }
     }
-    if (waiting(ended).length === 0) {
+    for (const flow of alongside) {
+      // Asked of each as its turn in the list comes: one before it may have
+      // ended as it started.
+      const on = beside.get(flow.id);
+      const due = holds(flow);
+      if (on && !due) {
+        // Off the page, and not ended: its place stays kept for when it is back.
+        on.playing?.shown.remove();
+        on.playing = undefined;
+        on.at = undefined;
+        beside.delete(flow.id);
+      }
+      if (on || !due) continue;
+      const place = kept.beside.find((at) => at.flow === flow.id);
+      const lane: Lane = { at: undefined, playing: undefined };
+      beside.set(flow.id, lane);
+      run(flow, place ? stepAt(flow, place) : 0, lane);
+    }
+
+    // A flow in turn can start once the guide has ended, and then on another
+    // page. One beside the guide comes and goes with its rules, and only a
+    // rule on the page's route reads the address.
+    const byAddress =
+      alongside.some(
+        (flow) => !over(flow.id, ended) && flow.targeting.some((rule) => rule.type === "route"),
+      ) ||
+      (!turn.playing && inTurn.some((flow) => !over(flow.id, ended)));
+    if (!byAddress) {
       unwatch?.();
       unwatch = undefined;
       return;
@@ -389,35 +472,44 @@ export function play(host: Host, flows: readonly unknown[], options: PlayOptions
 
   return {
     get at() {
-      return at;
+      return turn.at;
+    },
+    get beside() {
+      return Array.from(beside.values()).flatMap((lane) => lane.at ?? []);
     },
     get heldBack() {
       if (stopped) return [];
       const ended = everEnded();
       const now = audience(ended);
       return waiting(ended).flatMap((flow) => {
-        const failed = flow === playing?.flow ? undefined : failedRule(flow.targeting, now);
+        // The guide that plays is held back by no rule: its rules said where
+        // it starts. A flow beside it is on the page only while its rules hold.
+        const playing = flow === turn.playing?.flow;
+        const failed = playing ? undefined : failedRule(flow.targeting, now);
         return failed ? [{ flow: flow.id, ...failed }] : [];
       });
     },
     identify(next) {
       const before = namesOf(user);
       user = next;
-      if (!playing) {
-        start();
-        return;
-      }
+      // The steps on screen before any flow starts for this user: one that
+      // starts now is drawn with what the app has just said.
+      const onScreen = lanes().flatMap((lane) => lane.playing ?? []);
+      start();
       // A step on a control named after the user is looked for again, under
       // the name the app has now given.
-      if (!sameNames(before, namesOf(next))) playing.again();
+      if (!sameNames(before, namesOf(next))) for (const playing of onScreen) playing.again();
     },
     stop() {
       stopped = true;
       unwatch?.();
       unwatch = undefined;
-      playing?.shown.remove();
-      playing = undefined;
-      at = undefined;
+      for (const lane of lanes()) {
+        lane.playing?.shown.remove();
+        lane.playing = undefined;
+        lane.at = undefined;
+      }
+      beside.clear();
     },
   };
 }
@@ -452,6 +544,7 @@ function showStep(
   if (step.type === "modal") {
     return showModal(host, step, { next, closeLabel: close.label, onClose: close.press });
   }
+  if (step.type === "banner") return showBanner(host, step, { controls: { next, close }, focus });
   const byClick = step.advance === "target_click";
   const options = {
     ...anchoring,

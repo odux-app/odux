@@ -1,5 +1,23 @@
 # @odux/flow-schema
 
+## 0.7.0
+
+### Minor Changes
+
+- `schemaVersion` is now 3. Version 3 adds two things a flow can hold:
+  
+  - **A banner step,** `{ type: "banner", id, title?, body, edge? }`: a bar along the top of the window, or along the bottom where `edge` says so. It lies over the page, moves none of the page's content, and has no target element.
+  - **`plays` on a flow,** `"in_turn"` or `"alongside"`. Left out, a flow takes its turn, as every flow did. One that plays alongside is shown beside whatever else is playing, and only while its targeting rules hold. It is for what tells a user something without walking them through steps, as a hotspot or a banner does.
+  
+  A hotspot is a flow of one beacon step that plays alongside, and an announcement pop-up is a flow of one modal step: neither is a step type of its own.
+  
+  What changes for code that uses the package:
+  
+  - **`Step` has a fourth kind, `banner`,** with no `target`. Code that reads `step.target` of every step that isn't a modal has to leave the banner out too.
+  - **`versionNeededBy` reads a flow's `steps` and `plays` as well as its `targeting`,** so pass it the whole flow. It gives 3 for a flow that holds a banner or plays alongside.
+  - **`@odux/flow-schema/values` exports `playModes` and `bannerEdges`,** and `stepTypes` lists `banner`.
+  - **A client that reads version 2 refuses a flow stored at version 3,** whole.
+
 ## 0.6.0
 
 ### Minor Changes

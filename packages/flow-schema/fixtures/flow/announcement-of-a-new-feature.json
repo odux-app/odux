@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "flow_csv_export_announcement",
+  "name": "Announcement: export to CSV",
+  "targeting": [
+    {
+      "type": "user_attribute",
+      "attribute": "plan",
+      "operator": "not_equals",
+      "value": "trial"
+    }
+  ],
+  "steps": [
+    {
+      "type": "modal",
+      "id": "announcement",
+      "title": "Export your invoices",
+      "body": "You can now download any list of invoices as a CSV file, from the Export button above it."
+    }
+  ]
+}

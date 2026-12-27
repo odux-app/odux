@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { Flow, versionNeededBy, type TargetingRule } from "./index.ts";
+import { Flow, versionNeededBy, type Step, type TargetingRule } from "./index.ts";
 import { schemaVersion } from "./values.ts";
 
 // Which schemaVersion a flow is stored with: the lowest that has all it
@@ -13,7 +13,9 @@ const stored = readdirSync(fixtures).map((file) => ({
   flow: Flow.parse(JSON.parse(readFileSync(new URL(file, fixtures), "utf8"))),
 }));
 
-const withRules = (targeting: TargetingRule[]) => ({ targeting });
+const modal: Step = { type: "modal", id: "hello", body: "Welcome aboard." };
+const banner: Step = { type: "banner", id: "news", body: "Invoices now export to CSV." };
+const withRules = (targeting: TargetingRule[]) => ({ targeting, steps: [modal] });
 
 describe("the version a flow needs", () => {
   it("is 1 for a flow with no rules, and for one with the rules every client knows", () => {
@@ -37,6 +39,24 @@ describe("the version a flow needs", () => {
       expect(versionNeededBy(withRules([{ type: "route", pattern: "/" }, rule]))).toBe(2);
     },
   );
+
+  it("is 3 for a flow that plays alongside the others, whatever it holds", () => {
+    expect(versionNeededBy({ targeting: [], plays: "alongside", steps: [modal] })).toBe(3);
+  });
+
+  it("is 1 for a flow that says it plays in its turn, as every client plays a flow that doesn't say", () => {
+    expect(versionNeededBy({ targeting: [], plays: "in_turn", steps: [modal] })).toBe(1);
+  });
+
+  it("is 3 for a flow with a banner step, wherever the step is", () => {
+    expect(versionNeededBy({ targeting: [], steps: [banner] })).toBe(3);
+    expect(versionNeededBy({ targeting: [], steps: [modal, banner] })).toBe(3);
+  });
+
+  it("is the highest of what its parts need", () => {
+    const rule: TargetingRule = { type: "flow_dismissal", flowId: "flow_welcome", dismissed: true };
+    expect(versionNeededBy({ targeting: [rule], steps: [modal, banner] })).toBe(3);
+  });
 
   it.each(stored)("is the one the fixture $file is stored with", ({ flow }) => {
     expect(flow.schemaVersion).toBe(versionNeededBy(flow));

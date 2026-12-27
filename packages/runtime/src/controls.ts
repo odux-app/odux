@@ -28,7 +28,8 @@ export interface Controls {
  *
  * The cross is two bars of its own, so the page loads no icon. In a bubble
  * its button is 24 pixels square, the least a pointer target should be, in
- * the bubble's corner at the end of its first line.
+ * the bubble's corner at the end of its first line. A banner's is the same
+ * button, at the end of its row (banner.ts).
  */
 const styles = `.next {
   box-sizing: border-box;
@@ -66,6 +67,9 @@ const styles = `.next {
   position: absolute;
   inset-block-start: 8px;
   inset-inline-end: 8px;
+}
+.bubble > .close,
+.banner > .close {
   box-sizing: border-box;
   width: 24px;
   height: 24px;
@@ -83,12 +87,19 @@ const styles = `.next {
   background: var(--odux-surface);
   color: var(--odux-ink);
 }
-.bubble > .close:focus-visible {
+.banner > .close:hover {
+  background: var(--odux-bg);
+  color: var(--odux-ink);
+}
+.bubble > .close:focus-visible,
+.banner > .close:focus-visible {
   outline: 2px solid var(--odux-focus);
   outline-offset: 2px;
 }
 .bubble > .close::before,
-.bubble > .close::after {
+.bubble > .close::after,
+.banner > .close::before,
+.banner > .close::after {
   content: "";
   position: absolute;
   top: 11px;
@@ -99,7 +110,8 @@ const styles = `.next {
   background: currentColor;
   transform: rotate(45deg);
 }
-.bubble > .close::after {
+.bubble > .close::after,
+.banner > .close::after {
   transform: rotate(-45deg);
 }
 .bubble.closable > :first-child {
@@ -127,7 +139,7 @@ export function nextButton(host: Host, control: Control): HTMLElement {
   return row;
 }
 
-/** The cross that ends the guide, for a bubble's corner. */
+/** The cross that ends the guide, for a bubble's corner or the end of a banner. */
 export function closeButton(host: Host, control: Control): HTMLButtonElement {
   const page = host.element.ownerDocument;
   adopt(host.root, tokens);

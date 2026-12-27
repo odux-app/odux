@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 3,
+  "id": "flow_maintenance_banner",
+  "name": "Banner: planned maintenance",
+  "targeting": [],
+  "plays": "alongside",
+  "steps": [
+    {
+      "type": "banner",
+      "id": "maintenance",
+      "title": "Planned maintenance",
+      "body": "Invoices can't be sent on Sunday between 02:00 and 04:00 UTC.",
+      "edge": "bottom"
+    }
+  ]
+}

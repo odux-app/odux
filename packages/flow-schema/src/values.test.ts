@@ -6,7 +6,9 @@ import { Flow, type StepType, type TargetingRule } from "./index.ts";
 import {
   advanceConditions,
   attributeOperators,
+  bannerEdges,
   placements,
+  playModes,
   rowIndexKinds,
   schemaVersion,
   stepTypes,
@@ -19,6 +21,8 @@ import {
 
 const inFlow: readonly (readonly (string | number)[])[] = [
   stepTypes,
+  playModes,
+  bannerEdges,
   placements,
   advanceConditions,
   targetingRuleTypes,

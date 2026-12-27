@@ -19,10 +19,11 @@ describe("Flow", () => {
   });
 
   it("accepts every version up to the newest this schema describes, and no newer one", () => {
-    expect(schemaVersion).toBe(2);
-    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 1 }).success).toBe(true);
-    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 2 }).success).toBe(true);
-    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 3 }).success).toBe(false);
+    expect(schemaVersion).toBe(3);
+    for (const version of [1, 2, 3]) {
+      expect(Flow.safeParse({ ...minimalFlow, schemaVersion: version }).success).toBe(true);
+    }
+    expect(Flow.safeParse({ ...minimalFlow, schemaVersion: 4 }).success).toBe(false);
   });
 
   it.each([0, -1, 1.5, "1", null])(
@@ -38,6 +39,18 @@ describe("Flow", () => {
     expect(Flow.safeParse(unversioned).success).toBe(false);
   });
 
+  it.each(["in_turn", "alongside"])(
+    "accepts a flow that plays %s, and one that doesn't say",
+    (plays) => {
+      expect(Flow.parse({ ...minimalFlow, plays })).toEqual({ ...minimalFlow, plays });
+      expect(Flow.parse(minimalFlow)).toEqual(minimalFlow);
+    },
+  );
+
+  it("rejects a way of sharing the screen the player doesn't have", () => {
+    expect(Flow.safeParse({ ...minimalFlow, plays: "on_demand" }).success).toBe(false);
+  });
+
   it("rejects a flow with no steps", () => {
     expect(Flow.safeParse({ ...minimalFlow, steps: [] }).success).toBe(false);
   });
@@ -50,7 +63,27 @@ describe("Flow", () => {
 describe("Step", () => {
   const target = { signals: { role: "button", accessibleName: "Pay now" } };
 
-  it("rejects step types outside tooltip, modal and beacon", () => {
+  it.each(["top", "bottom"])(
+    "accepts a banner along the %s of the window, and one that doesn't say",
+    (edge) => {
+      const banner = { type: "banner", id: "b", body: "Invoices now export to CSV." };
+      expect(Step.parse({ ...banner, edge })).toEqual({ ...banner, edge });
+      expect(Step.parse({ ...banner, title: "New" })).toEqual({ ...banner, title: "New" });
+    },
+  );
+
+  it("rejects a banner along a side of the window, and one with nothing to say", () => {
+    const banner = { type: "banner", id: "b", body: "Invoices now export to CSV." };
+    expect(Step.safeParse({ ...banner, edge: "left" }).success).toBe(false);
+    expect(Step.safeParse({ ...banner, body: "" }).success).toBe(false);
+  });
+
+  it("drops an element and a way of moving on from a banner, which has neither", () => {
+    const banner = { type: "banner", id: "b", body: "Invoices now export to CSV." };
+    expect(Step.parse({ ...banner, target, advance: "target_click" })).toEqual(banner);
+  });
+
+  it("rejects step types outside tooltip, modal, beacon and banner", () => {
     expect(Step.safeParse({ type: "checklist", id: "c", body: "Do things" }).success).toBe(false);
   });
 

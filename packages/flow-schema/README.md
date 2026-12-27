@@ -18,15 +18,16 @@ import { Flow, type Fingerprint } from "@odux/flow-schema";
 // Check a flow before storing it:
 const flow = Flow.parse(JSON.parse(text));
 
-// A tooltip or a beacon points at an element by its fingerprint. A modal has none.
+// A tooltip or a beacon points at an element by its fingerprint. A modal or a banner has none.
 for (const step of flow.steps) {
-  if (step.type !== "modal") {
+  if (step.type === "tooltip" || step.type === "beacon") {
     const fingerprint: Fingerprint = step.target;
   }
 }
 ```
 
-- **`Flow`, `Step` and `Fingerprint`** are the schemas, and the types of the same names are what they parse to. A step is a tooltip, a modal or a beacon, and a tooltip or a beacon says how the guide moves on from it (`advance`): by its button, or by a click on its element.
+- **`Flow`, `Step` and `Fingerprint`** are the schemas, and the types of the same names are what they parse to. A step is a tooltip, a modal, a beacon or a banner, and a tooltip or a beacon says how the guide moves on from it (`advance`): by its button, or by a click on its element.
+- **A flow is a guide, or something that tells a user one thing.** A hotspot is a flow of one beacon step that plays alongside the others (`plays`), a banner a flow of one banner step, and an announcement pop-up a flow of one modal step.
 - **`@odux/flow-schema/values`** holds every enum value and literal a flow can contain, as plain constants. It imports nothing, so code that runs on an end user's page can check a value without loading Zod.
 - **Old clients never break on new flows.** A client ignores fields it doesn't know, so a new optional field is safe. Anything an old client can't safely ignore raises `schemaVersion`, and a client refuses a flow that needs a newer one than it knows. A flow is stored with the lowest version that has all it holds, which `versionNeededBy(flow)` gives, so that a client years old still gets every flow it can play.
 

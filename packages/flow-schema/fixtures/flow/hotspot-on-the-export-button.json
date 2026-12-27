@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 3,
+  "id": "flow_export_hotspot",
+  "name": "Hotspot: export to CSV",
+  "targeting": [
+    {
+      "type": "route",
+      "pattern": "/invoices"
+    }
+  ],
+  "plays": "alongside",
+  "steps": [
+    {
+      "type": "beacon",
+      "id": "export",
+      "title": "New: export to CSV",
+      "body": "Download every invoice on this list as a spreadsheet.",
+      "target": {
+        "signals": {
+          "stableIds": [
+            {
+              "attribute": "data-testid",
+              "value": "export-invoices"
+            }
+          ],
+          "role": "button",
+          "accessibleName": "Export",
+          "containerChain": [
+            {
+              "role": "toolbar",
+              "name": "Invoices"
+            },
+            {
+              "role": "main"
+            }
+          ],
+          "textNormalized": "export",
+          "routePattern": "/invoices"
+        },
+        "locale": "en-US"
+      }
+    }
+  ]
+}

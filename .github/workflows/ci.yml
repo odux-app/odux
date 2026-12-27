@@ -28,6 +28,15 @@
 # Turbo's cache folder is kept in the GitHub Actions cache, so a task whose
 # inputs haven't changed replays from it instead of running again. It is
 # saved from every run, a cancelled one included.
+#
+# A merge's run on master can't restore the cache of the pull request it came
+# from: GitHub keeps each PR's to itself. So a PR's run hands over the results
+# of the tasks it checked as an artifact, and master's run takes them before
+# it runs anything (ODUX-283). Turborepo replays a task only where its inputs
+# are the ones the PR's run checked, so a merge that brought in other changes
+# still runs what they reach, and one whose PR was up to date runs no test a
+# second time. Tests are nearly all of a run: 46 of 50 minutes on 27 Dec 2026.
+# A run with no test left to run installs no browser either.
 name: CI
 
 on:
@@ -85,6 +94,12 @@ jobs:
     # on every other run, which a plain `needs` would skip this for too.
     if: ${{ !cancelled() && (needs.weekly.result == 'skipped' || needs.weekly.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # To find the pull request a merge came from, and the results its run
+      # handed over.
+      pull-requests: read
+      actions: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -138,6 +153,55 @@ jobs:
           path: .turbo/cache
           key: turbo-${{ runner.os }}-${{ github.sha }}-${{ github.run_attempt }}
           restore-keys: turbo-${{ runner.os }}-
+      # A merge's run, or one started by hand: the results the pull request's
+      # run handed over (its last two steps), added to master's own. Nothing
+      # here fails the run. With no pull request, no finished run of it or no
+      # results kept, every task runs unless master's cache has it, as it did
+      # before there was a hand-over. A pull request from a fork hands nothing
+      # over: what its run wrote isn't ours to replay.
+      - name: Take the results of the pull request this commit came from
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          say() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          head="$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" \
+            --jq "[.[] | select(.head.repo.full_name == \"$GITHUB_REPOSITORY\")][0].head.sha // empty" || true)"
+          if [ -z "$head" ]; then
+            say "No pull request of this repository brought $SHA: no results to take."
+            exit 0
+          fi
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$head&event=pull_request&status=completed&per_page=1" \
+            --jq '.workflow_runs[0].id // empty' || true)"
+          if [ -z "$run" ]; then
+            say "The pull request's last commit, $head, has no finished run: no results to take."
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/taken" .turbo/cache
+          if ! gh run download "$run" --name turbo-results --dir "$RUNNER_TEMP/taken"; then
+            say "Run $run of the pull request handed no results over, or they are past the 7 days they are kept: none to take."
+            exit 0
+          fi
+          find "$RUNNER_TEMP/taken" -type f -exec cp -f {} .turbo/cache/ \;
+          say "Took the results of $(find "$RUNNER_TEMP/taken" -name '*-meta.json' | wc -l | tr -d ' ') tasks from run $run of the pull request."
+      # A PR's run: which results it hands over. They are the tasks its plan
+      # named and the ones those need first, whether they run here or replay,
+      # by the hash Turborepo keeps each under. Read before any task runs,
+      # since a task that writes a file into its package would change what the
+      # package hashes to.
+      - name: Note the tasks whose results this run hands over
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          TASKS: ${{ steps.plan.outputs.lint }} ${{ steps.plan.outputs.typecheck }} ${{ steps.plan.outputs.test }} ${{ steps.plan.outputs.build }}
+        run: |
+          : > "$RUNNER_TEMP/hashes"
+          if [ -n "${TASKS// /}" ]; then
+            pnpm exec turbo run $TASKS --dry=json | jq -r '.tasks[].hash' > "$RUNNER_TEMP/hashes"
+          fi
+          echo "$(wc -l < "$RUNNER_TEMP/hashes" | tr -d ' ') tasks."
       - run: pnpm format:check
       # Root config files and scripts, outside every workspace.
       - name: Typecheck the root's scripts
@@ -173,8 +237,24 @@ jobs:
       # Playwright's docs measure restoring the browsers as no faster than
       # downloading them, and the system libraries WebKit and Firefox need
       # come from apt either way.
-      - name: Install the browsers the tests need
+      #
+      # None where every test replays, as on master after a merge whose PR
+      # handed its results over: the install is about 45 seconds of a run that
+      # then has little else to do. Turborepo says without running anything
+      # which tests it has no result for. Where it can't say, they install.
+      - name: Count the tests that will run
+        id: tests
         if: steps.plan.outputs.browsers != ''
+        continue-on-error: true
+        env:
+          TASKS: ${{ steps.plan.outputs.test }}
+        run: |
+          count="$(pnpm exec turbo run $TASKS --dry=json \
+            | jq '[.tasks[] | select(.task == "test" and .command != "<NONEXISTENT>" and .cache.status != "HIT")] | length')"
+          echo "$count of the tests have no result to replay."
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+      - name: Install the browsers the tests need
+        if: steps.plan.outputs.browsers != '' && steps.tests.outputs.count != '0'
         env:
           BROWSERS: ${{ steps.plan.outputs.browsers }}
         run: pnpm --filter @odux/engine-web exec playwright install --with-deps --only-shell $BROWSERS
@@ -202,3 +282,29 @@ jobs:
         with:
           path: .turbo/cache
           key: turbo-${{ runner.os }}-${{ github.sha }}-${{ github.run_attempt }}
+      # The hand-over to the run on master that follows this PR's merge, which
+      # can't read the cache saved above. Only a task that passed has a
+      # result, so a failed run hands over what did pass and nothing for what
+      # failed. Kept 7 days: a PR merged later than that runs again on master.
+      # A lint, a typecheck or a test is a few hundred bytes, and the landing
+      # page's build, the largest, 2.5 MB. Neither step fails the run.
+      - name: Gather the results this run hands over
+        if: always() && github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/results"
+          [ -f "$RUNNER_TEMP/hashes" ] || exit 0
+          while read -r hash; do
+            cp -f .turbo/cache/"$hash"[-.]* "$RUNNER_TEMP/results/" 2> /dev/null || true
+          done < "$RUNNER_TEMP/hashes"
+          echo "Handing over the results of $(find "$RUNNER_TEMP/results" -name '*-meta.json' | wc -l | tr -d ' ') tasks." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Hand them over
+        if: always() && github.event_name == 'pull_request'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: turbo-results
+          path: ${{ runner.temp }}/results
+          retention-days: 7
+          if-no-files-found: ignore
+          overwrite: true

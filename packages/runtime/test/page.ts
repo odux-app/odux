@@ -8,8 +8,9 @@ export interface Page {
 
 /**
  * Opens a page of its own in an iframe, from its HTML or from an address on
- * the test server, and waits for it to load. Every page is the same size, so
- * two of them lay the same thing out the same way. Closed when the test ends.
+ * the test server, and waits for it to load and to be laid out. Every page
+ * is the same size, so two of them lay the same thing out the same way.
+ * Closed when the test ends.
  */
 export async function open(source: { html: string } | { url: string }): Promise<Page> {
   const frame = document.createElement("iframe");
@@ -31,7 +32,24 @@ export async function open(source: { html: string } | { url: string }): Promise<
   await loaded;
   const { contentWindow, contentDocument } = frame;
   if (!contentWindow || !contentDocument) throw new Error("The page's frame has no document.");
+  await laidOut(contentDocument);
   return { window: contentWindow as Window & typeof globalThis, document: contentDocument };
+}
+
+/**
+ * Waits until the page has something at a point. WebKit on Linux at times
+ * has nothing at any point of a page in a frame that has only just loaded,
+ * so a test that asks what is drawn at a point, before anything has
+ * measured the page, is told nothing is. Every other browser, and WebKit
+ * most times, has something at once, and this then waits for nothing.
+ *
+ * A page that shows nothing anywhere, as one whose CSS hides its whole
+ * document, is handed over after a second all the same.
+ */
+export async function laidOut(page: Document): Promise<void> {
+  for (let asked = 0; asked < 50 && page.elementFromPoint(1, 1) === null; asked += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
 }
 
 /** A page with this CSS and this markup in its body. */

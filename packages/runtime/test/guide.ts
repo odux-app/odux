@@ -13,7 +13,7 @@ import type {
 import { onTestFinished, vi } from "vitest";
 import { mountHost } from "../src/host.ts";
 import { play, type PlayOptions, type Player } from "../src/player.ts";
-import { html, open, type Page } from "./page.ts";
+import { html, laidOut, open, type Page } from "./page.ts";
 import { flush } from "./step.ts";
 
 /**
@@ -73,6 +73,8 @@ export async function reloadApp(page: Page): Promise<Page> {
   await loaded;
   const { contentWindow, contentDocument } = frame;
   if (!contentWindow || !contentDocument) throw new Error("The page's frame has no document.");
+  // A page loaded again is a new page, to be laid out again.
+  await laidOut(contentDocument);
   return drawApp({
     window: contentWindow as Window & typeof globalThis,
     document: contentDocument,

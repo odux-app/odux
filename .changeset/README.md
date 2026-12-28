@@ -56,7 +56,7 @@ A merge is what publishes (decided 26 Dec 2026). The public copy shows every mer
 
 Once CI has passed on the commit that carries the merge to the public repo, `odux-app/odux`, `.github/workflows/release.yml` runs there. It finds the versions npm doesn't have yet, runs `pnpm check:packages --keep`, and publishes the tarballs that checked, each package after the ones it depends on. Then it checks them as npm serves them with `pnpm check:packages --from-npm --wait`, which asks again while npm doesn't serve a version yet, and tags the commit with each version, as in `@odux/engine-web@0.1.1`. A commit that raises no version publishes nothing, and so does a second run on the same commit.
 
-Every run ends by tagging each version npm serves that has no tag, on the commit npm records it as built from. So a run that fails after it has published is put right by the next run, whatever that one releases.
+Every run ends by tagging each version npm serves that has no tag, on the commit npm records it as built from. So a run that fails after it has published is put right by the next run, whatever that one releases. The one tag a run can't make is on an earlier commit whose workflow files aren't `master`'s any more, which GitHub refuses a workflow. The run warns of it, on every run until the tag exists, with the command that makes it, and someone with push rights to the public repo runs that.
 
 npm trusts that workflow, and only that one, through the trusted publisher set on each package's settings page on npm. So no npm token is stored anywhere, and each version's page on npm shows where it was built. What a release publishes is public at once, and npm lets no published version be changed: a mistake is fixed by the next version.
 

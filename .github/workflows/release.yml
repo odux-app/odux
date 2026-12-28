@@ -39,10 +39,23 @@
 # (scripts/release-tags.ts), whether the run published, failed or had nothing
 # to release.
 #
+# What a run can't tag. GitHub refuses a workflow's token a tag on a commit
+# whose workflow files aren't the default branch's, whether the tag is pushed
+# or made through the API. That is an earlier run's commit once a workflow has
+# changed since, as the commits of 0.15.0 and 0.16.0 were on 28 Dec 2026. So
+# each tag is pushed by itself. One refused for that reason on an earlier
+# commit is a warning with the command that makes it, on every run until
+# someone with push rights has run it, and the run passes. One refused on this
+# run's own commit fails the run: a later merge changed a workflow while it
+# ran, and what it published has no tag. So does a push that fails for any
+# other reason.
+#
 # A dry run: where the repository variable RELEASE_DRY_RUN is "true", it runs
 # in any repo, and publishes and tags with `--dry-run`. That is how each case
 # is seen before a release can be tried for real: on a throwaway copy of this
-# pipeline, whose CI is a stub that passes or fails on demand.
+# pipeline, whose CI is a stub that passes or fails on demand. A dry push never
+# reaches GitHub's check, so a refused tag is seen only where the copy pushes
+# its tags for real.
 name: Release
 
 on:
@@ -210,14 +223,28 @@ jobs:
             echo "Every version npm serves that can be tagged has its tag."
             exit 0
           fi
-          refs=""
+          # One push a tag, so a tag GitHub refuses takes no other with it.
+          failed=0
           while read -r tag commit; do
             git tag "$tag" "$commit"
-            refs="$refs refs/tags/$tag"
-            echo "Tagged $commit as $tag$([ "$DRY_RUN" = true ] && echo ' (dry run)')." | tee -a "$GITHUB_STEP_SUMMARY"
+            if [ "$DRY_RUN" = true ]; then
+              git push --dry-run origin "refs/tags/$tag" < /dev/null
+              echo "Tagged $commit as $tag (dry run)." | tee -a "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            if git push origin "refs/tags/$tag" < /dev/null > "$RUNNER_TEMP/push" 2>&1; then
+              cat "$RUNNER_TEMP/push"
+              echo "Tagged $commit as $tag." | tee -a "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            cat "$RUNNER_TEMP/push"
+            by_hand="git push origin $commit:refs/tags/$tag"
+            if [ "$commit" != "$GITHUB_SHA" ] && grep -qF 'without `workflows` permission' "$RUNNER_TEMP/push"; then
+              echo "::warning title=A tag to make by hand::GitHub lets no workflow tag $commit as $tag, because that commit's workflow files aren't the default branch's. With push rights to this repo: $by_hand"
+              echo "$tag has no tag, and no workflow may make it. With push rights to this repo: \`$by_hand\`" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error title=A tag that wasn't made::Pushing $tag on $commit failed, so that version has no tag. With push rights to this repo: $by_hand"
+              failed=1
+            fi
           done < "$RUNNER_TEMP/tags"
-          if [ "$DRY_RUN" = true ]; then
-            git push --dry-run origin $refs
-          else
-            git push origin $refs
-          fi
+          exit "$failed"

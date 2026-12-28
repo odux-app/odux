@@ -89,6 +89,7 @@
       ],
       "inputs": [
         "scripts/check-packages.ts",
+        "scripts/until-served.ts",
         ".changeset/config.json",
         "LICENSE",
         "apps/*/package.json",

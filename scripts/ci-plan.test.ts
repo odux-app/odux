@@ -273,6 +273,13 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     expect: { runs: none, checkPackages: true, browsers: [] },
   },
   {
+    // The check imports it. A row of its own, since the row above would pass
+    // without it.
+    change: "the package check's wait for npm after a release",
+    files: ["scripts/until-served.ts"],
+    expect: { runs: none, checkPackages: true, browsers: [] },
+  },
+  {
     // The check holds each published package's LICENSE to this one, so a
     // change to its terms that leaves a package's copy behind fails before
     // it merges, and not at the next release.
@@ -295,6 +302,10 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
       "scripts/check-release.test.ts",
       "scripts/check-schema.ts",
       "scripts/check-schema.test.ts",
+      "scripts/until-served.test.ts",
+      // Read by the release, which runs only in the public copy.
+      "scripts/release-tags.ts",
+      "scripts/release-tags.test.ts",
       ".changeset/README.md",
       ".prettierignore",
       "tsconfig.json",

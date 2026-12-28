@@ -30,6 +30,15 @@
 # So `pnpm check:packages --keep` packs and checks the tarballs, and npm
 # publishes those same files, each package after the ones it depends on.
 #
+# Why every run tags, and not only one that published. A release can't be
+# taken back, so a run that fails after publishing leaves versions on npm
+# that the repo has no tag for, as the release of 0.15.0 did on 27 Dec 2026
+# (ODUX-282). A second run on that commit publishes nothing, so it used to
+# tag nothing. Now each run's last step tags every version npm serves that
+# has no tag, on the commit npm records it as built from
+# (scripts/release-tags.ts), whether the run published, failed or had nothing
+# to release.
+#
 # A dry run: where the repository variable RELEASE_DRY_RUN is "true", it runs
 # in any repo, and publishes and tags with `--dry-run`. That is how each case
 # is seen before a release can be tried for real: on a throwaway copy of this
@@ -71,6 +80,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+          # All of it: a tag for an earlier release goes on an earlier commit.
+          fetch-depth: 0
 
       - name: Find the versions npm doesn't have
         id: plan
@@ -162,48 +173,51 @@ jobs:
             else
               npm publish "$tarball" --access public
             fi
+            # For the tags: npm has it from here on, whatever happens next.
+            echo "$spec" >> "$RUNNER_TEMP/published"
             echo "Published $spec$([ "$DRY_RUN" = true ] && echo ' (dry run)')." >> "$GITHUB_STEP_SUMMARY"
           done
 
-      - name: Wait until npm serves each new tarball
-        if: steps.ci.outputs.passed == 'true' && env.DRY_RUN != 'true'
-        env:
-          MISSING: ${{ steps.plan.outputs.missing }}
-        run: |
-          # On 12 Dec 2026 engine-web's tarball answered 404 for three minutes
-          # after 0.1.0 was listed, and an install in between failed.
-          for spec in $MISSING; do
-            for attempt in $(seq 1 60); do
-              url="$(npm view "$spec" dist.tarball 2> /dev/null || true)"
-              if [ -n "$url" ] && curl -fsSIL --max-time 30 -o /dev/null "$url"; then
-                echo "npm serves $spec: $url"
-                continue 2
-              fi
-              sleep 15
-            done
-            echo "::error::npm doesn't serve $spec's tarball after 15 minutes. It is published: check it on npmjs.com, then run this workflow again, which publishes nothing and checks it."
-            exit 1
-          done
-
-      - name: Use the published packages from npm
+      - name: Use the published packages from npm, once it serves them
         if: steps.ci.outputs.passed == 'true' && env.DRY_RUN != 'true'
         # npm's tarballs, unpacked into an empty project outside the repo:
         # every entry point imports in Node with its source's exports, and
-        # type-checks. A failure here can't take the release back: the fix
-        # is the next version.
-        run: node scripts/check-packages.ts --from-npm
+        # type-checks. For some minutes after a release npm can still answer
+        # that it has no such version, so the check asks for up to 15 minutes
+        # (scripts/until-served.ts). A failure here can't take the release
+        # back: the fix is the next version.
+        run: node scripts/check-packages.ts --from-npm --wait
 
-      - name: Tag the commit with each version released
-        if: steps.ci.outputs.passed == 'true'
-        env:
-          MISSING: ${{ steps.plan.outputs.missing }}
+      # The tags' script needs Node and nothing installed. A run that
+      # published has it already, and one with nothing to release doesn't.
+      - uses: actions/setup-node@v7
+        if: ${{ !cancelled() && steps.plan.outcome == 'success' }}
+        with:
+          node-version-file: .nvmrc
+
+      - name: Tag each version npm serves that has no tag
+        if: ${{ !cancelled() && steps.plan.outcome == 'success' }}
         run: |
-          # As Changesets names them: @odux/engine-web@0.1.1.
-          for spec in $MISSING; do
-            git tag "$spec" "$GITHUB_SHA"
-          done
+          # As Changesets names them: @odux/engine-web@0.1.1. What this run
+          # published goes on this commit, and a version an earlier run
+          # published and didn't tag on the commit npm records for it.
+          published=""
+          if [ -f "$RUNNER_TEMP/published" ]; then
+            published="$(cat "$RUNNER_TEMP/published")"
+          fi
+          node scripts/release-tags.ts $published > "$RUNNER_TEMP/tags"
+          if [ ! -s "$RUNNER_TEMP/tags" ]; then
+            echo "Every version npm serves that can be tagged has its tag."
+            exit 0
+          fi
+          refs=""
+          while read -r tag commit; do
+            git tag "$tag" "$commit"
+            refs="$refs refs/tags/$tag"
+            echo "Tagged $commit as $tag$([ "$DRY_RUN" = true ] && echo ' (dry run)')." | tee -a "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/tags"
           if [ "$DRY_RUN" = true ]; then
-            git push --dry-run origin $(printf 'refs/tags/%s ' $MISSING)
+            git push --dry-run origin $refs
           else
-            git push origin $(printf 'refs/tags/%s ' $MISSING)
+            git push origin $refs
           fi

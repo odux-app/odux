@@ -29,6 +29,9 @@
 // - `--from-npm` checks npm's tarballs of the versions in the repo in place
 //   of packing them: after a release, that what npm serves is what was
 //   checked, installs from outside the repo and imports with every export.
+//   With `--wait` it asks for up to 15 minutes while npm doesn't serve a
+//   version yet, as it doesn't for the first minutes after a release
+//   (until-served.ts).
 import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
@@ -45,6 +48,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import ts from "typescript";
+import { sleep, untilServed } from "./until-served.ts";
 
 interface PublishedEntry {
   types: string;
@@ -84,8 +88,13 @@ const args = process.argv.slice(2);
 const keepIndex = args.indexOf("--keep");
 const keep = keepIndex === -1 ? undefined : args[keepIndex + 1];
 const fromNpm = args.includes("--from-npm");
-if ((keepIndex !== -1 && keep === undefined) || (keep !== undefined && fromNpm)) {
-  throw new Error("Usage: node scripts/check-packages.ts [--keep <folder> | --from-npm]");
+const wait = args.includes("--wait");
+if (
+  (keepIndex !== -1 && keep === undefined) ||
+  (keep !== undefined && fromNpm) ||
+  (wait && !fromNpm)
+) {
+  throw new Error("Usage: node scripts/check-packages.ts [--keep <folder> | --from-npm [--wait]]");
 }
 
 /** The read-only public copy of this repo, where a published package's code can be read. */
@@ -187,16 +196,22 @@ try {
     // npm, the tarball is the one npm serves for this version.
     const tarball = join(project, `${published.indexOf(name)}.tgz`);
     if (fromNpm) {
+      const spec = `${name}@${manifest.version}`;
+      // `npm pack` reads the document an install reads, then the tarball.
       const fetched = JSON.parse(
-        run(
-          "npm",
-          ["pack", `${name}@${manifest.version}`, "--json", "--pack-destination", project],
-          project,
+        untilServed(
+          () => run("npm", ["pack", spec, "--json", "--pack-destination", project], project),
+          {
+            tries: wait ? 60 : 1,
+            pause: () => {
+              console.log(`npm doesn't serve ${spec} yet: asking again in 15 seconds.`);
+              sleep(15_000);
+            },
+          },
         ),
       ) as { filename: string }[];
       const filename = fetched[0]?.filename;
-      if (filename === undefined)
-        throw new Error(`npm pack ${name}@${manifest.version} named no file.`);
+      if (filename === undefined) throw new Error(`npm pack ${spec} named no file.`);
       renameSync(join(project, filename), tarball);
     } else {
       run("pnpm", ["pack", "--out", tarball], dir);

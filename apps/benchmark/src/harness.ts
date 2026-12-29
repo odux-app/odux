@@ -1,3 +1,4 @@
+import { availableParallelism } from "node:os";
 import type { Tuning } from "@odux/engine-core";
 import { chromium, type Browser, type Page } from "playwright";
 import { bundlePageScripts, type PageScripts } from "./bundle.ts";
@@ -159,9 +160,9 @@ export async function runBenchmark({
   const scripts = await bundlePageScripts();
   const browser = await chromium.launch();
   try {
-    const rows: ResultRow[] = [];
-    const notApplicable: NotApplicable[] = [];
-    for (const fixture of fixtures) {
+    const looks = await sideBySide(fixtures, async (fixture) => {
+      const rows: ResultRow[] = [];
+      const notApplicable: NotApplicable[] = [];
       const captured = await onFreshPage(browser, scripts, fixture, (page) =>
         captureOn(page, fixture),
       );
@@ -204,7 +205,8 @@ export async function runBenchmark({
           rows.push(...changed);
         }
       }
-    }
+      return { rows, notApplicable };
+    });
     return {
       seed,
       without: parts,
@@ -216,12 +218,32 @@ export async function runBenchmark({
       cases: fixtures.filter(({ kind }) => kind === "case").map(({ name }) => name),
       virtualizedOnLoad: fixtures.filter((f) => f.virtualizedOnLoad).map(({ name }) => name),
       unstated: fixtures.filter((f) => f.unstated).map(({ name }) => name),
-      notApplicable,
-      rows,
+      notApplicable: looks.flatMap(({ notApplicable }) => notApplicable),
+      rows: looks.flatMap(({ rows }) => rows),
     };
   } finally {
     await browser.close();
   }
+}
+
+/**
+ * What `run` gives for each item, in the items' order, with one run for
+ * every two of the machine's cores at a time. Each fixture's looks load pages
+ * of their own, in browser contexts of their own, so no look can see another
+ * fixture's, and the results are the ones a run one by one gives.
+ */
+async function sideBySide<Item, Result>(
+  items: readonly Item[],
+  run: (item: Item) => Promise<Result>,
+): Promise<Result[]> {
+  const results = new Map<number, Result>();
+  const waiting = items.entries();
+  const worker = async () => {
+    for (const [at, item] of waiting) results.set(at, await run(item));
+  };
+  const workers = Math.max(1, Math.floor(availableParallelism() / 2));
+  await Promise.all(Array.from({ length: workers }, worker));
+  return [...results].sort(([a], [b]) => a - b).map(([, result]) => result);
 }
 
 /**

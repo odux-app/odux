@@ -15,9 +15,14 @@
 // runs instead:
 // - on master after a merge, and in a run started by hand, as the backstop
 //   for anything the map misses;
-// - once a week on master, with nothing from the cache (ci.yml says why);
+// - once a week on master, with nothing from the cache (ci.yml says why),
+//   but for the benchmark's test in our private repo, which the public
+//   copy's own weekly run has;
 // - when the PR can't be compared, or Turborepo can't answer;
 // - when the PR changes a file in `everythingWhen` below.
+//
+// The benchmark's test is planned like every other, and CI replays the result
+// of whoever ran it on their machine (scripts/bench-result.ts).
 //
 // Run it locally to see what CI would run for your branch:
 //   node scripts/ci-plan.ts            # against origin/master
@@ -80,6 +85,8 @@ export const browsersFor: Readonly<Record<string, readonly Browser[]>> = {
 export interface Plan {
   /** Why every check runs, or null when only the affected ones do. */
   everything: string | null;
+  /** The workspaces whose tests are left out where every check runs. */
+  untested: string[];
   /**
    * Each check's tasks, as "package#task", when only the affected ones run.
    * Empty when every check runs, and for a check nothing affected.
@@ -117,10 +124,11 @@ function git(cwd: string, ...args: string[]): string {
   }).trim();
 }
 
-/** Every check, for a reason, in every browser. */
-function everything(why: string): Plan {
+/** Every check, for a reason, in every browser, but for the tests of the workspaces named. */
+export function everything(why: string, untested: string[] = []): Plan {
   return {
     everything: why,
+    untested,
     tasks: { lint: [], typecheck: [], test: [], build: [] },
     size: true,
     checkPackages: true,
@@ -255,6 +263,7 @@ export function plan({ cwd, base, head }: { cwd: string; base: string; head: str
     .map((task) => task.package.name);
   return {
     everything: null,
+    untested: [],
     tasks: {
       lint: ids("lint"),
       typecheck: ids("typecheck"),
@@ -271,7 +280,8 @@ export function plan({ cwd, base, head }: { cwd: string; base: string; head: str
 /** The plan as Markdown, for the run's summary and for a local run. */
 export function summary(result: Plan, base: string): string {
   if (result.everything !== null) {
-    return `### Every check runs\n\nBecause ${result.everything}.\n`;
+    const but = result.untested.map((name) => `, but for ${name}'s tests`).join("");
+    return `### Every check runs${but}\n\nBecause ${result.everything}.\n`;
   }
   const lines = [`### Checks affected by this change, compared with ${base}`, ""];
   const rows: [string, string][] = [];
@@ -310,7 +320,7 @@ export function outputs(result: Plan): Record<string, string> {
   return {
     lint: run("lint"),
     typecheck: run("typecheck"),
-    test: run("test"),
+    test: [run("test"), ...result.untested.map((name) => `--filter=!${name}`)].join(" "),
     build: run("build"),
     size: result.size ? "true" : "",
     "check-packages": result.checkPackages ? "true" : "",
@@ -328,8 +338,11 @@ function main() {
     const { EVENT, BASE_SHA } = process.env;
     base = BASE_SHA ?? "";
     if (EVENT === "schedule") {
+      // The public copy's weekly run has the same files of the benchmark, on
+      // a runner that costs nothing (scripts/bench-result.ts).
       result = everything(
         "this is the weekly run, with nothing from the cache: it catches a check that reads a file the map doesn't declare",
+        process.env.PRIVATE === "true" ? ["@odux/benchmark"] : [],
       );
     } else if (EVENT !== "pull_request") {
       result = everything(

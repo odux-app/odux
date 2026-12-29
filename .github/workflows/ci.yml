@@ -16,10 +16,9 @@
 # (agreed on 11 Dec 2026). A check that reads a file the map doesn't
 # declare would be skipped on the PR that changes the file, and master would
 # then replay its old result from the cache, so neither run catches it. The
-# weekly run catches it within a week, at about 24 minutes a week. It skips
-# itself when master hasn't changed since the last weekly run that passed. A
-# failure shows as a red run and GitHub emails whoever last changed the
-# schedule below.
+# weekly run catches it within a week. It skips itself when master hasn't
+# changed since the last weekly run that passed. A failure shows as a red run
+# and GitHub emails whoever last changed the schedule below.
 #
 # The deploys start once this has passed on master
 # (.github/workflows/deploy-web.yml, deploy-benchmark.yml and deploy-api.yml),
@@ -37,6 +36,14 @@
 # still runs what they reach, and one whose PR was up to date runs no test a
 # second time. Tests are nearly all of a run: 46 of 50 minutes on 27 Dec 2026.
 # A run with no test left to run installs no browser either.
+#
+# In our private repo, where a runner's minutes are paid for, the benchmark
+# doesn't run here: whoever changes what it reads runs it on their machine,
+# and this replays the result (ODUX-287). scripts/bench-result.ts says how, and
+# why nothing is taken on trust. The public copy runs it on Linux after each
+# merge and once a week. Every other test runs here, in every browser it
+# needs: they are what failed on a runner in December 2026, mostly in WebKit
+# and Firefox, and the benchmark never did.
 name: CI
 
 on:
@@ -67,11 +74,13 @@ jobs:
   weekly:
     name: Has master changed since the last weekly run?
     if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
+    # One core, at a third of the price: enough to ask one question.
+    runs-on: ubuntu-slim
     permissions:
       actions: read
     outputs:
       changed: ${{ steps.last.outputs.changed }}
+      private: ${{ steps.last.outputs.private }}
     steps:
       - id: last
         env:
@@ -86,6 +95,8 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+          # A schedule's event doesn't say which kind of repo it runs in.
+          echo "private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" >> "$GITHUB_OUTPUT"
 
   check:
     name: Format, lint, typecheck, size, test, build
@@ -100,6 +111,10 @@ jobs:
       # handed over.
       pull-requests: read
       actions: read
+    env:
+      # "true" where a runner's minutes are paid for, so the benchmark's
+      # result comes from the machine that ran it.
+      PRIVATE: ${{ needs.weekly.outputs.private || github.event.repository.private }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -143,16 +158,30 @@ jobs:
           BASE: origin/${{ github.base_ref }}
         run: node scripts/check-schema.ts "$BASE"
       # Cache entries can't be updated, so each run saves a new one, keyed by
-      # commit and attempt, and restores the newest earlier one: from this PR
-      # first, then from master. The weekly run restores nothing, so every task
-      # runs.
-      - uses: actions/cache/restore@v6
+      # commit and attempt, and restores the newest earlier ones into one
+      # folder: master's, from the commit this PR merges into where its run
+      # saved one, and then this PR's or this branch's own. Both, since GitHub
+      # looks among a PR's own first and stops at the first it finds: a PR that
+      # took master in ran again every test master had changed (ODUX-287).
+      # The weekly run restores nothing, so every task runs.
+      - name: Restore the results of master's runs
+        uses: actions/cache/restore@v6
         id: cache
         if: github.event_name != 'schedule'
         with:
           path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ github.sha }}-${{ github.run_attempt }}
-          restore-keys: turbo-${{ runner.os }}-
+          key: turbo-${{ runner.os }}-master-${{ github.event.pull_request.base.sha || github.sha }}-${{ github.run_attempt }}
+          restore-keys: |
+            turbo-${{ runner.os }}-master-${{ github.event.pull_request.base.sha || github.sha }}-
+            turbo-${{ runner.os }}-master-
+      - name: Restore the results of this branch's own runs
+        uses: actions/cache/restore@v6
+        id: own-cache
+        if: github.event_name != 'schedule' && github.ref != 'refs/heads/master'
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-own-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: turbo-${{ runner.os }}-own-
       # A merge's run, or one started by hand: the results the pull request's
       # run handed over (its last two steps), added to master's own. Nothing
       # here fails the run. With no pull request, no finished run of it or no
@@ -186,6 +215,20 @@ jobs:
           fi
           find "$RUNNER_TEMP/taken" -type f -exec cp -f {} .turbo/cache/ \;
           say "Took the results of $(find "$RUNNER_TEMP/taken" -name '*-meta.json' | wc -l | tr -d ' ') tasks from run $run of the pull request."
+      # The benchmark's result, from the machine it was run on, unless a run
+      # before this one had these files. A PR without one stops here, before
+      # the long steps, and says what to run: a runner would take 20 minutes
+      # over what takes 2 on a Mac. After a merge and in a run by hand the
+      # benchmark runs here instead, so master is never left unchecked. A
+      # merge needs that only where another PR that changed what it reads was
+      # merged after this one's last run.
+      - name: Take the benchmark's result from where it was run
+        if: >-
+          env.PRIVATE == 'true' && github.event_name != 'schedule' &&
+          (steps.plan.outputs.test == 'test' || contains(steps.plan.outputs.test, '@odux/benchmark#test'))
+        env:
+          EVENT: ${{ github.event_name }}
+        run: node scripts/bench-result.ts take
       # A PR's run: which results it hands over. They are the tasks its plan
       # named and the ones those need first, whether they run here or replay,
       # by the hash Turborepo keeps each under. Read before any task runs,
@@ -274,7 +317,7 @@ jobs:
       # so it always has one. The results page is deployed from it once this
       # run has passed (deploy-benchmark.yml), so the deploy runs no
       # benchmark of its own. Kept 7 days. Not keeping it fails nothing: the
-      # deploy then runs the benchmark itself.
+      # deploy then says to run this again.
       - name: Keep the benchmark's report for the results page
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
@@ -293,11 +336,13 @@ jobs:
       # so the tasks that finished replay in the next run instead of running
       # again. Turborepo writes each task's entry whole or not at all.
       - name: Save Turborepo's cache
-        if: always() && steps.cache.outcome != 'failure' && hashFiles('.turbo/cache/**') != ''
+        if: >-
+          always() && steps.cache.outcome != 'failure' && steps.own-cache.outcome != 'failure' &&
+          hashFiles('.turbo/cache/**') != ''
         uses: actions/cache/save@v6
         with:
           path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          key: turbo-${{ runner.os }}-${{ github.ref == 'refs/heads/master' && 'master' || 'own' }}-${{ github.sha }}-${{ github.run_attempt }}
       # The hand-over to the run on master that follows this PR's merge, which
       # can't read the cache saved above. Only a task that passed has a
       # result, so a failed run hands over what did pass and nothing for what

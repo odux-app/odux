@@ -509,8 +509,11 @@ describe("checkParity", () => {
 // Two more fixtures the engine was never tuned on (ODUX-215) add 3,598
 // looks: on 12 Dec 2026 the Mac took 329 seconds on master and 383 with
 // them, about 1,350 on CI's runner at that rate, which leaves a quarter of
-// its thirty minutes. The next fixtures need a longer limit, or a run
-// split in two.
+// its thirty minutes. The next fixtures need a longer limit there. On 29
+// Dec 2026 the fixtures began to run side by side, one for every two cores:
+// the Mac went from 387 seconds to 104, with the same report, and a runner
+// with two cores still takes them one by one. In our private repo CI replays
+// the run of whoever changed a file this reads (scripts/bench-result.ts).
 // The same run checks the steps the engine misses that no baseline finds
 // either (miss.ts), the steps flagged on unchanged pages (flagged.ts), the
 // steps shown on another page of their app (wrong-page.ts) and the steps
@@ -529,10 +532,9 @@ describe("checkParity", () => {
 // Last, it keeps the report (ciReport), which is the one `pnpm bench` writes
 // for the same files: every fixture, every mutation, seed 1. The results
 // page is deployed from it (.github/workflows/deploy-benchmark.yml), so the
-// benchmark isn't run a second time for the page, about 15 minutes of CI's
-// runner for each merge that changes a number. Turborepo keeps the file with
-// this test's result (turbo.json), so a run that replays the test has it
-// too.
+// benchmark isn't run a second time for the page. Turborepo keeps the file
+// with this test's result (turbo.json), so a run that replays the test has
+// it too.
 it(
   "breaks parity, misses steps, flags steps on unchanged pages, shows steps on another page and shows steps whose element is gone only where src/known-breaks.ts says",
   { timeout: 1_800_000 },

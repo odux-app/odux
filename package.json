@@ -13,6 +13,7 @@
     "test": "vitest run --dir scripts && turbo run test",
     "typecheck": "turbo run typecheck && tsc",
     "bench": "turbo run bench",
+    "bench:check": "node scripts/bench-result.ts",
     "bench:explain": "pnpm --filter @odux/benchmark explain",
     "size": "size-limit",
     "check:packages": "node scripts/check-packages.ts",

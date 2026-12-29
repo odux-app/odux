@@ -28,6 +28,8 @@ import sizeLimit from "../.size-limit.ts";
 import {
   browsersFor,
   ciTasks,
+  everything,
+  outputs,
   plan,
   turbo,
   turboChecks,
@@ -316,7 +318,10 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
       ".vscode/settings.json",
       // Read only by what always runs: the release check, the schema check
       // and the scripts' tests, Prettier, the root's tsc and the PR message
-      // check.
+      // check. And by the step that takes the benchmark's result, which
+      // changes where the test ran and never what it says.
+      "scripts/bench-result.ts",
+      "scripts/bench-result.test.ts",
       "scripts/check-release.ts",
       "scripts/check-release.test.ts",
       "scripts/check-schema.ts",
@@ -472,6 +477,27 @@ describe("CI runs what a change could break, and only that", () => {
   test("a PR whose base isn't in its history runs everything", () => {
     const result = plan({ cwd: worktree, base: "0".repeat(40), head: "HEAD" });
     expect(result.everything).not.toBeNull();
+  });
+
+  test("our private repo's weekly run leaves out the benchmark's test, and nothing else", () => {
+    const tasksOf = (check: TurboCheck, args: string) => {
+      const dry = execFileSync(process.execPath, [turbo, "run", ...args.split(" "), "--dry=json"], {
+        cwd: worktree,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      const { tasks } = JSON.parse(dry) as { tasks: { taskId: string; command: string }[] };
+      return tasks
+        .filter((task) => task.command !== "<NONEXISTENT>" && task.taskId.endsWith(`#${check}`))
+        .map((task) => task.taskId)
+        .sort();
+    };
+    const all = outputs(everything("a run with every check"));
+    const weekly = outputs(everything("the weekly run", ["@odux/benchmark"]));
+    expect(tasksOf("test", weekly.test ?? "")).toEqual(
+      tasksOf("test", all.test ?? "").filter((id) => id !== "@odux/benchmark#test"),
+    );
+    expect({ ...weekly, test: all.test }).toEqual(all);
   });
 });
 

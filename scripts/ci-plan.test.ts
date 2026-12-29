@@ -208,12 +208,15 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     // The runtime finds each step's element with engine-web, and its tests
     // show a tooltip beside what the engine found. The demo app captures its
     // flow with engine-web, and its tests hold the flow file to what capture
-    // makes today.
-    expect: { runs: checksOf("engine-web", "runtime", "benchmark", "demo"), ...engine },
+    // makes today. The API serves the snippet's build, which holds
+    // engine-web, and its tests hold what it serves to the source's build.
+    expect: { runs: checksOf("engine-web", "runtime", "benchmark", "demo", "api"), ...engine },
   },
   {
-    // The demo app loads the runtime as its snippet, and nothing else
-    // depends on the runtime. Its two files have a budget, so `pnpm size`
+    // The demo app loads the runtime as its snippet, and the API serves the
+    // runtime's build: its tests hold the files it serves to what the source
+    // builds, and open a customer's page on them. Its two files have a
+    // budget, so `pnpm size`
     // reads it, and builds them with the runtime's own build
     // (snippet/build.ts), as the demo's server does. It isn't published, so
     // `pnpm check:packages` doesn't. Its tests serve pages from test/, in
@@ -224,7 +227,7 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
       "packages/runtime/snippet/build.ts",
       "packages/runtime/test/pages.ts",
     ],
-    expect: { runs: checksOf("runtime", "demo"), size: true, browsers: allBrowsers },
+    expect: { runs: checksOf("runtime", "demo", "api"), size: true, browsers: allBrowsers },
   },
   {
     // The benchmark's hashed-classes test reads these from engine-core's
@@ -257,22 +260,26 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     expect: { runs: checksOf("demo"), browsers: present("demo") ? allBrowsers : [] },
   },
   {
-    // Nothing depends on the API. Its tests call it with a Request, in Node.
+    // Nothing depends on the API. Most of its tests call it with a Request,
+    // in Node, and one opens a customer's page on the snippet its Worker
+    // serves, in all three browsers.
     change: "the API: its delivery rule",
     files: ["apps/api/src/deliver.ts"],
-    expect: { runs: checksOf("api"), browsers: [] },
+    expect: { runs: checksOf("api"), browsers: allBrowsers },
   },
   {
-    // Its test in Cloudflare's runtime starts the Worker from this config,
-    // with the Wrangler the script names. Workerd is no browser of
-    // Playwright's: the test fetches it itself.
-    change: "the API's Worker: its Cloudflare config, and how Wrangler is run",
+    // Its tests in Cloudflare's runtime start the Worker from this config,
+    // with the Wrangler the script names, and serve the snippet's files
+    // from its folder, with the headers that folder gives.
+    change: "the API's Worker: its Cloudflare config, how Wrangler is run, and the snippet's files",
     files: [
       "apps/api/wrangler.jsonc",
       "apps/api/scripts/wrangler.ts",
       "apps/api/scripts/deploy.ts",
+      "apps/api/snippet/_headers",
+      "apps/api/snippet/loader.js",
     ],
-    expect: { runs: checksOf("api"), browsers: [] },
+    expect: { runs: checksOf("api"), browsers: allBrowsers },
   },
   {
     change: "the bundle budgets",

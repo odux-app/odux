@@ -347,12 +347,18 @@ importers:
       '@odux/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@odux/runtime':
+        specifier: workspace:*
+        version: link:../../packages/runtime
       '@types/node':
         specifier: 'catalog:'
         version: 24.9.2
       eslint:
         specifier: 'catalog:'
         version: 10.13.0(jiti@2.7.0)
+      playwright:
+        specifier: 'catalog:'
+        version: 1.64.1
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

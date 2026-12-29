@@ -58,8 +58,10 @@ export const everythingWhen: readonly { file: RegExp; why: string }[] = [
  * without the browsers they need.
  */
 export const browsersFor: Readonly<Record<string, readonly Browser[]>> = {
-  // The API's tests call it with a Request, in Node.
-  "@odux/api": [],
+  // Most of the API's tests call it with a Request, in Node. One opens a
+  // customer's page on the snippet its Worker serves, in all three
+  // (apps/api/src/page.test.ts).
+  "@odux/api": ["chromium", "webkit", "firefox"],
   "@odux/flow-schema": [],
   "@odux/engine-core": [],
   // Vitest's browser mode, in all three (packages/engine-web/vitest.config.ts).

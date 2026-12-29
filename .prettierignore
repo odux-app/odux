@@ -10,6 +10,8 @@ apps/benchmark/fixtures/*/vendor/
 # line breaks in their text show on screen, and Prettier's reflow would move
 # them.
 apps/benchmark/fixtures/shadcn-inbox/index.html
+# The snippet's built files, which a browser holds to their hash.
+apps/api/snippet/
 # A product's own install snippet, copied from its repo byte for byte.
 apps/benchmark/products/*/loader.js
 # Selenium IDE's recorder, copied from its release byte for byte.

@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 import { beforeAll, describe, expect, it } from "vitest";
 import { bundlePageScripts } from "./bundle.ts";
 import { listFixtures, type Fixture } from "./fixtures.ts";
-import { onFreshPage, runBenchmark, type Mutation, type StepMutation } from "./harness.ts";
+import { load, onFreshPage, runBenchmark, type Mutation, type StepMutation } from "./harness.ts";
 import { identity } from "./mutations/identity.ts";
 import { relabel } from "./mutations/relabel.ts";
 import { remove } from "./mutations/remove.ts";
@@ -395,6 +395,36 @@ it("hands over the page once its entrance animations have finished", async () =>
       }),
     );
     expect(menu).toEqual({ opacity: "1", transform: "none", animations: 0 });
+  } finally {
+    await browser.close();
+  }
+});
+
+// Element Plus's side menu starts at the page's top left corner, where
+// Chromium on Linux puts a pointer by itself, and an entry changes colour
+// under one. It is put there by hand as the page loads, so that this fails
+// without the fix on a Mac too, where Chromium puts none.
+it("hands over the page with no pointer on it", async () => {
+  const fixture = (await listFixtures()).find(({ name }) => name === "element-plus-deliveries");
+  if (!fixture) throw new Error("No element-plus-deliveries fixture");
+  const [scripts, browser] = await Promise.all([bundlePageScripts(), chromium.launch()]);
+  try {
+    const hovered = await onFreshPage(browser, scripts, fixture, async (page) => {
+      const pointed: Promise<void>[] = [];
+      page.on("domcontentloaded", () => pointed.push(page.mouse.move(0, 0)));
+      await load(page, fixture.url);
+      await Promise.all(pointed);
+      // What is under a pointer is worked out as the page is drawn, so this
+      // draws it twice, with something changed.
+      return page.evaluate(async () => {
+        for (let frame = 0; frame < 2; frame++) {
+          document.body.append(document.createElement("div"));
+          await new Promise(requestAnimationFrame);
+        }
+        return document.querySelectorAll(":hover").length;
+      });
+    });
+    expect(hovered).toBe(0);
   } finally {
     await browser.close();
   }

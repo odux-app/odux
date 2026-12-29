@@ -359,14 +359,30 @@ function withoutHash(url: string): string {
 }
 
 /**
+ * Takes the pointer off the page, so nothing on it is hovered. Chromium on
+ * Linux puts one at the page's top left corner by itself, sometimes only half
+ * a second after the page has loaded, and on a Mac it puts none. On
+ * element-plus-deliveries that corner is a menu entry that changes colour
+ * under a pointer. Where the pointer came while a mutation compared the page
+ * before and after a wrapper (sameLooks in page/looks.ts), the wrapper seemed
+ * to have changed how the page looks and was taken out, so the fixture had
+ * fewer looks, and not the same ones from one run to the next (ODUX-285).
+ */
+async function pointAway(page: Page): Promise<void> {
+  await page.mouse.move(-1, -1);
+}
+
+/**
  * Loads the URL in the page, as a new document with the scripts injected,
- * and waits until it has settled. Every page is handed over this way: the
- * fixture to each mutation, and any other URL a mutation opens.
+ * and waits until it has settled, with no pointer on it. Every page is handed
+ * over this way: the fixture to each mutation, and any other URL a mutation
+ * opens.
  */
 export async function load(page: Page, url: string): Promise<void> {
   // A URL that differs from the page's own only in its hash wouldn't load:
   // the browser keeps the document and only tells it the hash changed.
   if (withoutHash(page.url()) === withoutHash(url)) await page.goto("about:blank");
   await page.goto(url, { waitUntil: "load" });
+  await pointAway(page);
   await settled(page);
 }

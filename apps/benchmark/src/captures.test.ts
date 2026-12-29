@@ -17,12 +17,11 @@ import { listFixtures } from "./fixtures.ts";
 const fixtures = await listFixtures();
 let run: CaptureRun;
 
-// Loads each page once: 19 pages in about 5 seconds on an M-series Mac,
-// most of it scrolling the virtualized inbox to each of its emails. A CI
-// runner is slower, and a hook gets only 10 seconds by default.
+// Loads every page once. That takes a CI runner 30 to 54 seconds, and about a
+// quarter more beside the whole benchmark, which runs its pages side by side.
 beforeAll(async () => {
   run = await captureEveryPage(fixtures);
-}, 60_000);
+}, 120_000);
 
 it.each(fixtures)("captures $name as its stored captures say", async ({ name }) => {
   const { version, pages } = run;

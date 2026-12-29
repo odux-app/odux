@@ -22,8 +22,8 @@
 # schedule below.
 #
 # The deploys start once this has passed on master
-# (.github/workflows/deploy-web.yml and deploy-benchmark.yml), so nothing
-# broken goes live.
+# (.github/workflows/deploy-web.yml, deploy-benchmark.yml and deploy-api.yml),
+# so nothing broken goes live.
 #
 # Turbo's cache folder is kept in the GitHub Actions cache, so a task whose
 # inputs haven't changed replays from it instead of running again. It is

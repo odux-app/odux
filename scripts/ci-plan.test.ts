@@ -263,6 +263,18 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     expect: { runs: checksOf("api"), browsers: [] },
   },
   {
+    // Its test in Cloudflare's runtime starts the Worker from this config,
+    // with the Wrangler the script names. Workerd is no browser of
+    // Playwright's: the test fetches it itself.
+    change: "the API's Worker: its Cloudflare config, and how Wrangler is run",
+    files: [
+      "apps/api/wrangler.jsonc",
+      "apps/api/scripts/wrangler.ts",
+      "apps/api/scripts/deploy.ts",
+    ],
+    expect: { runs: checksOf("api"), browsers: [] },
+  },
+  {
     change: "the bundle budgets",
     files: [".size-limit.ts"],
     expect: { runs: none, size: true, browsers: [] },
@@ -325,6 +337,7 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     "apps/benchmark/turbo.json",
     ".github/workflows/ci.yml",
     ".github/workflows/deploy-web.yml",
+    ".github/workflows/deploy-api.yml",
     ".github/actions/setup/action.yml",
     "scripts/ci-plan.ts",
   ].map((file) => ({ change: file, files: [file], expect: "everything" as const })),

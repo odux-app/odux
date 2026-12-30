@@ -31,7 +31,7 @@ function inBrowser(
       name: browser,
       include: ["src/**/*.test.ts"],
       exclude: [boundary],
-      setupFiles,
+      ...(setupFiles && { setupFiles }),
       sequence: { groupOrder: order },
       browser: {
         enabled: true,

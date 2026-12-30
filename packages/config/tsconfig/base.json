@@ -5,6 +5,13 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
+    // An optional key is left out or holds its type. One that may also hold
+    // undefined says so, as `key?: string | undefined`: a flow is JSON, which
+    // has no undefined, and "key" in it reads the two differently.
+    "exactOptionalPropertyTypes": true,
+    // An import for its side effects alone, as of a stylesheet, has to name a
+    // file that exists.
+    "noUncheckedSideEffectImports": true,
 
     "target": "es2023",
     // No DOM. engine-core must not see DOM types; workspaces that render add
@@ -13,6 +20,7 @@
     // Strictest resolution: code that resolves under nodenext also works in
     // bundlers, and published packages have to work in plain Node.
     "module": "nodenext",
+    "moduleDetection": "force",
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "skipLibCheck": true

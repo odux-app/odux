@@ -7,10 +7,16 @@
 // but we don't run the tests we don't need to". So no change may skip a check
 // that could fail because of it, and saving minutes never justifies a gap.
 //
-// Turborepo decides, from the map in turbo.json: it compares the PR with what
-// it merges into and reports each task whose inputs changed, or whose
-// dependencies' did (`turbo query affected`). CI then runs exactly those, plus
-// what always runs because it is cheap: Prettier, the root's type-check, the
+// Turborepo decides, from the map in turbo.json, in the two ways its guide to
+// CI gives (https://turborepo.dev/docs/crafting-your-repository/constructing-ci):
+// - Its cache decides what runs. A task whose hash of all it reads hasn't
+//   changed replays its last result, which CI keeps from master's runs.
+// - `turbo query` says what a PR can't reach, so its steps are skipped whole.
+//   It names every task of a workspace the PR changes a file of, and of those
+//   that depend on it, so a README's change names that workspace's tests. They
+//   replay.
+// So a PR runs exactly what it could break, plus what always runs because it is
+// cheap: Prettier, the root's type-check, the
 // release check, the PR message check and the scripts' own tests. Every check
 // runs instead:
 // - on master after a merge, and in a run started by hand, as the backstop
@@ -92,16 +98,17 @@ export interface Plan {
    * Empty when every check runs, and for a check nothing affected.
    */
   tasks: Record<TurboCheck, string[]>;
-  /** Whether `pnpm size` runs (.size-limit.ts). */
+  /** Whether the size check runs (.size-limit.ts). */
   size: boolean;
-  /** Whether `pnpm check:packages` runs (scripts/check-packages.ts). */
+  /** Whether the package check runs (scripts/check-packages.ts). */
   checkPackages: boolean;
+  /** The browsers the tests need, where every one of them runs. */
   browsers: Browser[];
   /** Why each task runs, for the run's summary: "package#task" to a reason. */
   why: Map<string, string>;
 }
 
-/** The checks CI runs on its own, outside the Turborepo steps. */
+/** The checks that belong to the repo's root and to no workspace. */
 const rootTasks = { size: "//#size", checkPackages: "//#check:packages" } as const;
 
 /**
@@ -138,7 +145,7 @@ export function everything(why: string, untested: string[] = []): Plan {
 }
 
 /** The browsers that the tests of these workspaces need, in a fixed order. */
-function browsersOf(workspaces: readonly string[]): Browser[] {
+export function browsersOf(workspaces: readonly string[]): Browser[] {
   const needed = new Set(workspaces.flatMap((name) => browsersFor[name] ?? allBrowsers));
   return allBrowsers.filter((browser) => needed.has(browser));
 }
@@ -194,6 +201,27 @@ function affectedTasks(cwd: string, base: string, head: string): AffectedTask[] 
     return `Turborepo failed: ${result.errors?.map((error) => error.message).join("; ") ?? "no answer"}`;
   }
   return result.data.affectedTasks.items;
+}
+
+/**
+ * The browsers of the tests that will run rather than replay, from what
+ * Turborepo has in its cache. `tasks` is what CI gives `turbo run`.
+ */
+export function browsersToInstall(cwd: string, tasks: readonly string[]): Browser[] {
+  const output = execFileSync(process.execPath, [turbo, "run", ...tasks, "--dry=json"], {
+    cwd,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const dry = JSON.parse(output) as {
+    tasks: { task: string; package: string; command: string; cache: { status: string } }[];
+  };
+  return browsersOf(
+    dry.tasks
+      .filter(({ task, command }) => task === "test" && command !== "<NONEXISTENT>")
+      .filter(({ cache }) => cache.status !== "HIT")
+      .map((task) => task.package),
+  );
 }
 
 /** A reason in words, for the summary. */
@@ -288,20 +316,20 @@ export function summary(result: Plan, base: string): string {
   for (const check of turboChecks) {
     for (const id of result.tasks[check]) rows.push([id, result.why.get(id) ?? ""]);
   }
-  if (result.size) rows.push(["pnpm size", result.why.get(rootTasks.size) ?? ""]);
+  if (result.size) rows.push(["size", result.why.get(rootTasks.size) ?? ""]);
   if (result.checkPackages) {
-    rows.push(["pnpm check:packages", result.why.get(rootTasks.checkPackages) ?? ""]);
+    rows.push(["check:packages", result.why.get(rootTasks.checkPackages) ?? ""]);
   }
   const always = "Prettier, the root's type-check, the PR's own checks and the map's test";
   if (rows.length === 0) {
     lines.push(`None: only ${always} run, as they always do.`);
   } else {
     lines.push(
-      "| Runs | Because |",
+      "One whose own files didn't change replays its last result.",
+      "",
+      "| Runs or replays | Because |",
       "| -- | -- |",
       ...rows.map(([id, why]) => `| ${id} | ${why} |`),
-      "",
-      `Browsers: ${result.browsers.join(", ") || "none"}.`,
       "",
       `${always} always run.`,
     );
@@ -310,9 +338,8 @@ export function summary(result: Plan, base: string): string {
 }
 
 /**
- * What the later steps of ci.yml read: for each Turborepo check, the
- * arguments to `turbo run` (empty to skip the step), and whether each other
- * step runs.
+ * What the later steps of ci.yml read: for each check, the arguments to
+ * `turbo run`, empty to skip the step, and the browsers its tests need.
  */
 export function outputs(result: Plan): Record<string, string> {
   const run = (check: TurboCheck) =>
@@ -322,14 +349,20 @@ export function outputs(result: Plan): Record<string, string> {
     typecheck: run("typecheck"),
     test: [run("test"), ...result.untested.map((name) => `--filter=!${name}`)].join(" "),
     build: run("build"),
-    size: result.size ? "true" : "",
-    "check-packages": result.checkPackages ? "true" : "",
+    size: result.size ? rootTasks.size : "",
+    "check-packages": result.checkPackages ? rootTasks.checkPackages : "",
     browsers: result.browsers.join(" "),
   };
 }
 
 function main() {
   const root = join(import.meta.dirname, "..");
+  // `node scripts/ci-plan.ts browsers <turbo run's arguments>`, once CI has
+  // its cache back.
+  if (process.argv[2] === "browsers") {
+    console.log(browsersToInstall(root, process.argv.slice(3)).join(" "));
+    return;
+  }
   const { GITHUB_ACTIONS, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY } = process.env;
   let result: Plan;
   let base: string;

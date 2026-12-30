@@ -250,7 +250,7 @@ export function showBeacon(host: Host, step: BeaconStep, options: BeaconOptions 
         marker.focus({ preventScroll: true });
       }
     }
-    if (!moved || moved.left !== next.left || moved.top !== next.top) {
+    if (moved?.left !== next.left || moved.top !== next.top) {
       moved = next;
       marker.style.transform = `translate(${String(next.left)}px, ${String(next.top)}px)`;
     }

@@ -67,9 +67,7 @@ async function readList(page: Page): Promise<ListState> {
     // A virtualized row says its place in data-index; before, it's its place on the page.
     const rows = Array.from(list.children, (row, i) => ({
       place:
-        row instanceof HTMLElement && row.dataset["index"]
-          ? Number(row.dataset["index"]) + 1
-          : i + 1,
+        row instanceof HTMLElement && row.dataset.index ? Number(row.dataset.index) + 1 : i + 1,
       box: row.getBoundingClientRect(),
     }));
     const holder = window as unknown as { loadedList?: Element };
@@ -176,7 +174,7 @@ describe("virtualize-scrolled", () => {
       await page.evaluate(() => window.dapBench.scrollToRow("email-10"));
       return page.evaluate((selector) => {
         const element = document.querySelector<HTMLElement>(selector);
-        return element ? Number(element.dataset["index"]) + 1 : null;
+        return element ? Number(element.dataset.index) + 1 : null;
       }, css);
     });
     expect(found).toBe(11);

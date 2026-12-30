@@ -27,6 +27,7 @@ import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import sizeLimit from "../.size-limit.ts";
 import {
   browsersFor,
+  browsersOf,
   ciTasks,
   everything,
   outputs,
@@ -127,8 +128,9 @@ const engine = { size: true, checkPackages: true, browsers: allBrowsers };
 
 /**
  * The cases. Each is a change a real PR makes, in the files listed, and what
- * CI must run for it: every check, or the checks of the workspaces named,
- * with `pnpm size`, `pnpm check:packages` and the browsers as stated.
+ * CI runs for it and doesn't replay: every check, or the checks of the
+ * workspaces named, with the size check, the package check and the browsers as
+ * stated.
  */
 const cases: { change: string; files: string[]; expect: Affected | "everything" }[] = [
   {
@@ -270,9 +272,9 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     expect: { runs: checksOf("api"), browsers: allBrowsers },
   },
   {
-    // Its tests in Cloudflare's runtime start the Worker from this config,
-    // with the Wrangler the script names, and serve the snippet's files
-    // from its folder, with the headers that folder gives.
+    // Its tests in Cloudflare's runtime start the Worker from this config and
+    // serve the snippet's files from its folder, with the headers that folder
+    // gives.
     change: "the API's Worker: its Cloudflare config, how Wrangler is run, and the snippet's files",
     files: [
       "apps/api/wrangler.jsonc",
@@ -445,33 +447,30 @@ describe("CI runs what a change could break, and only that", () => {
       return;
     }
     expect(result.everything).toBeNull();
-    expect(result.tasks).toEqual(expected.runs);
-    expect(result.size).toBe(expected.size ?? false);
-    expect(result.checkPackages).toBe(expected.checkPackages ?? false);
-    expect(result.browsers).toEqual(expected.browsers);
 
-    // What the row says must run really runs, rather than replay a result
-    // from before the change: its hash changed with it.
-    const mustRun = [
+    // What the row says runs is exactly what has no result to replay: its hash
+    // changed with the change. One missing here would replay a result from
+    // before the change.
+    const runs = [
       ...turboChecks.flatMap((check) => expected.runs[check]),
       ...(expected.size === true ? ["//#size"] : []),
       ...(expected.checkPackages === true ? ["//#check:packages"] : []),
     ].sort();
-    expect(
-      mustRun.filter((id) => !result.rehashed.includes(id)),
-      "would replay from the cache",
-    ).toEqual([]);
-    // And nothing whose hash changed is left out: Turborepo's hashing and its
-    // answer about what is affected read the same map, and agree.
+    expect(result.rehashed, "runs rather than replays").toEqual(runs);
+    const tested = runs.filter((id) => id.endsWith("#test")).map((id) => id.split("#")[0] ?? "");
+    expect(browsersOf(tested)).toEqual(expected.browsers);
+
+    // And CI doesn't skip the step of any of them.
     const planned = [
       ...turboChecks.flatMap((check) => result.tasks[check]),
       ...(result.size ? ["//#size"] : []),
       ...(result.checkPackages ? ["//#check:packages"] : []),
     ];
     expect(
-      result.rehashed.filter((id) => !planned.includes(id)),
-      "changed but not run",
+      runs.filter((id) => !planned.includes(id)),
+      "changed but skipped",
     ).toEqual([]);
+    expect(result.browsers).toEqual(expect.arrayContaining(expected.browsers));
   });
 
   test("a PR whose base isn't in its history runs everything", () => {

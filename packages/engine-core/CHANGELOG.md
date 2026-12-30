@@ -1,5 +1,12 @@
 # @odux/engine-core
 
+## 0.16.1
+
+### Patch Changes
+
+- The optional `user` and `locale` you pass can now be `undefined` outright, so code compiled with TypeScript's `exactOptionalPropertyTypes` can hand them on without a check first. Nothing a guide finds changes.
+- @odux/flow-schema@0.16.1
+
 ## 0.16.0
 
 ### Patch Changes

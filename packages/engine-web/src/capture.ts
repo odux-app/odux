@@ -293,7 +293,7 @@ export interface CaptureOptions {
    * avatar alone in the header reads like an account control either way.
    * The tests in capture.test.ts keep each page, as the author answers it.
    */
-  readonly user?: UserAttributes;
+  readonly user?: UserAttributes | undefined;
 }
 
 /**

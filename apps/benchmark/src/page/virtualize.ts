@@ -231,7 +231,7 @@ class VirtualList {
       throw new Error(`Row ${index + 1} of the list isn't an HTML element.`);
     }
     const row = template.cloneNode(true) as HTMLElement;
-    row.dataset["index"] = String(index);
+    row.dataset.index = String(index);
     Object.assign(row.style, { position: "absolute", top: "0px", left: "0px", width: "100%" });
     return row;
   }

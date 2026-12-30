@@ -8,17 +8,9 @@
 // run made of that commit's files, and it names that commit, which anyone
 // can check out.
 //
-// Wrangler runs at the exact version below, through `pnpm dlx`, and isn't a
-// dependency: as one, every `pnpm install` would fetch it and the Workers
-// runtime it brings, CI's included, and only this script uses it. That is
-// also why its version is pinned here and not in the pnpm catalog, which holds
-// the tools workspaces share. Its usage metrics are turned off.
-//
-// The first `pnpm dlx` of it on a machine would stop to ask which of its
-// dependencies may run install scripts: esbuild and workerd, which Wrangler
-// pins exactly. Each script only checks the platform binary that pnpm already
-// installs as an optional dependency, so Wrangler works without them, but
-// dlx's only answer that doesn't ask is to allow them, so they are allowed.
+// Wrangler is the one in the lockfile, which pnpm installs from the catalog
+// (pnpm-workspace.yaml), so the step that holds our Cloudflare token runs
+// exactly what was reviewed, down to Wrangler's own dependencies.
 //
 // No credential is in the repo: CI passes a CLOUDFLARE_API_TOKEN and a
 // CLOUDFLARE_ACCOUNT_ID from the repository's secret and variable.
@@ -26,18 +18,14 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { whyNotDeployable } from "./site/deployable.ts";
 
-const wrangler = "wrangler@4.168.0";
-
 /** apps/benchmark, where wrangler.jsonc is. */
 const app = fileURLToPath(new URL("..", import.meta.url));
 
 /** Runs Wrangler in apps/benchmark, its output passed through and kept. */
 function run(...args: string[]): Promise<{ code: number; output: string }> {
   return new Promise((resolve, reject) => {
-    const builds = ["--allow-build=esbuild", "--allow-build=workerd"];
-    const child = spawn("pnpm", ["dlx", ...builds, wrangler, ...args], {
+    const child = spawn("pnpm", ["exec", "wrangler", ...args], {
       cwd: app,
-      env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
       stdio: ["inherit", "pipe", "inherit"],
     });
     let output = "";

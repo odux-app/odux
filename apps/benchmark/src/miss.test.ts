@@ -23,7 +23,7 @@ interface LookOptions {
   readonly onPage?: boolean;
   readonly reason?: AbstainReason;
   /** Set when the engine showed an element flagged. */
-  readonly followed?: Followed;
+  readonly followed?: Followed | undefined;
 }
 
 /**

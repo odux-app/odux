@@ -78,13 +78,18 @@ let serving: Fixture | undefined;
 const server = http.createServer((request, response) => {
   void (async () => {
     const host = request.headers.host ?? "";
-    if (host === askingHost)
-      return response.writeHead(200, { "content-type": types[".html"] }).end(asking);
+    if (host === askingHost) {
+      response.writeHead(200, { "content-type": types[".html"] }).end(asking);
+      return;
+    }
     const file =
       serving && hosts.includes(host)
         ? await fileFor(serving, new URL(request.url ?? "/", `http://${host}`))
         : undefined;
-    if (!file) return response.writeHead(404).end();
+    if (!file) {
+      response.writeHead(404).end();
+      return;
+    }
     response
       .writeHead(200, {
         "content-type": types[path.extname(file)] ?? "application/octet-stream",
@@ -181,7 +186,7 @@ async function pickOn(
       );
       return { onPage: names(document), inFrames: frames };
     }, marker);
-    const onRows = (fixture.virtualizedOnLoad && fixture.declares.virtualize?.steps) || [];
+    const onRows = fixture.virtualizedOnLoad ? (fixture.declares.virtualize?.steps ?? []) : [];
     const order = [...onPage.filter((step) => !onRows.includes(step)), ...onRows];
 
     for (const [i, step] of order.entries()) {

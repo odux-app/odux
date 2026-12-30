@@ -21,7 +21,7 @@ export interface ScoringOptions {
    * out also drops the text a translation keeps, such as a record's data
    * (`anchor` in engine-web has the measurement).
    */
-  readonly locale?: string;
+  readonly locale?: string | undefined;
   /**
    * The viewer's own attributes, as the host app passes them for the
    * signed-in user. Where capture recorded the author's data in the step's
@@ -31,7 +31,7 @@ export interface ScoringOptions {
    * whoever is signed in is found for everyone. Left out, they are compared
    * as captured.
    */
-  readonly user?: UserAttributes;
+  readonly user?: UserAttributes | undefined;
 }
 
 /**

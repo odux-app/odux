@@ -154,11 +154,7 @@ export function domCandidateProvider(document: Document): CandidateProvider<Elem
     // recorded in, outside shadow roots.
     matchesThroughWrapper(selector, frames = [], { handle }) {
       const at = lookUpIn(frames);
-      return (
-        at !== undefined &&
-        handle.getRootNode() === at.within &&
-        throughWrapperMatches(handle, selector)
-      );
+      return handle.getRootNode() === at?.within && throughWrapperMatches(handle, selector);
     },
     icon: ({ handle }) => iconOf(handle, drawnControl(handle)),
     row: ({ handle }, depth) => readRowAt(handle, depth),
@@ -221,7 +217,7 @@ function walk(
       here = open[open.length - 1]?.place ?? place;
     }
     const state = states[next];
-    if (state !== undefined && state.element === node) {
+    if (state?.element === node) {
       here = { ...here, stated: state.route };
       open.push({ after: state.after, place: here });
       next++;

@@ -2117,7 +2117,10 @@ describe("follow and flag, by position", () => {
   const pageFinding = (
     step: Fingerprint,
     found: Partial<
-      Record<RecordedSelectorName | "cssThroughWrapper" | "cssInKeyedRow", Candidate<string>>
+      Record<
+        RecordedSelectorName | "cssThroughWrapper" | "cssInKeyedRow",
+        Candidate<string> | undefined
+      >
     >,
     ...candidates: Candidate<string>[]
   ): CandidateProvider<string> & { readonly asked: string[] } => {

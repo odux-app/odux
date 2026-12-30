@@ -2,8 +2,9 @@
 # nothing from the cache.
 #
 # On a PR, only the checks the change could make fail run (ODUX-210).
-# scripts/ci-plan.ts asks Turborepo which ones those are, from the map in
-# turbo.json of what each check reads. Prettier, the root's type-check, the
+# Turborepo replays the result of every other one, from the map in turbo.json
+# of what each check reads, and scripts/ci-plan.ts asks it which steps the PR
+# can't reach at all, to skip them. Prettier, the root's type-check, the
 # release check, the schema check and the scripts' own tests always run: they
 # are cheap, and the two checks compare the PR with its base, which no cache
 # can answer for. Every check runs instead whenever that can't be shown: on
@@ -238,7 +239,7 @@ jobs:
         if: github.event_name == 'pull_request'
         continue-on-error: true
         env:
-          TASKS: ${{ steps.plan.outputs.lint }} ${{ steps.plan.outputs.typecheck }} ${{ steps.plan.outputs.test }} ${{ steps.plan.outputs.build }}
+          TASKS: ${{ steps.plan.outputs.lint }} ${{ steps.plan.outputs.typecheck }} ${{ steps.plan.outputs.size }} ${{ steps.plan.outputs.check-packages }} ${{ steps.plan.outputs.test }} ${{ steps.plan.outputs.build }}
         run: |
           : > "$RUNNER_TEMP/hashes"
           if [ -n "${TASKS// /}" ]; then
@@ -266,13 +267,17 @@ jobs:
       # Bundle budgets and the Zod check, from .size-limit.ts. Bundles from
       # source, so it needs no build first.
       - name: Size
-        if: steps.plan.outputs.size == 'true'
-        run: pnpm size
+        if: steps.plan.outputs.size != ''
+        env:
+          TASKS: ${{ steps.plan.outputs.size }}
+        run: pnpm exec turbo run $TASKS
       # Packs each published package and uses it from outside the repo, as a
       # customer would. Builds them itself.
       - name: Check the published packages
-        if: steps.plan.outputs.check-packages == 'true'
-        run: pnpm check:packages
+        if: steps.plan.outputs.check-packages != ''
+        env:
+          TASKS: ${{ steps.plan.outputs.check-packages }}
+        run: pnpm exec turbo run $TASKS
       # Only the browsers the tests to run need (browsersFor in ci-plan.ts):
       # engine-web's run in real Chromium, WebKit and Firefox through Vitest's
       # browser mode, the benchmark's and the landing page's in Chromium.
@@ -281,25 +286,25 @@ jobs:
       # downloading them, and the system libraries WebKit and Firefox need
       # come from apt either way.
       #
-      # None where every test replays, as on master after a merge whose PR
-      # handed its results over: the install is about 45 seconds of a run that
-      # then has little else to do. Turborepo says without running anything
-      # which tests it has no result for. Where it can't say, they install.
-      - name: Count the tests that will run
+      # None for a test that replays, as every one does on master after a merge
+      # whose PR handed its results over: the install is about 45 seconds of a
+      # run that then has little else to do. Turborepo says without running
+      # anything which tests it has no result for. Where it can't say, every
+      # browser the plan's tests need installs.
+      - name: Find the browsers of the tests that will run
         id: tests
         if: steps.plan.outputs.browsers != ''
         continue-on-error: true
         env:
           TASKS: ${{ steps.plan.outputs.test }}
         run: |
-          count="$(pnpm exec turbo run $TASKS --dry=json \
-            | jq '[.tasks[] | select(.task == "test" and .command != "<NONEXISTENT>" and .cache.status != "HIT")] | length')"
-          echo "$count of the tests have no result to replay."
-          echo "count=$count" >> "$GITHUB_OUTPUT"
+          browsers="$(node scripts/ci-plan.ts browsers $TASKS)"
+          echo "The tests with no result to replay need: ${browsers:-no browser}."
+          echo "browsers=${browsers:-none}" >> "$GITHUB_OUTPUT"
       - name: Install the browsers the tests need
-        if: steps.plan.outputs.browsers != '' && steps.tests.outputs.count != '0'
+        if: steps.plan.outputs.browsers != '' && steps.tests.outputs.browsers != 'none'
         env:
-          BROWSERS: ${{ steps.plan.outputs.browsers }}
+          BROWSERS: ${{ steps.tests.outputs.browsers || steps.plan.outputs.browsers }}
         run: pnpm --filter @odux/engine-web exec playwright install --with-deps --only-shell $BROWSERS
       # One package at a time. The runner has two cores, and some tests time
       # the CPU: engine-web's anchoring takes about a tenth of the main thread,

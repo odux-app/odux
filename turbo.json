@@ -1,10 +1,10 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  // This file is the map of what each check reads, and CI runs a check on a
-  // PR only when the PR changes something the map says it reads
-  // (scripts/ci-plan.ts). So a file a check reads that isn't declared here
-  // is a check CI may skip when that file changes: declare it before relying
-  // on it. scripts/ci-plan.test.ts holds the map to a table of real changes
+  // This file is the map of what each check reads. Turborepo replays a check's
+  // last result while nothing the map says it reads has changed, and CI
+  // relies on that (scripts/ci-plan.ts). So a file a check reads that isn't
+  // declared here is a check CI may not run when that file changes: declare
+  // it before relying on it. scripts/ci-plan.test.ts holds the map to a table of real changes
   // and what each must run, and fails on any difference.
   //
   // How a check finds what it reads:
@@ -22,13 +22,6 @@
   // Prettier. No check reads a Markdown file. One that starts to has to take
   // "!**/*.md" out of its inputs, or it replays stale from the cache and CI
   // skips it.
-  "futureFlags": {
-    // `turbo query affected` matches a change against each task's own inputs,
-    // rather than marking every task of a changed workspace, and spreads it
-    // only along `dependsOn`. That is what lets a README skip the tests, and
-    // why every dependency a check has must be in its `dependsOn`.
-    "affectedUsingTaskInputs": true
-  },
   // What every check reads from outside the workspaces: the Node version, the
   // catalog and pnpm's settings, the root's dependencies and pnpm's version,
   // and how CI installs them. A change to one changes every task's hash, so
@@ -66,12 +59,10 @@
     },
     // The bundle budgets (.size-limit.ts): what the snippet loads, bundled from
     // engine-web's source with engine-core and flow-schema inside it, and the
-    // whole runtime, bundled from its own. CI runs `pnpm size` itself when
-    // this is affected. Never cached, as before.
+    // whole runtime, bundled from its own.
     "//#size": {
       "dependsOn": ["@odux/engine-web#transit", "@odux/runtime#transit"],
-      "inputs": [".size-limit.ts"],
-      "cache": false
+      "inputs": [".size-limit.ts"]
     },
     // Packs each published package and uses it as a customer would
     // (scripts/check-packages.ts). It reads every workspace's package.json,
@@ -79,8 +70,7 @@
     // .changeset/config.json, which names the published packages: those are
     // the ones in `dependsOn`, and ci-plan.test.ts fails when the two lists
     // differ. It reads the repo's LICENSE too, which each published package's
-    // own must match outside its Licensed Work. CI runs `pnpm check:packages`
-    // itself when this is affected.
+    // own must match outside its Licensed Work.
     "//#check:packages": {
       "dependsOn": [
         "@odux/flow-schema#transit",
@@ -94,8 +84,7 @@
         "LICENSE",
         "apps/*/package.json",
         "packages/*/package.json"
-      ],
-      "cache": false
+      ]
     },
     "bench": {
       "dependsOn": ["build"],

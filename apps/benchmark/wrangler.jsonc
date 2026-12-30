@@ -22,4 +22,5 @@
   "routes": [{ "pattern": "benchmark.odux.app", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false,
+  "send_metrics": false,
 }

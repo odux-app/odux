@@ -52,13 +52,13 @@ export type Numbering = "aria-rowindex" | "aria-posinset" | "data-index";
 export interface CustomerListProps {
   readonly names: readonly string[];
   /** Writes each row's number this way. By default it writes none, as most lists don't. */
-  readonly numbering?: Numbering;
+  readonly numbering?: Numbering | undefined;
   /**
    * Each record's id, written on its row as `data-id`, as MUI's data grid
    * writes it, and marked on its link in data-name in place of the row's
    * index.
    */
-  readonly ids?: readonly string[];
+  readonly ids?: readonly string[] | undefined;
   /** Renders every row in the page's flow, as the list was before it was virtualized. */
   readonly whole?: boolean;
 }

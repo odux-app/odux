@@ -188,7 +188,7 @@ describe("React Router in framework mode, and Remix", () => {
 
   function reactRouter(path: string, basename?: string): void {
     open(path);
-    const router = createBrowserRouter(routes, { basename });
+    const router = createBrowserRouter(routes, basename === undefined ? {} : { basename });
     onTestFinished(() => router.dispose());
     onWindow("__reactRouterDataRouter", router);
   }
@@ -559,7 +559,7 @@ describe("TanStack Router", () => {
     const root = createRootRoute();
     const project = createRoute({ getParentRoute: () => root, path: "projects/$slug" });
     const router = createTanStackRouter({
-      basepath,
+      ...(basepath !== undefined && { basepath }),
       routeTree: root.addChildren([
         createRoute({ getParentRoute: () => root, path: "/" }),
         project.addChildren([createRoute({ getParentRoute: () => project, path: "settings" })]),

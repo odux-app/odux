@@ -5,6 +5,15 @@ packages:
 # Refuse to install on a Node version outside root package.json "engines".
 engineStrict: true
 
+# Refuse a package published with weaker proof of who made it than its earlier
+# versions had: the sign of a stolen account
+# (https://pnpm.io/supply-chain-security).
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  # Next's lint config takes its 3.x. Its own maintainer published this one by
+  # hand on 21 Apr 2025, between two 4.x releases that carried provenance.
+  - eslint-import-resolver-typescript@3.10.1
+
 # Shared tool versions. Workspaces depend on "catalog:" so they cannot drift.
 catalog:
   # DM Sans, the design system's typeface, served from the landing page's
@@ -18,8 +27,6 @@ catalog:
   # The CSS selector builder that Selenium IDE's recorder imports, at the
   # version its 4.1.0-beta.3 installs (apps/benchmark/vendor/selenium-ide).
   "@medv/finder": 4.0.2
-  # Next.js's lint rules, at the version of next below. Bump them together.
-  "@next/eslint-plugin-next": 16.5.1
   # Playwright's test runner, for the landing page's tests (apps/web), at the
   # version of playwright below, so both use the browsers CI installs once.
   # Bump them together.
@@ -38,6 +45,9 @@ catalog:
   # The core @tanstack/react-virtual pins, so the benchmark virtualizes a list
   # with the same code as the list in engine-web's tests. Bump them together.
   "@tanstack/virtual-core": 3.19.6
+  # Runs the API's unit tests inside Cloudflare's own runtime (apps/api), at
+  # the release made from the same runtime as wrangler below. Bump them together.
+  "@cloudflare/vitest-plugin": 1.9.1
   "@types/node": 24.9.2
   "@types/react": 19.3.0
   "@types/react-dom": 19.3.0
@@ -50,6 +60,12 @@ catalog:
   backbone: 1.6.1
   esbuild: 0.28.2
   eslint: 10.13.0
+  # Next.js's lint config, with React's rules and the accessibility rules in
+  # it, at the version of next below. Bump them together.
+  eslint-config-next: 16.5.1
+  # React's own lint rules, for a workspace that renders with React and not
+  # with Next.js (packages/config/eslint.ts, `react`).
+  eslint-plugin-react-hooks: 7.1.1
   # The router of the API's Worker (apps/api). It runs on the web's own
   # Request and Response, so the same app answers in Workers and in a test.
   hono: 5.0.5
@@ -79,18 +95,31 @@ catalog:
   # from each.
   vue-router3: npm:vue-router@3.6.5
   vue2: npm:vue@2.7.16
+  # Cloudflare's command line: it deploys the API, the landing page and the
+  # benchmark's results page, and runs the API's Worker in its tests. A newer
+  # one is what moves apps/api/wrangler.jsonc's compatibility date.
+  wrangler: 4.168.0
   zod: 4.6.7
 
 # Vue Router 3 asks for Vue 2 as "vue", which here is Vue 3. Its router never
 # imports "vue": the test hands it Vue 2 (engine-web's route-template.test.ts).
+#
+# The plugins in Next.js's lint config don't name ESLint 10 yet. Next.js
+# supports it since 16.4 and says to expect this.
 peerDependencyRules:
   allowedVersions:
+    "eslint-plugin-import>eslint": "10"
+    "eslint-plugin-jsx-a11y>eslint": "10"
+    "eslint-plugin-react>eslint": "10"
     "vue-router@3>vue": "3"
 
 # Install scripts run only for packages listed true. esbuild's checks the
 # platform binary that pnpm already installs as an optional dependency, and
 # size-limit calls esbuild's JS API, which works without it.
 allowBuilds:
+  # The Workers runtime, which Wrangler brings. As esbuild's, its script checks
+  # the platform binary that pnpm installs as an optional dependency.
+  workerd: false
   # posthog-js's polyfills. Its script only prints a request for funding.
   core-js: false
   esbuild: false

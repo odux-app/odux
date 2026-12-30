@@ -68,7 +68,7 @@ export function recordOf(
   found: Row | undefined,
   others: ReadonlySet<string>,
 ): RecordOf {
-  if (recorded === undefined || found === undefined || recorded.depth !== found.depth) {
+  if (recorded === undefined || recorded.depth !== found?.depth) {
     return "unknown";
   }
   if (holdsRecord(recorded, found)) return "step";
@@ -93,7 +93,7 @@ export function recordOf(
  * and a row's number and place cost a count of the rows before it.
  */
 export function holdsRecord(recorded: Row, found: Row | undefined): boolean {
-  if (found === undefined || recorded.depth !== found.depth) return false;
+  if (recorded.depth !== found?.depth) return false;
   const { key, content } = recorded;
   if (key !== undefined) {
     return found.key?.attribute === key.attribute && found.key.value === key.value;
@@ -119,7 +119,7 @@ export function rememberedTwinRow(
   found: Row | undefined,
   twinRows: ReadonlySet<string>,
 ): boolean {
-  if (found === undefined || found.depth !== recorded.depth || twinRows.size === 0) return false;
+  if (found?.depth !== recorded.depth || twinRows.size === 0) return false;
   const { key } = recorded;
   if (key !== undefined) {
     const other = found.key;
@@ -176,7 +176,7 @@ export function editedRecord(
   let best: number | undefined;
   let most = 0;
   rows.forEach((row, at) => {
-    if (row === undefined || row.depth !== recorded.depth) return;
+    if (row?.depth !== recorded.depth) return;
     const now = new Set(row.parts);
     const kept = own.filter((part) => now.has(part)).length;
     if (kept > most) [best, most] = [at, kept];

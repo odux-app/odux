@@ -34,6 +34,10 @@ const packageOf = (dir: string): string | undefined => {
   return name ?? packageOf(dirname(dirname(manifest)));
 };
 
+/** Whether what a file imports is a module of this package: a path that stays inside src. */
+const isOwn = (file: string, specifier: string): boolean =>
+  specifier.startsWith(".") && join(dirname(file), specifier).startsWith(src);
+
 // Type-checking the package takes 0.3 s on a MacBook, and took 0.8 to 2.0 s
 // in CI from 23 to 26 Nov 2026. A slow runner went past Vitest's default
 // limit of 5 seconds on 9 Nov. How long it takes isn't what this checks.
@@ -69,11 +73,12 @@ it("loads nothing from flow-schema but its Zod-free values", () => {
   // gzipped: any schema does, and anything else does unless the bundler
   // tree-shakes, which React Native's Metro doesn't by default.
   // @odux/flow-schema/values holds the enum values and imports nothing.
-  const loaded = sources.flatMap((file) => {
+  const others = sources.flatMap((file) => {
     const { outputText } = ts.transpileModule(read(file), { compilerOptions: options });
-    return ts.preProcessFile(outputText, true, true).importedFiles.map(({ fileName }) => fileName);
+    return ts
+      .preProcessFile(outputText, true, true)
+      .importedFiles.map(({ fileName }) => fileName)
+      .filter((specifier) => !isOwn(file, specifier));
   });
-  const allowed = (specifier: string) =>
-    specifier.startsWith("./") || specifier === "@odux/flow-schema/values";
-  expect(loaded.filter((specifier) => !allowed(specifier))).toEqual([]);
+  expect(others.filter((specifier) => specifier !== "@odux/flow-schema/values")).toEqual([]);
 });

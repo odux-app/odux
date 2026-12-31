@@ -19,9 +19,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { build } from "esbuild";
 import { chromium, type BrowserContext, type Page } from "playwright";
-import { bundlePageScripts } from "../bundle.ts";
+import { bundlePageScripts } from "../harness/bundle.ts";
 import { fileFor, hosts, listFixtures, type Fixture } from "../fixtures.ts";
-import { pageSettings } from "../harness.ts";
+import { pageSettings } from "../harness/harness.ts";
 import { marker } from "../results.ts";
 import { picksFile, type Pick, type Picks } from "./picks.ts";
 

@@ -56,13 +56,13 @@ const change = (partial: Partial<Change>): Change => ({
 
 describe("what npm gets from a package", () => {
   const cases: [file: string, gets: boolean, why: string][] = [
-    ["packages/engine-web/src/anchor.ts", true, "its source, which dist is built from"],
-    ["packages/engine-core/src/score/weights.ts", true, "its source, at any depth"],
+    ["packages/engine-web/src/anchor/anchor.ts", true, "its source, which dist is built from"],
+    ["packages/engine-core/src/scoring/weights.ts", true, "its source, at any depth"],
     ["packages/engine-web/package.json", true, "what npm reads the package from"],
     ["packages/engine-web/tsconfig.build.json", true, "how dist is built"],
     ["packages/engine-web/README.md", true, "npm shows it as the package's page"],
     ["packages/engine-web/LICENSE", true, "the terms each version is published under"],
-    ["packages/engine-web/src/own-host.test.ts", false, "a test, which dist leaves out"],
+    ["packages/engine-web/src/dom/own-host.test.ts", false, "a test, which dist leaves out"],
     ["packages/flow-schema/src/__snapshots__/schema.test.ts.snap", false, "a test's snapshot"],
     ["packages/engine-web/test/render.ts", false, "a test helper, outside src"],
     ["packages/engine-web/vitest.config.ts", false, "how its tests run"],
@@ -76,9 +76,9 @@ describe("what npm gets from a package", () => {
   });
 
   test("a file belongs to the package whose folder it is in, and to no other", () => {
-    expect(reaches("packages/engine-web/src/anchor.ts", "packages/engine-core", patterns)).toBe(
-      false,
-    );
+    expect(
+      reaches("packages/engine-web/src/anchor/anchor.ts", "packages/engine-core", patterns),
+    ).toBe(false);
     // A folder whose name only starts the same, where the rest of the path
     // would read as a file in the package's source.
     expect(reaches("packages/engine-web-src/anchor.ts", "packages/engine-web", patterns)).toBe(
@@ -93,8 +93,8 @@ describe("a change that may merge", () => {
       problemsOf(
         change({
           files: [
-            "packages/engine-web/src/anchor.ts",
-            "packages/engine-web/src/anchor.test.ts",
+            "packages/engine-web/src/anchor/anchor.ts",
+            "packages/engine-web/src/anchor/anchor.test.ts",
             ...published.flatMap((name) => [
               `packages/${name}/package.json`,
               `packages/${name}/CHANGELOG.md`,
@@ -111,10 +111,10 @@ describe("a change that may merge", () => {
       problemsOf(
         change({
           files: [
-            "packages/engine-web/src/anchor.test.ts",
+            "packages/engine-web/src/anchor/anchor.test.ts",
             "packages/engine-core/fixtures/tokens/angular.json",
-            "apps/benchmark/src/harness.ts",
-            "packages/runtime/src/tooltip.ts",
+            "apps/benchmark/src/harness/harness.ts",
+            "packages/runtime/src/steps/tooltip.ts",
             "docs/project-context.md",
             ".changeset/README.md",
           ],
@@ -159,7 +159,7 @@ describe("a change that may merge", () => {
   });
 
   test("a later version is told by its numbers: 0.10.0 comes after 0.9.0, and 1.0.0 after 0.9.9", () => {
-    const files = ["packages/engine-core/src/resolve.ts"];
+    const files = ["packages/engine-core/src/resolve/resolve.ts"];
     expect(problemsOf(change({ files, packages: packages("0.9.0", "0.10.0") }))).toEqual([]);
     expect(problemsOf(change({ files, packages: packages("0.9.9", "1.0.0") }))).toEqual([]);
     expect(problemsOf(change({ files, packages: packages("0.3.9", "0.4.0") }))).toEqual([]);
@@ -190,7 +190,7 @@ describe("a change that may not merge", () => {
       change({
         files: [
           ".changeset/own-host-left-out.md",
-          "packages/engine-web/src/own-host.ts",
+          "packages/engine-web/src/dom/own-host.ts",
           "packages/engine-web/src/index.ts",
           "packages/engine-web/README.md",
         ],
@@ -200,7 +200,7 @@ describe("a change that may not merge", () => {
     );
     expect(problems).toHaveLength(2);
     expect(problems[0]).toContain(".changeset/own-host-left-out.md is a changeset");
-    expect(problems[1]).toContain("packages/engine-web/src/own-host.ts changes what npm gets");
+    expect(problems[1]).toContain("packages/engine-web/src/dom/own-host.ts changes what npm gets");
     expect(problems[1]).toContain(
       "@odux/flow-schema, @odux/engine-core and @odux/engine-web are at 0.2.0",
     );
@@ -237,7 +237,7 @@ describe("a change that may not merge", () => {
     // for the second.
     const problems = problemsOf(
       change({
-        files: ["packages/engine-core/src/resolve.ts"],
+        files: ["packages/engine-core/src/resolve/resolve.ts"],
         packages: packages("0.3.1", "0.3.1"),
       }),
     );
@@ -249,7 +249,7 @@ describe("a change that may not merge", () => {
     expect(
       problemsOf(
         change({
-          files: ["packages/engine-core/src/resolve.ts"],
+          files: ["packages/engine-core/src/resolve/resolve.ts"],
           packages: packages("0.3.1", "0.3.0"),
         }),
       ),
@@ -259,7 +259,7 @@ describe("a change that may not merge", () => {
   test("a version raised by hand: no changelog says what it holds", () => {
     const problems = problemsOf(
       change({
-        files: ["packages/engine-web/src/anchor.ts"],
+        files: ["packages/engine-web/src/anchor/anchor.ts"],
         packages: packages("0.3.0", "0.3.1", "0.3.0"),
       }),
     );
@@ -278,7 +278,7 @@ describe("a change that may not merge", () => {
   test("a version that isn't three numbers, which can't be compared", () => {
     const problems = problemsOf(
       change({
-        files: ["packages/engine-web/src/anchor.ts"],
+        files: ["packages/engine-web/src/anchor/anchor.ts"],
         packages: packages("0.3.0", "0.4.0-next.1"),
       }),
     );
@@ -387,7 +387,7 @@ describe("reading the change from git", () => {
       write(`packages/${name}/CHANGELOG.md`, changelog(name, ["0.3.0"]));
       write(`packages/${name}/src/index.ts`, "export {};\n");
     }
-    write("packages/engine-web/src/dom.ts", "export const dom = 1;\n");
+    write("packages/engine-web/src/dom/dom.ts", "export const dom = 1;\n");
     commit("the base");
     git("switch", "-q", "-c", "work");
   }
@@ -399,18 +399,18 @@ describe("reading the change from git", () => {
 
   test("the branch's commits, what isn't committed, and files git doesn't track yet", () => {
     start();
-    write("packages/engine-core/src/resolve.ts", "export const resolve = 1;\n");
+    write("packages/engine-core/src/resolve/resolve.ts", "export const resolve = 1;\n");
     commit("a committed change");
     write("packages/engine-web/src/index.ts", "export const edited = 1;\n");
-    write("packages/engine-web/src/own-host.ts", "export const hostTag = 1;\n");
+    write("packages/engine-web/src/dom/own-host.ts", "export const hostTag = 1;\n");
     write(".changeset/own-host-left-out.md", '---\n"@odux/engine-web": minor\n---\n\nText.\n');
 
     const read = readChange(repo, "master");
     expect([...read.files].sort()).toEqual([
       ".changeset/own-host-left-out.md",
-      "packages/engine-core/src/resolve.ts",
+      "packages/engine-core/src/resolve/resolve.ts",
+      "packages/engine-web/src/dom/own-host.ts",
       "packages/engine-web/src/index.ts",
-      "packages/engine-web/src/own-host.ts",
     ]);
     expect(read.pending).toEqual([".changeset/own-host-left-out.md"]);
     expect(read.patterns).toEqual(patterns);
@@ -422,7 +422,7 @@ describe("reading the change from git", () => {
 
   test("a file deleted, and one moved out of a package, both leave what npm gets", () => {
     start();
-    rmSync(join(repo, "packages/engine-web/src/dom.ts"));
+    rmSync(join(repo, "packages/engine-web/src/dom/dom.ts"));
     mkdirSync(join(repo, "docs"));
     renameSync(join(repo, "packages/engine-core/src/index.ts"), join(repo, "docs/index.ts"));
     commit("a file deleted and a file moved");
@@ -431,7 +431,7 @@ describe("reading the change from git", () => {
     expect([...read.files].sort()).toEqual([
       "docs/index.ts",
       "packages/engine-core/src/index.ts",
-      "packages/engine-web/src/dom.ts",
+      "packages/engine-web/src/dom/dom.ts",
     ]);
     expect(problemsOf(read)).toHaveLength(1);
   });
@@ -439,7 +439,7 @@ describe("reading the change from git", () => {
   test("what the base gained meanwhile is not the branch's change, and its version is the one to beat", () => {
     start();
     // This branch fixes engine-web as 0.3.1.
-    write("packages/engine-web/src/dom.ts", "export const dom = 2;\n");
+    write("packages/engine-web/src/dom/dom.ts", "export const dom = 2;\n");
     for (const name of published) {
       write(`packages/${name}/package.json`, manifest(name, "0.3.1"));
       write(`packages/${name}/CHANGELOG.md`, changelog(name, ["0.3.1", "0.3.0"]));
@@ -449,13 +449,13 @@ describe("reading the change from git", () => {
 
     // Meanwhile another PR merges a fix to engine-core, as 0.3.1 too.
     git("switch", "-q", "master");
-    write("packages/engine-core/src/resolve.ts", "export const resolve = 1;\n");
+    write("packages/engine-core/src/resolve/resolve.ts", "export const resolve = 1;\n");
     for (const name of published) write(`packages/${name}/package.json`, manifest(name, "0.3.1"));
     commit("another fix, as 0.3.1");
     git("switch", "-q", "work");
 
     const read = readChange(repo, "master");
-    expect(read.files).not.toContain("packages/engine-core/src/resolve.ts");
+    expect(read.files).not.toContain("packages/engine-core/src/resolve/resolve.ts");
     expect(read.packages.map((each) => each.before)).toEqual(["0.3.1", "0.3.1", "0.3.1"]);
     const problems = problemsOf(read);
     expect(problems).toHaveLength(1);
@@ -467,7 +467,7 @@ describe("reading the change from git", () => {
     write("docs/notes.md", "A note.\n");
     commit("a doc");
     git("switch", "-q", "master");
-    write("packages/engine-core/src/resolve.ts", "export const resolve = 1;\n");
+    write("packages/engine-core/src/resolve/resolve.ts", "export const resolve = 1;\n");
     for (const name of published) write(`packages/${name}/package.json`, manifest(name, "0.4.0"));
     commit("a release the branch doesn't have");
     git("switch", "-q", "work");

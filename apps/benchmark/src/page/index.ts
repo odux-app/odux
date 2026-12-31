@@ -32,7 +32,7 @@ export { scrollToRow, virtualizeList, virtualizeOnLoad } from "./virtualize.ts";
 export { readTooltip } from "./tooltip.ts";
 // For a test tool's code in each document's own copy of this script
 // (baselines/own-copy.ts), and for Playwright, which records and looks up
-// from Node (src/playwright.ts).
+// from Node (src/harness/playwright.ts).
 export { cypressSelector } from "./baselines/cypress.ts";
 export { seleniumFind, seleniumLocator } from "./baselines/selenium-ide.ts";
 export { hideMarkers, showMarkers } from "./markers.ts";
@@ -156,7 +156,7 @@ export function captureSteps(
 /**
  * Looks for each step's element on the page as it is now, with our engine
  * and then with each baseline recorded in the page, and grades every
- * outcome. Playwright's rows come from Node (src/playwright.ts).
+ * outcome. Playwright's rows come from Node (src/harness/playwright.ts).
  */
 export function resolveSteps(captured: readonly CapturedStep[], tuning?: Tuning): StepResult[] {
   const marked = markedSteps();
@@ -262,7 +262,7 @@ function graded(
 /**
  * Resolves every step as `resolveSteps` does for the engine, and explains
  * the outcome of each step named, or of every step where none is
- * (`pnpm bench:explain`, src/explain.ts). The baselines don't run, since
+ * (`pnpm bench:explain`, src/harness/explain.ts). The baselines don't run, since
  * looking a selector up changes nothing the engine reads.
  */
 export function explainSteps(

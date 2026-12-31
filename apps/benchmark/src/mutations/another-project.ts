@@ -1,5 +1,5 @@
 import { urlAt } from "../fixtures.ts";
-import { load, type PageMutation } from "../harness.ts";
+import { load, type PageMutation } from "../harness/harness.ts";
 
 /**
  * Loads the same page fresh under another project's slug, as a user on

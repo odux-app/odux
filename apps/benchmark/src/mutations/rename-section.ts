@@ -1,5 +1,5 @@
 import type { Fixture, TextChange } from "../fixtures.ts";
-import type { StepMutation } from "../harness.ts";
+import type { StepMutation } from "../harness/harness.ts";
 import type { CapturedStep, RenamedSection } from "../results.ts";
 
 /**
@@ -9,7 +9,7 @@ import type { CapturedStep, RenamedSection } from "../results.ts";
  * page.ts declares. Every step's element is still on the page, so the right
  * answer for each is its own element.
  *
- * It counts what the section rule costs (src/section.ts in engine-core,
+ * It counts what the section rule costs (src/scoring/section.ts in engine-core,
  * ODUX-67): a step whose named sections are all renamed sits in none of
  * them, so the engine doesn't take it on its score, and shows it flagged
  * where a recorded selector finds it. A selector reads no names, so each

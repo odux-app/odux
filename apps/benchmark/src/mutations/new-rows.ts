@@ -1,4 +1,4 @@
-import type { PageMutation } from "../harness.ts";
+import type { PageMutation } from "../harness/harness.ts";
 
 // A list sorted newest first gets new records at the top: mail arrives,
 // orders come in. Every row below moves down a slot and is numbered again,

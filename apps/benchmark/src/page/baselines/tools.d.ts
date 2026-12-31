@@ -3,7 +3,7 @@
 
 /**
  * Selenium IDE's recorder, copied unchanged into vendor/selenium-ide and
- * reached through an alias in src/bundle.ts, so the type check never reads
+ * reached through an alias in src/harness/bundle.ts, so the type check never reads
  * its own code.
  */
 declare module "selenium-ide/locator-builders" {

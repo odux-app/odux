@@ -1,4 +1,4 @@
-// `pnpm bench:explain`'s side of each fixture page (src/explain.ts): why
+// `pnpm bench:explain`'s side of each fixture page (src/harness/explain.ts): why
 // the engine resolved or abstained on a step, in its own numbers. Every
 // figure comes from the engine's bundle, `dapEngine`, and none is worked
 // out here, so they can't drift from what the engine does.

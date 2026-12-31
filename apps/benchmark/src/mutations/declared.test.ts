@@ -1,8 +1,8 @@
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { bundlePageScripts, type PageScripts } from "../bundle.ts";
+import { bundlePageScripts, type PageScripts } from "../harness/bundle.ts";
 import { listFixtures, type Fixture } from "../fixtures.ts";
-import { captureOn, load, onFreshPage, type PageMutation } from "../harness.ts";
+import { captureOn, load, onFreshPage, type PageMutation } from "../harness/harness.ts";
 import { anotherPage } from "./another-page.ts";
 import { anotherProject } from "./another-project.ts";
 import { anotherViewer } from "./another-viewer.ts";

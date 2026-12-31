@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { expect, it } from "vitest";
@@ -36,6 +36,10 @@ function loadedBy(file: string): string[] {
   return ts.preProcessFile(outputText, true, true).importedFiles.map(({ fileName }) => fileName);
 }
 
+/** Whether what a file imports is a module of this package: a path that stays inside src. */
+const isOwn = (file: string, specifier: string): boolean =>
+  specifier.startsWith(".") && join(dirname(file), specifier).startsWith(src);
+
 // The time limit is engine-web's for the same check: type-checking a package
 // has taken CI's runner several seconds, near Vitest's default of five.
 it("uses no Node globals", { timeout: 60_000 }, () => {
@@ -59,7 +63,8 @@ it("loads nothing but its own modules, the engine and the schema's plain values"
   // Zod, 93 kB gzipped. So a package is added here on purpose, by the change
   // that first needs it: the engine, which finds a step's element, and
   // flow-schema's values, which import nothing, to refuse a flow by.
-  const loaded = new Set(sources.flatMap(loadedBy));
-  const others = Array.from(loaded).filter((specifier) => !specifier.startsWith("./"));
-  expect(others.sort()).toEqual(["@odux/engine-web", "@odux/flow-schema/values"]);
+  const others = new Set(
+    sources.flatMap((file) => loadedBy(file).filter((specifier) => !isOwn(file, specifier))),
+  );
+  expect([...others].sort()).toEqual(["@odux/engine-web", "@odux/flow-schema/values"]);
 });

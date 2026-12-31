@@ -1,9 +1,9 @@
 import { describe, expect, it, onTestFinished } from "vitest";
 import { drawn, flowOf, memory, openApp, welcome } from "../test/guide.ts";
 import type { Page } from "../test/page.ts";
-import type { Answer } from "./answer.ts";
-import { handoffOn, leaveHandoff } from "./handoff.ts";
-import { hostTag } from "./host.ts";
+import type { Answer } from "./flows/answer.ts";
+import { handoffOn, leaveHandoff } from "./loader/handoff.ts";
+import { hostTag } from "./ui/host.ts";
 import { start, type Started } from "./start.ts";
 
 // What the runtime does with what the loader left it, by itself: the two

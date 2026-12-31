@@ -1,10 +1,10 @@
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { bundlePageScripts, type PageScripts } from "../bundle.ts";
+import { bundlePageScripts, type PageScripts } from "../harness/bundle.ts";
 import { listFixtures, type Fixture } from "../fixtures.ts";
-import { onFreshPage, runBenchmark } from "../harness.ts";
+import { onFreshPage, runBenchmark } from "../harness/harness.ts";
 import type { BenchmarkResults, ResultRow } from "../results.ts";
-import { identity } from "./identity.ts";
+import { identity } from "../harness/identity.ts";
 import { amount, renumberIds } from "./renumber-ids.ts";
 
 // The renumbering on the pages whose frameworks number their ids: React's

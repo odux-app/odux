@@ -1,14 +1,14 @@
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { bundlePageScripts, type PageScripts } from "../bundle.ts";
+import { bundlePageScripts, type PageScripts } from "../harness/bundle.ts";
 import { listFixtures, type Fixture } from "../fixtures.ts";
-import { captureOn, onFreshPage } from "../harness.ts";
+import { captureOn, onFreshPage } from "../harness/harness.ts";
 import type { StepChange } from "../results.ts";
 import { shadowDom } from "./shadow.ts";
 
 // Each way the mutation moves a part of the page into a shadow root, on a
 // fixture where it is made, refused, or made on every row. What it does to
-// the engine and the baselines is in the benchmark's tables (src/wraps.ts),
+// the engine and the baselines is in the benchmark's tables (src/tables/wraps.ts),
 // and in the parity, miss and flag checks.
 
 let browser: Browser;

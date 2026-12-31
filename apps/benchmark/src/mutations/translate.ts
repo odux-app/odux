@@ -1,4 +1,4 @@
-import type { MutationContext, MutationOutcome, PageMutation } from "../harness.ts";
+import type { MutationContext, MutationOutcome, PageMutation } from "../harness/harness.ts";
 
 // A user who switches the app to German sees every label change: Export
 // invoices becomes Rechnungen exportieren. The text signals can't be

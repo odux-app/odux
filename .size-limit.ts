@@ -75,7 +75,7 @@ export default [
     // rule for a page in the background, the limit on a request's time and
     // the name of the flows the page has. Since that day it also checks the
     // browser first and loads nothing below the floor
-    // (packages/runtime/src/floor.ts), at 1.31 kB. Written in the syntax of
+    // (packages/runtime/src/loader/floor.ts), at 1.31 kB. Written in the syntax of
     // 2019, for browsers two years older, it is 94 B more, which is 5 B over
     // this limit. Its share is part of the runtime's 45 kB below, not on top
     // of it.

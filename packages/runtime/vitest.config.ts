@@ -12,7 +12,7 @@ import { testPages } from "./test/pages.ts";
 // TypeScript compiler, refuse.test.ts reads the schema's fixtures and tests
 // a check that touches no page, and snippet/build.test.ts builds the
 // snippet's two files, whose tests on a page are the browsers'.
-const inNode = ["src/boundary.test.ts", "src/refuse.test.ts", "snippet/build.test.ts"];
+const inNode = ["src/boundary.test.ts", "src/flows/refuse.test.ts", "snippet/build.test.ts"];
 
 /**
  * A project that runs every browser test in one browser. The browsers run

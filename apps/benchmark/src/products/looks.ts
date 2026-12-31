@@ -1,5 +1,5 @@
 import { chromium, type Browser, type Page } from "playwright";
-import { bundlePageScripts, type PageScripts } from "../bundle.ts";
+import { bundlePageScripts, type PageScripts } from "../harness/bundle.ts";
 import { serveFixtures, type Fixture } from "../fixtures.ts";
 import {
   asLoaded,
@@ -9,7 +9,7 @@ import {
   pageSettings,
   type Mutation,
   type MutationContext,
-} from "../harness.ts";
+} from "../harness/harness.ts";
 import type { ProductResult, ResultRow, StepChange, TooltipReading } from "../results.ts";
 import type { RealProduct, ShownBy } from "./product.ts";
 

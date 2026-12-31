@@ -1,5 +1,5 @@
 import type { Fixture, Rewrite } from "../fixtures.ts";
-import type { PlannedChange, StepMutation } from "../harness.ts";
+import type { PlannedChange, StepMutation } from "../harness/harness.ts";
 import { hasStableId, type CapturedStep, type Relabel } from "../results.ts";
 import { rewriteKind } from "./rewrite-kind.ts";
 
@@ -12,7 +12,7 @@ import { rewriteKind } from "./rewrite-kind.ts";
  *
  * Without a stable id, the engine can't tell a renamed Save from another
  * button in Save's place, which is what the remove mutation measures. So
- * both run on the same steps, and are read side by side (src/paired.ts).
+ * both run on the same steps, and are read side by side (src/tables/paired.ts).
  * Every fixture declares a rewrite or null for each step; a case page that
  * declares none has nothing to change.
  */

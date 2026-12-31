@@ -1,4 +1,4 @@
-import type { Report } from "../report.ts";
+import type { Report } from "../tables/report.ts";
 import type { TestTool } from "../results.ts";
 import { testToolNames, testTools } from "./baselines.ts";
 import { productsSection, untunedSection } from "./extras.ts";

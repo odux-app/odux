@@ -1,4 +1,4 @@
-import type { StepMutation } from "../harness.ts";
+import type { StepMutation } from "../harness/harness.ts";
 import { hasStableId, type Removal } from "../results.ts";
 
 /**
@@ -10,7 +10,7 @@ import { hasStableId, type Removal } from "../results.ts";
  * Each removal says whether a neighbour slid into the slot, since a
  * positional selector points at it there and rightly finds nothing
  * otherwise; a rate over both would hide each. The label rewrites run on
- * the same steps and are read beside these (src/paired.ts).
+ * the same steps and are read beside these (src/tables/paired.ts).
  */
 export const remove: StepMutation = {
   name: "remove",

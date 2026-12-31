@@ -1,9 +1,9 @@
 import { expect } from "vitest";
-import { endedKey } from "../src/ended.ts";
-import { flowsKey } from "../src/answer.ts";
-import { handoffOn } from "../src/handoff.ts";
-import { hostTag } from "../src/host.ts";
-import { key as placeKey } from "../src/progress.ts";
+import { endedKey } from "../src/progress/ended.ts";
+import { flowsKey } from "../src/flows/answer.ts";
+import { handoffOn } from "../src/loader/handoff.ts";
+import { hostTag } from "../src/ui/host.ts";
+import { key as placeKey } from "../src/progress/progress.ts";
 import type { Started } from "../src/start.ts";
 import { drawn, openAppAt } from "./guide.ts";
 import { settle, type Page } from "./page.ts";

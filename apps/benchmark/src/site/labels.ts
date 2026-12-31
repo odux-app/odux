@@ -1,6 +1,6 @@
-import type { Group } from "../groups.ts";
+import type { Group } from "../tables/groups.ts";
 import { recordChangeLabels, type RecordChangeName } from "../results.ts";
-import type { Engine } from "../tally.ts";
+import type { Engine } from "../tables/tally.ts";
 
 /** Each engine as the page names it. The engine is ours; every other is a baseline or a product. */
 export const engineLabels: Readonly<Record<Engine, string>> = {

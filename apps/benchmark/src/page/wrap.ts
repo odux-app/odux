@@ -1,4 +1,4 @@
-import { seededRandom } from "../mutations/random.ts";
+import { seededRandom } from "./random.ts";
 import type { WrapHow } from "../results.ts";
 import { renders, stepElement } from "./dom.ts";
 import { looksOf, sameLooks, settled, wrapperClass } from "./looks.ts";

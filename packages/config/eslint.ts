@@ -69,3 +69,42 @@ export function engine(tsconfigRootDir: string) {
     },
   });
 }
+
+/**
+ * Keeps the imports between the folders of a workspace's `src` going one
+ * way. `order` names its folders, and the files beside them that belong in
+ * the order, from the lowest to the highest: each may import what comes
+ * before it, and nothing that comes after. So a change to a folder can
+ * break only the ones after it, and none can be moved or read alone only
+ * with all the others.
+ *
+ * A test may import from any folder: one may play a whole guide to check the
+ * one colour it is about.
+ */
+export function oneWay(...order: string[]) {
+  return defineConfig(
+    order.slice(0, -1).map((name, at) => {
+      const isFile = name.endsWith(".ts");
+      const later = order
+        .slice(at + 1)
+        .map((other) => (other.endsWith(".ts") ? `${other.replace(".", "\\.")}$` : `${other}/`));
+      return {
+        files: [isFile ? `src/${name}` : `src/${name}/**/*.ts`],
+        ignores: ["**/*.test.ts"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                {
+                  regex: `^${isFile ? "\\./" : "(?:\\.\\./)+"}(?:${later.join("|")})`,
+                  message: `src/${name} comes before it in the order of this workspace's eslint.config.ts, so it can't import from it.`,
+                },
+              ],
+            },
+          ],
+        },
+      };
+    }),
+  );
+}

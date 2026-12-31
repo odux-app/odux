@@ -4,7 +4,7 @@ import { createElement as h, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { onTestFinished, vi } from "vitest";
-import { anchor, type AnchorOptions, type Anchoring } from "../src/anchor.ts";
+import { anchor, type AnchorOptions, type Anchoring } from "../src/anchor/anchor.ts";
 import { mount } from "./render.ts";
 
 // Helpers for the anchoring's tests. Each test captures a fingerprint,

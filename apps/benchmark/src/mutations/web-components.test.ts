@@ -1,8 +1,8 @@
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { bundlePageScripts, type PageScripts } from "../bundle.ts";
+import { bundlePageScripts, type PageScripts } from "../harness/bundle.ts";
 import { listFixtures, type Fixture, type TextChange } from "../fixtures.ts";
-import { onFreshPage } from "../harness.ts";
+import { onFreshPage } from "../harness/harness.ts";
 import { translate } from "./translate.ts";
 
 // The relabel and translate mutations on a page of web components,

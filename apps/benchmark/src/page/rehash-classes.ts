@@ -1,5 +1,5 @@
-import { parseHashedClass, type HashedClass } from "../mutations/hashed-classes.ts";
-import { seededRandom } from "../mutations/random.ts";
+import { parseHashedClass, type HashedClass } from "./hashed-classes.ts";
+import { seededRandom } from "./random.ts";
 import { everyElement, fromAnotherOrigin, roots } from "./dom.ts";
 
 /**

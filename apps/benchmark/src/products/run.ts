@@ -1,6 +1,6 @@
 import type { Fixture } from "../fixtures.ts";
-import type { Mutation } from "../harness.ts";
-import { identity } from "../mutations/identity.ts";
+import type { Mutation } from "../harness/harness.ts";
+import { identity } from "../harness/identity.ts";
 import type { ResultRow } from "../results.ts";
 import { runProduct, type ProductOptions } from "./looks.ts";
 import type { RealProduct } from "./product.ts";

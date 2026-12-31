@@ -1,6 +1,6 @@
 import type { RecordedSelectors } from "@odux/flow-schema";
 import { onTestFinished } from "vitest";
-import { is } from "../src/dom.ts";
+import { is } from "../src/dom/dom.ts";
 
 /**
  * The selector capture records for the iframe Vitest runs a test file in.

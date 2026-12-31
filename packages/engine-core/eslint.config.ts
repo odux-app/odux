@@ -1,3 +1,7 @@
-import { engine } from "@odux/config/eslint";
+import { engine, oneWay } from "@odux/config/eslint";
+import { defineConfig } from "eslint/config";
 
-export default engine(import.meta.dirname);
+export default defineConfig(
+  engine(import.meta.dirname),
+  oneWay("signals", "scoring", "rows", "resolve", "index.ts"),
+);

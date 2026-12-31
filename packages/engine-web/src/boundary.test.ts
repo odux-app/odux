@@ -35,6 +35,10 @@ function loadedBy(file: string): string[] {
   return ts.preProcessFile(outputText, true, true).importedFiles.map(({ fileName }) => fileName);
 }
 
+/** Whether what a file imports is a module of this package: a path that stays inside src. */
+const isOwn = (file: string, specifier: string): boolean =>
+  specifier.startsWith(".") && join(dirname(file), specifier).startsWith(src);
+
 /**
  * The shortest chain of engine-web's own modules from one file to another,
  * each loading the next, or undefined if nothing the first loads reaches it.
@@ -53,7 +57,7 @@ function importChain(from: string, to: string): string[] | undefined {
       return chain;
     }
     for (const specifier of loadedBy(file)) {
-      if (!specifier.startsWith("./")) continue;
+      if (!isOwn(file, specifier)) continue;
       const loaded = join(dirname(file), specifier);
       if (importedBy.has(loaded)) continue;
       importedBy.set(loaded, file);
@@ -91,12 +95,11 @@ it("loads nothing but its own modules, engine-core and flow-schema's Zod-free va
   // in .size-limit.ts counts both packages together.
   // Any other package ships inside the runtime's 45 kB too, so adding one
   // means adding it here on purpose.
-  const loaded = sources.flatMap(loadedBy);
-  const allowed = (specifier: string) =>
-    specifier.startsWith("./") ||
-    specifier === "@odux/engine-core" ||
-    specifier === "@odux/flow-schema/values";
-  expect(loaded.filter((specifier) => !allowed(specifier))).toEqual([]);
+  const others = sources.flatMap((file) =>
+    loadedBy(file).filter((specifier) => !isOwn(file, specifier)),
+  );
+  const allowed = ["@odux/engine-core", "@odux/flow-schema/values"];
+  expect(others.filter((specifier) => !allowed.includes(specifier))).toEqual([]);
 });
 
 it("keeps capture out of what the snippet loads", () => {
@@ -109,13 +112,15 @@ it("keeps capture out of what the snippet loads", () => {
   // to a module of its own that both import.
   const root = join(src, "..");
   const chainToCapture = (entry: string) =>
-    importChain(join(root, entry), join(src, "capture.ts"))?.map((file) => relative(root, file));
+    importChain(join(root, entry), join(src, "capture/capture.ts"))?.map((file) =>
+      relative(root, file),
+    );
 
   expect(chainToCapture("size-limit-snippet-entry.ts")).toBeUndefined();
   // The whole API does load it, so the walk above would have found it.
   expect(chainToCapture("size-limit-entry.ts")).toEqual([
     "size-limit-entry.ts",
     "src/index.ts",
-    "src/capture.ts",
+    "src/capture/capture.ts",
   ]);
 });

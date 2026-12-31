@@ -1,4 +1,4 @@
-import type { PageMutation, StepMutation } from "../harness.ts";
+import type { PageMutation, StepMutation } from "../harness/harness.ts";
 import type { Scroll } from "../results.ts";
 
 // When a long list gets slow, a team virtualizes it: only the rows in view

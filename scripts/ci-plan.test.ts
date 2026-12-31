@@ -191,7 +191,7 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
   },
   {
     change: "engine-core",
-    files: ["packages/engine-core/src/resolve.ts"],
+    files: ["packages/engine-core/src/resolve/resolve.ts"],
     expect: {
       runs: checksOf(
         "engine-core",
@@ -208,7 +208,7 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
   },
   {
     change: "engine-web",
-    files: ["packages/engine-web/src/anchor.ts"],
+    files: ["packages/engine-web/src/anchor/anchor.ts"],
     // The runtime finds each step's element with engine-web, and its tests
     // show a tooltip beside what the engine found. The demo app captures its
     // flow with engine-web, and its tests hold the flow file to what capture
@@ -227,7 +227,7 @@ const cases: { change: string; files: string[]; expect: Affected | "everything" 
     // all three browsers.
     change: "the runtime, the build of its two files, and the pages its tests serve",
     files: [
-      "packages/runtime/src/host.ts",
+      "packages/runtime/src/ui/host.ts",
       "packages/runtime/snippet/build.ts",
       "packages/runtime/test/pages.ts",
     ],

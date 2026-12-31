@@ -1,4 +1,4 @@
-import type { MutationContext, PlannedChange, StepMutation } from "../harness.ts";
+import type { MutationContext, PlannedChange, StepMutation } from "../harness/harness.ts";
 import { shadowHows, type CapturedStep, type ShadowHow, type Wrap } from "../results.ts";
 import type { TwinRow } from "../page/wrap.ts";
 import { twinRows } from "./wrap.ts";

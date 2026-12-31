@@ -1,9 +1,9 @@
-import type { Mutation } from "../harness.ts";
+import type { Mutation } from "../harness/harness.ts";
 import { anotherPage } from "./another-page.ts";
 import { anotherProject } from "./another-project.ts";
 import { anotherViewer } from "./another-viewer.ts";
 import { changeRecord } from "./change-record.ts";
-import { identity } from "./identity.ts";
+import { identity } from "../harness/identity.ts";
 import { newRows } from "./new-rows.ts";
 import { rehashClasses } from "./rehash-classes.ts";
 import { relabel } from "./relabel.ts";

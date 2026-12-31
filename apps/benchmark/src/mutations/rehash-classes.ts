@@ -1,4 +1,4 @@
-import type { PageMutation } from "../harness.ts";
+import type { PageMutation } from "../harness/harness.ts";
 
 /**
  * Gives every CSS-module and emotion class on the page a new hash, with its

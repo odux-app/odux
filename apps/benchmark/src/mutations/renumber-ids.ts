@@ -1,6 +1,6 @@
-import type { PageMutation } from "../harness.ts";
+import type { PageMutation } from "../harness/harness.ts";
 import type { Renumber } from "../results.ts";
-import { seededRandom } from "./random.ts";
+import { seededRandom } from "../page/random.ts";
 
 /**
  * A release that adds a component near the top of the page, which takes

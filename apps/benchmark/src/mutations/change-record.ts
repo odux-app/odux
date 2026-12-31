@@ -1,4 +1,4 @@
-import type { StepMutation } from "../harness.ts";
+import type { StepMutation } from "../harness/harness.ts";
 import { recordChanges, type RecordChange } from "../results.ts";
 
 // Every other mutation changes a step's element or the page around it. This
@@ -30,7 +30,7 @@ import { recordChanges, type RecordChange } from "../results.ts";
 // it, or in its place, shows a label where the icon was, as a new Export
 // button does, and the rest are moves and removals.
 //
-// Its looks are counted apart in a table of their own (src/records.ts),
+// Its looks are counted apart in a table of their own (src/tables/records.ts),
 // change by change, since a count over all of them would say little: on
 // semantic-ui-inbox, removing the card above Jenny's leaves Approve where it
 // was and every selector right, and moving Jenny's card to the top leaves

@@ -1,5 +1,5 @@
-import { flagged } from "../how.ts";
-import { countsOf, enginesIn, isBaseline, type Engine, type Tally } from "../tally.ts";
+import { flagged } from "../tables/how.ts";
+import { countsOf, enginesIn, isBaseline, type Engine, type Tally } from "../tables/tally.ts";
 import { count, html, type Html, type Part } from "./html.ts";
 import { engineLabels } from "./labels.ts";
 

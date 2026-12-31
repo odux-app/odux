@@ -1,9 +1,9 @@
 import { chromium } from "playwright";
 import { beforeAll, describe, expect, it } from "vitest";
-import { bundlePageScripts } from "../bundle.ts";
+import { bundlePageScripts } from "../harness/bundle.ts";
 import { listFixtures, type Fixture } from "../fixtures.ts";
-import { captureOn, onFreshPage, type Mutation } from "../harness.ts";
-import { identity } from "../mutations/identity.ts";
+import { captureOn, onFreshPage, type Mutation } from "../harness/harness.ts";
+import { identity } from "../harness/identity.ts";
 import type { ProductResult, ResultRow } from "../results.ts";
 import { runProduct } from "./looks.ts";
 import { madeUp } from "./made-up.ts";

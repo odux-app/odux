@@ -1,5 +1,5 @@
 import { onTestFinished } from "vitest";
-import { is } from "../src/dom.ts";
+import { is } from "../src/dom/dom.ts";
 
 /**
  * Mounts a fixture and returns its element marked `data-target`, looking

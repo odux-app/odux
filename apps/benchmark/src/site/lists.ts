@@ -1,4 +1,4 @@
-import type { Report } from "../report.ts";
+import type { Report } from "../tables/report.ts";
 import { engineLabels } from "./labels.ts";
 import { html, type Html, type Part } from "./html.ts";
 
@@ -43,8 +43,8 @@ export function lists(report: Report): Html {
   ];
   return html`<p>
       CI fails on any difference from these lists, kept in
-      <code>apps/benchmark/src/known-breaks.ts</code> with the ticket that fixes each look, so a
-      change to the engine can only shrink them. Each look is named
+      <code>apps/benchmark/src/tables/known-breaks.ts</code> with the ticket that fixes each look,
+      so a change to the engine can only shrink them. Each look is named
       <code>page · change · step</code>. They hold every page: the fixtures, the case pages written
       to reproduce one look each, and the fixtures the engine was never tuned on.
     </p>

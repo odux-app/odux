@@ -1,6 +1,6 @@
-import type { GroupTotals } from "../groups.ts";
-import type { Report } from "../report.ts";
-import { productNames } from "../tally.ts";
+import type { GroupTotals } from "../tables/groups.ts";
+import type { Report } from "../tables/report.ts";
+import { productNames } from "../tables/tally.ts";
 import { countsTable, kindTable } from "./headline.ts";
 import { html, type Html } from "./html.ts";
 import { engineLabels, groupTexts } from "./labels.ts";

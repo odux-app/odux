@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildReport } from "../report.ts";
+import { buildReport } from "../tables/report.ts";
 import type { BenchmarkResults, Product, ResultRow, Verdict } from "../results.ts";
-import { engines } from "../tally.ts";
+import { engines } from "../tables/tally.ts";
 import { renderPage } from "./page.ts";
 
 /** Every engine's row for one look, each right but the engine's own. */

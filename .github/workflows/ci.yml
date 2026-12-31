@@ -317,7 +317,7 @@ jobs:
           TASKS: ${{ steps.plan.outputs.test }}
         run: pnpm exec turbo run $TASKS --concurrency=1
       # The report the benchmark's test made of its full run
-      # (apps/benchmark/src/parity.test.ts), or the one Turborepo put back
+      # (apps/benchmark/src/tables/parity.test.ts), or the one Turborepo put back
       # where it replayed that test. A run on master has every check in it,
       # so it always has one. The results page is deployed from it once this
       # run has passed (deploy-benchmark.yml), so the deploy runs no

@@ -40,7 +40,7 @@ export interface SelectorBaseline {
 /**
  * The baselines recorded and looked up in the page, in the order of the
  * results' columns. A new one goes in this list. Playwright is recorded
- * and looked up from Node (src/playwright.ts).
+ * and looked up from Node (src/harness/playwright.ts).
  */
 export const baselines: readonly SelectorBaseline[] = [
   cssSelector,

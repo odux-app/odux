@@ -1,8 +1,8 @@
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { bundlePageScripts, type PageScripts } from "../bundle.ts";
+import { bundlePageScripts, type PageScripts } from "../harness/bundle.ts";
 import { listFixtures, type Fixture } from "../fixtures.ts";
-import { onFreshPage } from "../harness.ts";
+import { onFreshPage } from "../harness/harness.ts";
 import type { DrawnTooltip, TooltipReading } from "../results.ts";
 
 // The reader on the fixtures, with a tooltip drawn here as a product draws

@@ -1,7 +1,7 @@
-import type { Counted } from "../classes.ts";
-import type { GroupCounts, GroupKind, GroupsTable, GroupTotals } from "../groups.ts";
-import { flagged, sum } from "../how.ts";
-import { countsOf, isBaseline, type Engine } from "../tally.ts";
+import type { Counted } from "../tables/classes.ts";
+import type { GroupCounts, GroupKind, GroupsTable, GroupTotals } from "../tables/groups.ts";
+import { flagged, sum } from "../tables/how.ts";
+import { countsOf, isBaseline, type Engine } from "../tables/tally.ts";
 import { columns, of } from "./cells.ts";
 import { count, html, type Html } from "./html.ts";
 import { engineLabels, groupTexts, mutationLabel, recordChangeLabel } from "./labels.ts";

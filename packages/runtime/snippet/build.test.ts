@@ -7,7 +7,7 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { buildSnippet, loaderName } from "./build.ts";
 
 // The two files as the build makes them. What they do on a page is the
-// loader's tests (src/loader.test.ts), which load these same files.
+// loader's tests (src/loader/loader.test.ts), which load these same files.
 
 const integrityOf = (text: string): string =>
   `sha384-${createHash("sha384").update(text).digest("base64")}`;
@@ -88,7 +88,7 @@ describe("the loader's file", () => {
   });
 
   // A browser below the floor has to read the file to get as far as its
-  // check (src/floor.ts). The parser stands for such a browser: it refuses
+  // check (src/loader/floor.ts). The parser stands for such a browser: it refuses
   // whatever was added to the language after the year it is held to.
   it("is written in the syntax of 2020, which browsers since Chrome 80, Firefox 74 and Safari 13.1 read", async () => {
     const { loader } = await buildSnippet();

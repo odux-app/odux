@@ -1,4 +1,4 @@
-import type { MutationContext, PlannedChange, StepMutation } from "../harness.ts";
+import type { MutationContext, PlannedChange, StepMutation } from "../harness/harness.ts";
 import { wrapHows, type CapturedStep, type Wrap, type WrapHow } from "../results.ts";
 import type { TwinRow } from "../page/wrap.ts";
 import { rewordStep } from "./relabel.ts";

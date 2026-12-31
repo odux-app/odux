@@ -1,5 +1,5 @@
 import { pageUrl } from "../fixtures.ts";
-import { load, type StepMutation } from "../harness.ts";
+import { load, type StepMutation } from "../harness/harness.ts";
 import type { OtherPage } from "../results.ts";
 
 /**

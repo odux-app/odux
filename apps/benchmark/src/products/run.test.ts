@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { listFixtures } from "../fixtures.ts";
 import { anotherPage } from "../mutations/another-page.ts";
-import { identity } from "../mutations/identity.ts";
+import { identity } from "../harness/identity.ts";
 import type { ProductResult, ResultRow } from "../results.ts";
 import { madeUp } from "./made-up.ts";
 import type { Guides } from "./product.ts";

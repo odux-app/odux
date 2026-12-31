@@ -1,4 +1,4 @@
-import { renumber } from "../mutations/numbered-ids.ts";
+import { renumber } from "./numbered-ids.ts";
 import { marker } from "../results.ts";
 import { everyElement } from "./dom.ts";
 
@@ -8,7 +8,7 @@ import { everyElement } from "./dom.ts";
  * takes a number above them: `radix-_r_5_` becomes `radix-_r_8_` for 3,
  * `mat-mdc-checkbox-3-input` becomes `mat-mdc-checkbox-6-input`, and
  * `el-id-1385-12` becomes `el-id-1388-15`. See
- * src/mutations/numbered-ids.ts for the formats.
+ * src/page/numbered-ids.ts for the formats.
  *
  * Each id moves in every attribute that holds it at once, so `aria-controls`,
  * `aria-labelledby`, `for`, `href="#…"` and `clip-path="url(#…)"` still

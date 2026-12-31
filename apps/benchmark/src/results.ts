@@ -28,7 +28,7 @@ export type TestTool = "playwright" | "selenium-ide" | "cypress";
 /**
  * The baselines recorded and looked up inside the page. Playwright's
  * locators are recorded and looked up from Node, through its own API
- * (src/playwright.ts).
+ * (src/harness/playwright.ts).
  */
 export type PageBaseline = Exclude<Baseline, "playwright">;
 

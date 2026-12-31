@@ -23,7 +23,7 @@ The tag loads the loader, which is all a page pays where its user has no guide t
 - **An older browser gets nothing, and the page no error.** The loader first checks that the browser is one the runtime runs in, and where it isn't it asks nothing and loads nothing ([Browsers](#browsers)).
 - **Nothing is thrown into the page,** and nothing waits on it: the tag is `async`, and so is the runtime's.
 
-`load` in `src/loader.ts` is the loader, and `start` in `src/start.ts` is what the runtime's file runs: it plays the flows the loader was given, then each list the loader is given after that, and asks nothing itself. `buildSnippet()` in `snippet/build.ts` builds the two files, `loader.js` and `runtime.<hash>.js`, and gives each one's integrity hash. Whoever serves them serves both with `Access-Control-Allow-Origin`: a browser checks a file from another origin against its hash only then. Nothing serves them to customers yet.
+`load` in `src/loader/loader.ts` is the loader, and `start` in `src/start.ts` is what the runtime's file runs: it plays the flows the loader was given, then each list the loader is given after that, and asks nothing itself. `buildSnippet()` in `snippet/build.ts` builds the two files, `loader.js` and `runtime.<hash>.js`, and gives each one's integrity hash. Whoever serves them serves both with `Access-Control-Allow-Origin`: a browser checks a file from another origin against its hash only then. Nothing serves them to customers yet.
 
 ## The host
 
@@ -58,7 +58,7 @@ The loader asks with `answerFor(window, { key, api })`, which resolves to `{ flo
 - **Only one step is on the page.** The step before is taken off, and its search for its element stopped, before the next shows. When the guide ends nothing of it is left: no element, no observer, no timer, no listener.
 - **It carries on across pages.** The user's place is kept in the tab's session storage, written before the click that moved the guide on reaches the page, so the page a link loads carries on at the same step. Where a router changes the page without a load, the next step shows as soon as its element is there.
 - **A step whose element isn't on the page waits for it** and shows nothing meanwhile, for as long as it takes: the guide never skips the step, never ends over it, and never scrolls the page to find it. `onTimedOut` hears when a step has waited its whole `wait` out, once for each wait that ran out.
-- **A step whose element the user can't see waits the same way.** Nothing is drawn while a dialog is over the element, its section is collapsed or its list has scrolled it away, and the step is back in the frame it can be seen again. Covered in part, it shows. `onHidden` hears, with `covered` or `clipped`, when the element has been hidden its whole `wait`, and never of one the user scrolled away from. `src/hidden.ts` says what counts.
+- **A step whose element the user can't see waits the same way.** Nothing is drawn while a dialog is over the element, its section is collapsed or its list has scrolled it away, and the step is back in the frame it can be seen again. Covered in part, it shows. `onHidden` hears, with `covered` or `clipped`, when the element has been hidden its whole `wait`, and never of one the user scrolled away from. `src/ui/hidden.ts` says what counts.
 - **It takes the page's flows again while it plays.** `player.update(flows)` is given the flows as the API has them now. One that is the same as it was stays as it is drawn. One that changed is drawn again at the step its user is on, or at its first where that step has left it. One that is gone is taken off the page and isn't ended: published again, it carries on where its user was.
 - **One guide plays at a time.** The one the user is in the middle of carries on. Otherwise the first of `flows` starts that the user hasn't ended and whose rules all hold, and the rest wait for another page. A flow that holds anything this runtime doesn't know is left out whole. A flow that plays alongside the others takes no turn, and one that plays on request starts only when picked from a checklist or a resource centre: see below.
 - **A step is played by its fingerprint made on the web,** wherever the step holds it: its `target`, or the first of its `alternates` that was. A step captured only in a mobile app is left out, and the guide goes from the step before it to the step after. A flow whose steps with an element are all an app's isn't played at all.
@@ -117,7 +117,7 @@ The line is the same before the snippet has loaded and after, and an app that si
 - **The element is scrolled into view** the first time the step finds it with nothing over it, unless all of it already shows. A page is never scrolled behind the dialog that covers it.
 - **A step's title and body are text**, never HTML, so a flow can't put markup into the page.
 - **It holds the guide's buttons when it is given them** (`controls`): the one that moves on under its words, and a cross in its corner. With them a screen reader hears a dialog named by the step's title, and the page stays in reach.
-- **Its look comes from custom properties** set on the host, `--odux-bg`, `--odux-ink` and the rest in `src/tokens.ts`, which the page's CSS can't change.
+- **Its look comes from custom properties** set on the host, `--odux-bg`, `--odux-ink` and the rest in `src/ui/tokens.ts`, which the page's CSS can't change.
 
 Placing it and following its element take 0.8 kB gzipped and no dependency.
 
@@ -209,7 +209,7 @@ A resource centre is a flow with a resource centre step: a "Help" button that op
 
 A flow can carry a `theme`, and everything the player draws for it is drawn in that look: `{ colors: { background: "#0f172a", ink: "#f8fafc", accent: "#16a34a" }, font: "Inter", corners: { small: 2 } }`. The page's stylesheets can't reach into the host's shadow root, so this is how a guide is made to match the app it is on. `showTooltip`, `showModal`, `showBeacon` and `showBanner` each take one as `theme`.
 
-- **A theme gives other values to the custom properties** every part is drawn from (`src/tokens.ts`): each colour, the font and three corners. What it leaves out stays odux's own. Nothing is worked out from anything else: a theme that changes `accent` gives `onAccent` too, where the button's words need it.
+- **A theme gives other values to the custom properties** every part is drawn from (`src/ui/tokens.ts`): each colour, the font and three corners. What it leaves out stays odux's own. Nothing is worked out from anything else: a theme that changes `accent` gives `onAccent` too, where the button's words need it.
 - **No value is read as CSS.** A colour is taken only as `#rrggbb` or `#rrggbbaa`, a corner only as a number from 0 to 32, and a font only as one name. So a flow can't load a file onto the page or write a rule of its own, and it sets nothing but a guide's look.
 - **A value that isn't usable is drawn as odux's own,** and the flow plays: a guide in odux's colours is better than no guide.
 - **Each flow keeps its own.** The look is set on what the flow draws, not on the host, so a guide and a banner beside it can differ, and a flow with no theme is drawn in odux's.
@@ -246,7 +246,7 @@ It isn't on npm yet.
 
 Safari 16.4, Firefox 101, Chrome 92 and Edge 92, and later. That Safari and that Firefox are the first with stylesheets a root can adopt, which is how the host gets its styles past a strict policy, and that Chrome and Edge the first with `Array.prototype.at`, which the engine calls.
 
-**In an older browser the loader loads nothing.** Before it reads its tag it checks for those two things (`atTheFloor` in `src/floor.ts`), by what the browser has and never by its name. Where one is missing it asks the API nothing, loads nothing and leaves nothing on the page: that user has no guide, and the page no error.
+**In an older browser the loader loads nothing.** Before it reads its tag it checks for those two things (`atTheFloor` in `src/loader/floor.ts`), by what the browser has and never by its name. Where one is missing it asks the API nothing, loads nothing and leaves nothing on the page: that user has no guide, and the page no error.
 
 The loader's file is written in the syntax of 2020 for that check's sake, so every browser since Chrome 80, Firefox 74 and Safari 13.1 reads it and gets as far as the check. A browser older than those can't read the file, and says so in its console once.
 

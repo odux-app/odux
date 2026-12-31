@@ -1,5 +1,5 @@
 import { signedIn } from "../fixtures.ts";
-import type { PageMutation } from "../harness.ts";
+import type { PageMutation } from "../harness/harness.ts";
 
 /**
  * Shows the page as another user sees it: what the page shows of the

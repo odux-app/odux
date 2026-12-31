@@ -1,13 +1,13 @@
 // What the runtime does once the loader has loaded it: mounts the host,
 // takes what the app says of its user, and plays the flows the loader was
 // given, and then each list it is given after that.
-import type { Answer } from "./answer.ts";
-import { takeCalls } from "./calls.ts";
-import { loadedFrom, type Loaded } from "./flows.ts";
-import { handoffOn } from "./handoff.ts";
-import { mountHost, type Host } from "./host.ts";
-import { play, type PlayOptions, type Player } from "./player.ts";
-import type { User } from "./targeting.ts";
+import type { Answer } from "./flows/answer.ts";
+import { takeCalls } from "./player/calls.ts";
+import { loadedFrom, type Loaded } from "./flows/flows.ts";
+import { handoffOn } from "./loader/handoff.ts";
+import { mountHost, type Host } from "./ui/host.ts";
+import { play, type PlayOptions, type Player } from "./player/player.ts";
+import type { User } from "./player/targeting.ts";
 
 /** The runtime, started on a page. */
 export interface Started {

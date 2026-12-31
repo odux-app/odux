@@ -11,8 +11,8 @@ import type {
   TooltipStep,
 } from "@odux/flow-schema";
 import { onTestFinished, vi } from "vitest";
-import { mountHost } from "../src/host.ts";
-import { play, type PlayOptions, type Player } from "../src/player.ts";
+import { mountHost } from "../src/ui/host.ts";
+import { play, type PlayOptions, type Player } from "../src/player/player.ts";
 import { html, laidOut, open, type Page } from "./page.ts";
 import { flush } from "./step.ts";
 

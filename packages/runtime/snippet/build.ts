@@ -19,7 +19,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { build, type BuildOptions } from "esbuild";
-import type { Built } from "../src/built.ts";
+import type { Built } from "../src/loader/built.ts";
 
 /** One file of the snippet. */
 export interface SnippetFile {
@@ -82,7 +82,7 @@ export const bundling = {
  * reads, all of February and March 2020.
  *
  * The loader checks the browser before it does anything else
- * (src/floor.ts), and a browser gets as far as that check only in a file it
+ * (src/loader/floor.ts), and a browser gets as far as that check only in a file it
  * can read. So this is older than the floor: a browser between the two
  * reads the file, fails the check and loads nothing, with nothing in its
  * console. One older than this can't read the file, and says so in its
@@ -95,7 +95,7 @@ export const bundling = {
 export const loaderSyntax = "es2020";
 
 /**
- * The browsers the runtime's file is written for: the floor (src/floor.ts),
+ * The browsers the runtime's file is written for: the floor (src/loader/floor.ts),
  * since the loader loads it nowhere else. Syntax one of them can't read is
  * written out in what they all can, so a newer way to write something never
  * reaches a browser at the floor as a file it can't run.

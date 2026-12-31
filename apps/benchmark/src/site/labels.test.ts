@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mutations } from "../mutations/index.ts";
-import { baselineNames, productNames } from "../tally.ts";
+import { baselineNames, productNames } from "../tables/tally.ts";
 import { engineLabels, mutationLabels } from "./labels.ts";
 
 describe("the page's labels", () => {

@@ -1,5 +1,14 @@
 # @odux/engine-web
 
+## 0.16.2
+
+### Patch Changes
+
+- The files inside the package are grouped into folders by subject. Everything is still imported from the package's own name, and nothing about it changed.
+- Updated dependencies
+  - @odux/engine-core@0.16.2
+  - @odux/flow-schema@0.16.2
+
 ## 0.16.1
 
 ### Patch Changes

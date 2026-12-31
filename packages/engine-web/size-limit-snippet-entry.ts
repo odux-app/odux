@@ -5,4 +5,4 @@
 // holds this file to the engine's share of the runtime's 45 kB, and
 // boundary.test.ts fails if anything it imports reaches capture.ts. Not part
 // of the package's API.
-export { anchor } from "./src/anchor.ts";
+export { anchor } from "./src/anchor/anchor.ts";

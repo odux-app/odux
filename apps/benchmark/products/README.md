@@ -33,7 +33,7 @@ A look waits 10 seconds for a tooltip before it counts as nothing, as long as th
 
 A product is one more engine in a run that has it. Its rows sit beside the engine's and the baselines' in the results (`products` names them), and every table gives it a column. A run without `--with` has no trace of it, so CI's output is unchanged.
 
-Two lists stay the baselines' own, since every run checks them and CI has no product: the parity breaks and the misses in `src/known-breaks.ts`. A step a product shows on the right element and the engine doesn't is checked against `knownProductBreaks` there, by `--with` runs only.
+Two lists stay the baselines' own, since every run checks them and CI has no product: the parity breaks and the misses in `src/tables/known-breaks.ts`. A step a product shows on the right element and the engine doesn't is checked against `knownProductBreaks` there, by `--with` runs only.
 
 A product's misses are counted by whether it recorded them where its author can see (`reported` on its rows), never as "not measured".
 

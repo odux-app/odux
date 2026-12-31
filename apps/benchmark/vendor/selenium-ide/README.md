@@ -1,6 +1,6 @@
 # Selenium IDE's recorder, as it ships
 
-Three files from Selenium IDE 4.1.0-beta.3, copied byte for byte on 22 Nov 2026, so that the benchmark records and looks up each step as Selenium IDE does (`src/page/baselines/selenium-ide.ts`). Nothing in them is changed. Lint, Prettier and the type check leave them out, and the bundle reaches them by an alias (`src/bundle.ts`), so they can be diffed against the release.
+Three files from Selenium IDE 4.1.0-beta.3, copied byte for byte on 22 Nov 2026, so that the benchmark records and looks up each step as Selenium IDE does (`src/page/baselines/selenium-ide.ts`). Nothing in them is changed. Lint, Prettier and the type check leave them out, and the bundle reaches them by an alias (`src/harness/bundle.ts`), so they can be diffed against the release.
 
 | File | From the npm package `selenium-ide@4.1.0-beta.3` | SHA-256 |
 | --- | --- | --- |
